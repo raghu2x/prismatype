@@ -650,8 +650,8 @@ export const AccountPlainInputCreate = Type.Object(
     nickname: Type.Optional(
       __nullable__(Type.String({ maxLength: 32, description: \`The display name.\` })),
     ),
-    handle: Type.String(),
-    countryCode: Type.String(),
+    handle: Type.String({ maxLength: 120 }),
+    countryCode: Type.String({ maxLength: 3 }),
     slug: Type.String({ maxLength: 16 }),
     external: Type.String({ format: "uuid" }),
   },
@@ -688,8 +688,8 @@ export const AccountPlainInputUpdate = Type.Object(
     nickname: Type.Optional(
       __nullable__(Type.String({ maxLength: 32, description: \`The display name.\` })),
     ),
-    handle: Type.Optional(Type.String()),
-    countryCode: Type.Optional(Type.String()),
+    handle: Type.Optional(Type.String({ maxLength: 120 })),
+    countryCode: Type.Optional(Type.String({ maxLength: 3 })),
     slug: Type.Optional(Type.String({ maxLength: 16 })),
     external: Type.Optional(Type.String({ format: "uuid" })),
   },
@@ -2800,7 +2800,7 @@ export const Profile = Type.Evaluate(Type.Intersect([ProfilePlain, ProfileRelati
 }
 `;
 
-exports[`full output snapshots (rich schema) deriveDbStringConstraints: input models derive maxLength from native types 1`] = `
+exports[`full output snapshots (rich schema) deriveDbStringConstraints=false: no maxLength from native types 1`] = `
 {
   "__nullable__.ts": 
 "import { Type, type TSchema } from "typebox";
@@ -2918,9 +2918,9 @@ export const AccountPlainInputCreate = Type.Object(
     nickname: Type.Optional(
       __nullable__(Type.String({ maxLength: 32, description: \`The display name.\` })),
     ),
-    handle: Type.String({ maxLength: 120 }),
-    countryCode: Type.String({ maxLength: 3 }),
-    slug: Type.String({ maxLength: 200, maxLength: 16 }),
+    handle: Type.String(),
+    countryCode: Type.String(),
+    slug: Type.String({ maxLength: 16 }),
     external: Type.String({ format: "uuid" }),
   },
   { additionalProperties: false },
@@ -2956,9 +2956,9 @@ export const AccountPlainInputUpdate = Type.Object(
     nickname: Type.Optional(
       __nullable__(Type.String({ maxLength: 32, description: \`The display name.\` })),
     ),
-    handle: Type.Optional(Type.String({ maxLength: 120 })),
-    countryCode: Type.Optional(Type.String({ maxLength: 3 })),
-    slug: Type.Optional(Type.String({ maxLength: 200, maxLength: 16 })),
+    handle: Type.Optional(Type.String()),
+    countryCode: Type.Optional(Type.String()),
+    slug: Type.Optional(Type.String({ maxLength: 16 })),
     external: Type.Optional(Type.String({ format: "uuid" })),
   },
   { additionalProperties: false },

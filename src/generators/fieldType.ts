@@ -1,5 +1,9 @@
 import type { DMMF } from "@prisma/generator-helper";
-import { type extractAnnotations, isTypeOverwriteVariant } from "../annotations/annotations";
+import {
+  type extractAnnotations,
+  isOptionsVariant,
+  isTypeOverwriteVariant,
+} from "../annotations/annotations";
 import { generateTypeboxOptions } from "../annotations/options";
 import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
@@ -46,7 +50,11 @@ export function stringifyFieldType(
     const derivedOptions: string[] = [];
     if (isInput && getConfig().deriveDbStringConstraints) {
       const nativeOption = deriveNativeTypeOptions(field);
-      if (nativeOption) {
+      // A key set by the user wins. Emitting both is a TypeScript error.
+      const isOverridden = annotations.annotations.some(
+        (a) => isOptionsVariant(a) && /\bmaxLength\b/.test(a.value),
+      );
+      if (nativeOption && !isOverridden) {
         derivedOptions.push(nativeOption);
       }
     }
