@@ -123,20 +123,10 @@ export const AccountWhere = Type.Partial(
 
 export const AccountWhereUnique = Type.Cyclic(
   {
-    Account: Type.Intersect(
-      [
-        Type.Partial(
-          Type.Object(
-            { id: Type.Integer(), email: Type.String() },
-            { additionalProperties: false },
-          ),
-          { additionalProperties: false },
-        ),
-        Type.Union([Type.Object({ id: Type.Integer() }), Type.Object({ email: Type.String() })], {
-          additionalProperties: false,
-        }),
-        Type.Partial(
-          Type.Object({
+    Account: Type.Intersect([
+      Type.Partial(
+        Type.Object(
+          {
             AND: Type.Union([
               Type.Ref("Account"),
               Type.Array(Type.Ref("Account"), { additionalProperties: false }),
@@ -146,41 +136,35 @@ export const AccountWhereUnique = Type.Cyclic(
               Type.Array(Type.Ref("Account"), { additionalProperties: false }),
             ]),
             OR: Type.Array(Type.Ref("Account"), { additionalProperties: false }),
-          }),
+            id: Type.Integer(),
+            big: Type.Integer(),
+            ratio: Type.Number(),
+            balance: Type.Number(),
+            email: Type.String(),
+            active: Type.Boolean(),
+            payload: Type.Any(),
+            avatar: Type.Refine(
+              Type.Unsafe<Uint8Array>({}),
+              (value) => value instanceof Uint8Array,
+            ),
+            role: Role,
+            status: Status,
+            tags: Type.Array(Type.String(), { additionalProperties: false }),
+            bio: Type.String(),
+            nickname: Type.String({ maxLength: 32, description: \`The display name.\` }),
+            handle: Type.String(),
+            countryCode: Type.String(),
+            slug: Type.String({ maxLength: 16 }),
+            external: Type.String({ format: "uuid" }),
+            createdAt: Type.Refine(Type.Unsafe<Date>({}), (value) => value instanceof Date),
+            updatedAt: Type.Refine(Type.Unsafe<Date>({}), (value) => value instanceof Date),
+          },
           { additionalProperties: false },
         ),
-        Type.Partial(
-          Type.Object(
-            {
-              id: Type.Integer(),
-              big: Type.Integer(),
-              ratio: Type.Number(),
-              balance: Type.Number(),
-              email: Type.String(),
-              active: Type.Boolean(),
-              payload: Type.Any(),
-              avatar: Type.Refine(
-                Type.Unsafe<Uint8Array>({}),
-                (value) => value instanceof Uint8Array,
-              ),
-              role: Role,
-              status: Status,
-              tags: Type.Array(Type.String(), { additionalProperties: false }),
-              bio: Type.String(),
-              nickname: Type.String({ maxLength: 32, description: \`The display name.\` }),
-              handle: Type.String(),
-              countryCode: Type.String(),
-              slug: Type.String({ maxLength: 16 }),
-              external: Type.String({ format: "uuid" }),
-              createdAt: Type.Refine(Type.Unsafe<Date>({}), (value) => value instanceof Date),
-              updatedAt: Type.Refine(Type.Unsafe<Date>({}), (value) => value instanceof Date),
-            },
-            { additionalProperties: false },
-          ),
-        ),
-      ],
-      { additionalProperties: false },
-    ),
+        { additionalProperties: false },
+      ),
+      Type.Union([Type.Object({ id: Type.Integer() }), Type.Object({ email: Type.String() })]),
+    ]),
   },
   "Account",
 );
@@ -356,14 +340,10 @@ export const ProfileWhere = Type.Partial(
 
 export const ProfileWhereUnique = Type.Cyclic(
   {
-    Profile: Type.Intersect(
-      [
-        Type.Partial(Type.Object({ id: Type.Integer() }, { additionalProperties: false }), {
-          additionalProperties: false,
-        }),
-        Type.Union([Type.Object({ id: Type.Integer() })], { additionalProperties: false }),
-        Type.Partial(
-          Type.Object({
+    Profile: Type.Intersect([
+      Type.Partial(
+        Type.Object(
+          {
             AND: Type.Union([
               Type.Ref("Profile"),
               Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
@@ -373,23 +353,17 @@ export const ProfileWhereUnique = Type.Cyclic(
               Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
             ]),
             OR: Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
-          }),
+            id: Type.Integer(),
+            headline: Type.String(),
+            accountId: Type.Integer(),
+            parentId: Type.Integer(),
+          },
           { additionalProperties: false },
         ),
-        Type.Partial(
-          Type.Object(
-            {
-              id: Type.Integer(),
-              headline: Type.String(),
-              accountId: Type.Integer(),
-              parentId: Type.Integer(),
-            },
-            { additionalProperties: false },
-          ),
-        ),
-      ],
-      { additionalProperties: false },
-    ),
+        { additionalProperties: false },
+      ),
+      Type.Union([Type.Object({ id: Type.Integer() })]),
+    ]),
   },
   "Profile",
 );
@@ -670,20 +644,10 @@ export const AccountWhere = Type.Partial(
 
 export const AccountWhereUnique = Type.Cyclic(
   {
-    Account: Type.Intersect(
-      [
-        Type.Partial(
-          Type.Object(
-            { id: Type.Integer(), email: Type.String() },
-            { additionalProperties: false },
-          ),
-          { additionalProperties: false },
-        ),
-        Type.Union([Type.Object({ id: Type.Integer() }), Type.Object({ email: Type.String() })], {
-          additionalProperties: false,
-        }),
-        Type.Partial(
-          Type.Object({
+    Account: Type.Intersect([
+      Type.Partial(
+        Type.Object(
+          {
             AND: Type.Union([
               Type.Ref("Account"),
               Type.Array(Type.Ref("Account"), { additionalProperties: false }),
@@ -693,41 +657,35 @@ export const AccountWhereUnique = Type.Cyclic(
               Type.Array(Type.Ref("Account"), { additionalProperties: false }),
             ]),
             OR: Type.Array(Type.Ref("Account"), { additionalProperties: false }),
-          }),
+            id: Type.Integer(),
+            big: Type.Integer(),
+            ratio: Type.Number(),
+            balance: Type.Number(),
+            email: Type.String(),
+            active: Type.Boolean(),
+            payload: Type.Any(),
+            avatar: Type.Refine(
+              Type.Unsafe<Uint8Array>({}),
+              (value) => value instanceof Uint8Array,
+            ),
+            role: Role,
+            status: Status,
+            tags: Type.Array(Type.String(), { additionalProperties: false }),
+            bio: Type.String(),
+            nickname: Type.String({ maxLength: 32, description: \`The display name.\` }),
+            handle: Type.String(),
+            countryCode: Type.String(),
+            slug: Type.String({ maxLength: 16 }),
+            external: Type.String({ format: "uuid" }),
+            createdAt: Type.Refine(Type.Unsafe<Date>({}), (value) => value instanceof Date),
+            updatedAt: Type.Refine(Type.Unsafe<Date>({}), (value) => value instanceof Date),
+          },
           { additionalProperties: false },
         ),
-        Type.Partial(
-          Type.Object(
-            {
-              id: Type.Integer(),
-              big: Type.Integer(),
-              ratio: Type.Number(),
-              balance: Type.Number(),
-              email: Type.String(),
-              active: Type.Boolean(),
-              payload: Type.Any(),
-              avatar: Type.Refine(
-                Type.Unsafe<Uint8Array>({}),
-                (value) => value instanceof Uint8Array,
-              ),
-              role: Role,
-              status: Status,
-              tags: Type.Array(Type.String(), { additionalProperties: false }),
-              bio: Type.String(),
-              nickname: Type.String({ maxLength: 32, description: \`The display name.\` }),
-              handle: Type.String(),
-              countryCode: Type.String(),
-              slug: Type.String({ maxLength: 16 }),
-              external: Type.String({ format: "uuid" }),
-              createdAt: Type.Refine(Type.Unsafe<Date>({}), (value) => value instanceof Date),
-              updatedAt: Type.Refine(Type.Unsafe<Date>({}), (value) => value instanceof Date),
-            },
-            { additionalProperties: false },
-          ),
-        ),
-      ],
-      { additionalProperties: false },
-    ),
+        { additionalProperties: false },
+      ),
+      Type.Union([Type.Object({ id: Type.Integer() }), Type.Object({ email: Type.String() })]),
+    ]),
   },
   "Account",
 );
@@ -1027,14 +985,10 @@ export const ProfileWhere = Type.Partial(
 
 export const ProfileWhereUnique = Type.Cyclic(
   {
-    Profile: Type.Intersect(
-      [
-        Type.Partial(Type.Object({ id: Type.Integer() }, { additionalProperties: false }), {
-          additionalProperties: false,
-        }),
-        Type.Union([Type.Object({ id: Type.Integer() })], { additionalProperties: false }),
-        Type.Partial(
-          Type.Object({
+    Profile: Type.Intersect([
+      Type.Partial(
+        Type.Object(
+          {
             AND: Type.Union([
               Type.Ref("Profile"),
               Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
@@ -1044,23 +998,17 @@ export const ProfileWhereUnique = Type.Cyclic(
               Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
             ]),
             OR: Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
-          }),
+            id: Type.Integer(),
+            headline: Type.String(),
+            accountId: Type.Integer(),
+            parentId: Type.Integer(),
+          },
           { additionalProperties: false },
         ),
-        Type.Partial(
-          Type.Object(
-            {
-              id: Type.Integer(),
-              headline: Type.String(),
-              accountId: Type.Integer(),
-              parentId: Type.Integer(),
-            },
-            { additionalProperties: false },
-          ),
-        ),
-      ],
-      { additionalProperties: false },
-    ),
+        { additionalProperties: false },
+      ),
+      Type.Union([Type.Object({ id: Type.Integer() })]),
+    ]),
   },
   "Profile",
 );
@@ -1246,20 +1194,10 @@ export const AccountWhere = Type.Partial(
 
 export const AccountWhereUnique = Type.Cyclic(
   {
-    Account: Type.Intersect(
-      [
-        Type.Partial(
-          Type.Object(
-            { id: Type.Integer(), email: Type.String() },
-            { additionalProperties: false },
-          ),
-          { additionalProperties: false },
-        ),
-        Type.Union([Type.Object({ id: Type.Integer() }), Type.Object({ email: Type.String() })], {
-          additionalProperties: false,
-        }),
-        Type.Partial(
-          Type.Object({
+    Account: Type.Intersect([
+      Type.Partial(
+        Type.Object(
+          {
             AND: Type.Union([
               Type.Ref("Account"),
               Type.Array(Type.Ref("Account"), { additionalProperties: false }),
@@ -1269,41 +1207,35 @@ export const AccountWhereUnique = Type.Cyclic(
               Type.Array(Type.Ref("Account"), { additionalProperties: false }),
             ]),
             OR: Type.Array(Type.Ref("Account"), { additionalProperties: false }),
-          }),
+            id: Type.Integer(),
+            big: Type.Integer(),
+            ratio: Type.Number(),
+            balance: Type.Number(),
+            email: Type.String(),
+            active: Type.Boolean(),
+            payload: Type.Any(),
+            avatar: Type.Refine(
+              Type.Unsafe<Uint8Array>({}),
+              (value) => value instanceof Uint8Array,
+            ),
+            role: Role,
+            status: Status,
+            tags: Type.Array(Type.String(), { additionalProperties: false }),
+            bio: Type.String(),
+            nickname: Type.String({ maxLength: 32, description: \`The display name.\` }),
+            handle: Type.String(),
+            countryCode: Type.String(),
+            slug: Type.String({ maxLength: 16 }),
+            external: Type.String({ format: "uuid" }),
+            createdAt: Type.String({ format: "date-time" }),
+            updatedAt: Type.String({ format: "date-time" }),
+          },
           { additionalProperties: false },
         ),
-        Type.Partial(
-          Type.Object(
-            {
-              id: Type.Integer(),
-              big: Type.Integer(),
-              ratio: Type.Number(),
-              balance: Type.Number(),
-              email: Type.String(),
-              active: Type.Boolean(),
-              payload: Type.Any(),
-              avatar: Type.Refine(
-                Type.Unsafe<Uint8Array>({}),
-                (value) => value instanceof Uint8Array,
-              ),
-              role: Role,
-              status: Status,
-              tags: Type.Array(Type.String(), { additionalProperties: false }),
-              bio: Type.String(),
-              nickname: Type.String({ maxLength: 32, description: \`The display name.\` }),
-              handle: Type.String(),
-              countryCode: Type.String(),
-              slug: Type.String({ maxLength: 16 }),
-              external: Type.String({ format: "uuid" }),
-              createdAt: Type.String({ format: "date-time" }),
-              updatedAt: Type.String({ format: "date-time" }),
-            },
-            { additionalProperties: false },
-          ),
-        ),
-      ],
-      { additionalProperties: false },
-    ),
+        { additionalProperties: false },
+      ),
+      Type.Union([Type.Object({ id: Type.Integer() }), Type.Object({ email: Type.String() })]),
+    ]),
   },
   "Account",
 );
@@ -1479,14 +1411,10 @@ export const ProfileWhere = Type.Partial(
 
 export const ProfileWhereUnique = Type.Cyclic(
   {
-    Profile: Type.Intersect(
-      [
-        Type.Partial(Type.Object({ id: Type.Integer() }, { additionalProperties: false }), {
-          additionalProperties: false,
-        }),
-        Type.Union([Type.Object({ id: Type.Integer() })], { additionalProperties: false }),
-        Type.Partial(
-          Type.Object({
+    Profile: Type.Intersect([
+      Type.Partial(
+        Type.Object(
+          {
             AND: Type.Union([
               Type.Ref("Profile"),
               Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
@@ -1496,23 +1424,17 @@ export const ProfileWhereUnique = Type.Cyclic(
               Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
             ]),
             OR: Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
-          }),
+            id: Type.Integer(),
+            headline: Type.String(),
+            accountId: Type.Integer(),
+            parentId: Type.Integer(),
+          },
           { additionalProperties: false },
         ),
-        Type.Partial(
-          Type.Object(
-            {
-              id: Type.Integer(),
-              headline: Type.String(),
-              accountId: Type.Integer(),
-              parentId: Type.Integer(),
-            },
-            { additionalProperties: false },
-          ),
-        ),
-      ],
-      { additionalProperties: false },
-    ),
+        { additionalProperties: false },
+      ),
+      Type.Union([Type.Object({ id: Type.Integer() })]),
+    ]),
   },
   "Profile",
 );
@@ -1688,20 +1610,10 @@ export const AccountWhere = Type.Partial(
 
 export const AccountWhereUnique = Type.Cyclic(
   {
-    Account: Type.Intersect(
-      [
-        Type.Partial(
-          Type.Object(
-            { id: Type.Integer(), email: Type.String() },
-            { additionalProperties: false },
-          ),
-          { additionalProperties: false },
-        ),
-        Type.Union([Type.Object({ id: Type.Integer() }), Type.Object({ email: Type.String() })], {
-          additionalProperties: false,
-        }),
-        Type.Partial(
-          Type.Object({
+    Account: Type.Intersect([
+      Type.Partial(
+        Type.Object(
+          {
             AND: Type.Union([
               Type.Ref("Account"),
               Type.Array(Type.Ref("Account"), { additionalProperties: false }),
@@ -1711,41 +1623,35 @@ export const AccountWhereUnique = Type.Cyclic(
               Type.Array(Type.Ref("Account"), { additionalProperties: false }),
             ]),
             OR: Type.Array(Type.Ref("Account"), { additionalProperties: false }),
-          }),
+            id: Type.Integer(),
+            big: Type.Integer(),
+            ratio: Type.Number(),
+            balance: Type.Number(),
+            email: Type.String(),
+            active: Type.Boolean(),
+            payload: Type.Any(),
+            avatar: Type.Refine(
+              Type.Unsafe<Uint8Array>({}),
+              (value) => value instanceof Uint8Array,
+            ),
+            role: Role,
+            status: Status,
+            tags: Type.Array(Type.String(), { additionalProperties: false }),
+            bio: Type.String(),
+            nickname: Type.String({ maxLength: 32, description: \`The display name.\` }),
+            handle: Type.String(),
+            countryCode: Type.String(),
+            slug: Type.String({ maxLength: 16 }),
+            external: Type.String({ format: "uuid" }),
+            createdAt: __transformDate__(),
+            updatedAt: __transformDate__(),
+          },
           { additionalProperties: false },
         ),
-        Type.Partial(
-          Type.Object(
-            {
-              id: Type.Integer(),
-              big: Type.Integer(),
-              ratio: Type.Number(),
-              balance: Type.Number(),
-              email: Type.String(),
-              active: Type.Boolean(),
-              payload: Type.Any(),
-              avatar: Type.Refine(
-                Type.Unsafe<Uint8Array>({}),
-                (value) => value instanceof Uint8Array,
-              ),
-              role: Role,
-              status: Status,
-              tags: Type.Array(Type.String(), { additionalProperties: false }),
-              bio: Type.String(),
-              nickname: Type.String({ maxLength: 32, description: \`The display name.\` }),
-              handle: Type.String(),
-              countryCode: Type.String(),
-              slug: Type.String({ maxLength: 16 }),
-              external: Type.String({ format: "uuid" }),
-              createdAt: __transformDate__(),
-              updatedAt: __transformDate__(),
-            },
-            { additionalProperties: false },
-          ),
-        ),
-      ],
-      { additionalProperties: false },
-    ),
+        { additionalProperties: false },
+      ),
+      Type.Union([Type.Object({ id: Type.Integer() }), Type.Object({ email: Type.String() })]),
+    ]),
   },
   "Account",
 );
@@ -1921,14 +1827,10 @@ export const ProfileWhere = Type.Partial(
 
 export const ProfileWhereUnique = Type.Cyclic(
   {
-    Profile: Type.Intersect(
-      [
-        Type.Partial(Type.Object({ id: Type.Integer() }, { additionalProperties: false }), {
-          additionalProperties: false,
-        }),
-        Type.Union([Type.Object({ id: Type.Integer() })], { additionalProperties: false }),
-        Type.Partial(
-          Type.Object({
+    Profile: Type.Intersect([
+      Type.Partial(
+        Type.Object(
+          {
             AND: Type.Union([
               Type.Ref("Profile"),
               Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
@@ -1938,23 +1840,17 @@ export const ProfileWhereUnique = Type.Cyclic(
               Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
             ]),
             OR: Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
-          }),
+            id: Type.Integer(),
+            headline: Type.String(),
+            accountId: Type.Integer(),
+            parentId: Type.Integer(),
+          },
           { additionalProperties: false },
         ),
-        Type.Partial(
-          Type.Object(
-            {
-              id: Type.Integer(),
-              headline: Type.String(),
-              accountId: Type.Integer(),
-              parentId: Type.Integer(),
-            },
-            { additionalProperties: false },
-          ),
-        ),
-      ],
-      { additionalProperties: false },
-    ),
+        { additionalProperties: false },
+      ),
+      Type.Union([Type.Object({ id: Type.Integer() })]),
+    ]),
   },
   "Profile",
 );
@@ -2121,17 +2017,10 @@ export const AccountWhere = Type.Partial(
 
 export const AccountWhereUnique = Type.Cyclic(
   {
-    Account: Type.Intersect(
-      [
-        Type.Partial(
-          Type.Object({ id: Type.Integer(), email: Type.String() }, { additionalProperties: true }),
-          { additionalProperties: true },
-        ),
-        Type.Union([Type.Object({ id: Type.Integer() }), Type.Object({ email: Type.String() })], {
-          additionalProperties: true,
-        }),
-        Type.Partial(
-          Type.Object({
+    Account: Type.Intersect([
+      Type.Partial(
+        Type.Object(
+          {
             AND: Type.Union([
               Type.Ref("Account"),
               Type.Array(Type.Ref("Account"), { additionalProperties: true }),
@@ -2141,11 +2030,6 @@ export const AccountWhereUnique = Type.Cyclic(
               Type.Array(Type.Ref("Account"), { additionalProperties: true }),
             ]),
             OR: Type.Array(Type.Ref("Account"), { additionalProperties: true }),
-          }),
-          { additionalProperties: true },
-        ),
-        Type.Partial(
-          Type.Object({
             id: Type.Integer(),
             big: Type.Integer(),
             ratio: Type.Number(),
@@ -2168,11 +2052,13 @@ export const AccountWhereUnique = Type.Cyclic(
             external: Type.String({ format: "uuid" }),
             createdAt: Type.Refine(Type.Unsafe<Date>({}), (value) => value instanceof Date),
             updatedAt: Type.Refine(Type.Unsafe<Date>({}), (value) => value instanceof Date),
-          }),
+          },
+          { additionalProperties: true },
         ),
-      ],
-      { additionalProperties: true },
-    ),
+        { additionalProperties: true },
+      ),
+      Type.Union([Type.Object({ id: Type.Integer() }), Type.Object({ email: Type.String() })]),
+    ]),
   },
   "Account",
 );
@@ -2322,14 +2208,10 @@ export const ProfileWhere = Type.Partial(
 
 export const ProfileWhereUnique = Type.Cyclic(
   {
-    Profile: Type.Intersect(
-      [
-        Type.Partial(Type.Object({ id: Type.Integer() }, { additionalProperties: true }), {
-          additionalProperties: true,
-        }),
-        Type.Union([Type.Object({ id: Type.Integer() })], { additionalProperties: true }),
-        Type.Partial(
-          Type.Object({
+    Profile: Type.Intersect([
+      Type.Partial(
+        Type.Object(
+          {
             AND: Type.Union([
               Type.Ref("Profile"),
               Type.Array(Type.Ref("Profile"), { additionalProperties: true }),
@@ -2339,20 +2221,17 @@ export const ProfileWhereUnique = Type.Cyclic(
               Type.Array(Type.Ref("Profile"), { additionalProperties: true }),
             ]),
             OR: Type.Array(Type.Ref("Profile"), { additionalProperties: true }),
-          }),
-          { additionalProperties: true },
-        ),
-        Type.Partial(
-          Type.Object({
             id: Type.Integer(),
             headline: Type.String(),
             accountId: Type.Integer(),
             parentId: Type.Integer(),
-          }),
+          },
+          { additionalProperties: true },
         ),
-      ],
-      { additionalProperties: true },
-    ),
+        { additionalProperties: true },
+      ),
+      Type.Union([Type.Object({ id: Type.Integer() })]),
+    ]),
   },
   "Profile",
 );
@@ -2622,20 +2501,10 @@ export const AccountWhere = Type.Partial(
 
 export const AccountWhereUnique = Type.Cyclic(
   {
-    Account: Type.Intersect(
-      [
-        Type.Partial(
-          Type.Object(
-            { id: Type.Integer(), email: Type.String() },
-            { additionalProperties: false },
-          ),
-          { additionalProperties: false },
-        ),
-        Type.Union([Type.Object({ id: Type.Integer() }), Type.Object({ email: Type.String() })], {
-          additionalProperties: false,
-        }),
-        Type.Partial(
-          Type.Object({
+    Account: Type.Intersect([
+      Type.Partial(
+        Type.Object(
+          {
             AND: Type.Union([
               Type.Ref("Account"),
               Type.Array(Type.Ref("Account"), { additionalProperties: false }),
@@ -2645,41 +2514,35 @@ export const AccountWhereUnique = Type.Cyclic(
               Type.Array(Type.Ref("Account"), { additionalProperties: false }),
             ]),
             OR: Type.Array(Type.Ref("Account"), { additionalProperties: false }),
-          }),
+            id: Type.Integer(),
+            big: Type.Integer(),
+            ratio: Type.Number(),
+            balance: Type.Number(),
+            email: Type.String(),
+            active: Type.Boolean(),
+            payload: Type.Any(),
+            avatar: Type.Refine(
+              Type.Unsafe<Uint8Array>({}),
+              (value) => value instanceof Uint8Array,
+            ),
+            role: Role,
+            status: Status,
+            tags: Type.Array(Type.String(), { additionalProperties: false }),
+            bio: Type.String(),
+            nickname: Type.String({ maxLength: 32, description: \`The display name.\` }),
+            handle: Type.String(),
+            countryCode: Type.String(),
+            slug: Type.String({ maxLength: 16 }),
+            external: Type.String({ format: "uuid" }),
+            createdAt: Type.Refine(Type.Unsafe<Date>({}), (value) => value instanceof Date),
+            updatedAt: Type.Refine(Type.Unsafe<Date>({}), (value) => value instanceof Date),
+          },
           { additionalProperties: false },
         ),
-        Type.Partial(
-          Type.Object(
-            {
-              id: Type.Integer(),
-              big: Type.Integer(),
-              ratio: Type.Number(),
-              balance: Type.Number(),
-              email: Type.String(),
-              active: Type.Boolean(),
-              payload: Type.Any(),
-              avatar: Type.Refine(
-                Type.Unsafe<Uint8Array>({}),
-                (value) => value instanceof Uint8Array,
-              ),
-              role: Role,
-              status: Status,
-              tags: Type.Array(Type.String(), { additionalProperties: false }),
-              bio: Type.String(),
-              nickname: Type.String({ maxLength: 32, description: \`The display name.\` }),
-              handle: Type.String(),
-              countryCode: Type.String(),
-              slug: Type.String({ maxLength: 16 }),
-              external: Type.String({ format: "uuid" }),
-              createdAt: Type.Refine(Type.Unsafe<Date>({}), (value) => value instanceof Date),
-              updatedAt: Type.Refine(Type.Unsafe<Date>({}), (value) => value instanceof Date),
-            },
-            { additionalProperties: false },
-          ),
-        ),
-      ],
-      { additionalProperties: false },
-    ),
+        { additionalProperties: false },
+      ),
+      Type.Union([Type.Object({ id: Type.Integer() }), Type.Object({ email: Type.String() })]),
+    ]),
   },
   "Account",
 );
@@ -2979,14 +2842,10 @@ export const ProfileWhere = Type.Partial(
 
 export const ProfileWhereUnique = Type.Cyclic(
   {
-    Profile: Type.Intersect(
-      [
-        Type.Partial(Type.Object({ id: Type.Integer() }, { additionalProperties: false }), {
-          additionalProperties: false,
-        }),
-        Type.Union([Type.Object({ id: Type.Integer() })], { additionalProperties: false }),
-        Type.Partial(
-          Type.Object({
+    Profile: Type.Intersect([
+      Type.Partial(
+        Type.Object(
+          {
             AND: Type.Union([
               Type.Ref("Profile"),
               Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
@@ -2996,23 +2855,17 @@ export const ProfileWhereUnique = Type.Cyclic(
               Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
             ]),
             OR: Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
-          }),
+            id: Type.Integer(),
+            headline: Type.String(),
+            accountId: Type.Integer(),
+            parentId: Type.Integer(),
+          },
           { additionalProperties: false },
         ),
-        Type.Partial(
-          Type.Object(
-            {
-              id: Type.Integer(),
-              headline: Type.String(),
-              accountId: Type.Integer(),
-              parentId: Type.Integer(),
-            },
-            { additionalProperties: false },
-          ),
-        ),
-      ],
-      { additionalProperties: false },
-    ),
+        { additionalProperties: false },
+      ),
+      Type.Union([Type.Object({ id: Type.Integer() })]),
+    ]),
   },
   "Profile",
 );

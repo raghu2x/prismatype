@@ -142,42 +142,38 @@ export function stringifyWhereUnique(data: DMMF.Model, processedEnums: Processed
     })
     .filter((x) => x) as string[];
 
-  const uniqueBaseObject = `${getConfig().typeboxImportVariableName}.Object({${[
-    ...uniqueFields,
-    ...uniqueCompositeFields,
-  ].join(
-    ",",
-  )}},${generateTypeboxOptions({ excludeAdditionalProperties: true, input: modelAnnotations })})`;
+  const typebox = getConfig().typeboxImportVariableName;
+
+  // Every key has to live in one object: `additionalProperties: false` only
+  // sees the properties of its own object, so spreading the keys over several
+  // intersected objects would make each of them reject the others' keys.
+  const buildSchema = (logicalOperators: string[]) =>
+    makeIntersection(
+      [
+        wrapWithPartial(
+          `${typebox}.Object({${[...logicalOperators, ...allFields, ...uniqueCompositeFields].join(
+            ",",
+          )}},${generateTypeboxOptions({
+            excludeAdditionalProperties: true,
+            input: modelAnnotations,
+          })})`,
+          true,
+        ),
+        // At least one unique key is required. These objects stay open for the
+        // same reason: the object above already rejects unknown keys.
+        makeUnion(
+          [...uniqueFields, ...uniqueCompositeFields].map((f) => `${typebox}.Object({${f}})`),
+          "",
+        ),
+      ],
+      "",
+    );
 
   if (getConfig().allowRecursion) {
-    return `${getConfig().typeboxImportVariableName}.Cyclic({${data.name}: ${makeIntersection([
-      wrapWithPartial(uniqueBaseObject, true),
-      makeUnion(
-        [...uniqueFields, ...uniqueCompositeFields].map(
-          (f) => `${getConfig().typeboxImportVariableName}.Object({${f}})`,
-        ),
-      ),
-      wrapWithPartial(
-        `${getConfig().typeboxImportVariableName}.Object({${AND_OR_NOT(data.name)}})`,
-        true,
-      ),
-      wrapWithPartial(
-        `${
-          getConfig().typeboxImportVariableName
-        }.Object({${allFields.join(",")}}, ${generateTypeboxOptions()})`,
-      ),
-    ])}}, "${data.name}")`;
+    return `${typebox}.Cyclic({${data.name}: ${buildSchema([AND_OR_NOT(data.name)])}}, "${data.name}")`;
   }
 
-  return makeIntersection([
-    wrapWithPartial(uniqueBaseObject, true),
-    makeUnion(
-      [...uniqueFields, ...uniqueCompositeFields].map(
-        (f) => `${getConfig().typeboxImportVariableName}.Object({${f}})`,
-      ),
-    ),
-    wrapWithPartial(`${getConfig().typeboxImportVariableName}.Object({${allFields.join(",")}})`),
-  ]);
+  return buildSchema([]);
 }
 
 function AND_OR_NOT(modelName: string) {

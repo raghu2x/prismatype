@@ -3,6 +3,7 @@ import { Type } from "typebox";
 import { Value } from "typebox/value";
 import { buildCompositeSchemas } from "../src/generators/compositeField";
 import { stringifyPlain } from "../src/generators/plain";
+import { stringifyWhereUnique } from "../src/generators/where";
 import type { ProcessedModel } from "../src/model";
 import { field, model } from "./fixtures/dmmf";
 import { resetConfig } from "./helpers";
@@ -98,5 +99,47 @@ describe("e2e: generated output validates against real typebox", () => {
         photos: { url: "http://x", width: 100 },
       }),
     ).toBe(false);
+  });
+});
+
+describe("e2e: WhereUnique", () => {
+  const membership = model(
+    "Membership",
+    [
+      field({ name: "id", type: "Int", isId: true }),
+      field({ name: "userId", type: "Int" }),
+      field({ name: "teamId", type: "Int" }),
+      field({ name: "role" }),
+    ],
+    { uniqueFields: [["userId", "teamId"]] },
+  );
+
+  for (const allowRecursion of [true, false]) {
+    describe(`allowRecursion: ${allowRecursion}`, () => {
+      beforeEach(() => resetConfig({ allowRecursion }));
+
+      test("accepts any unique key, optionally narrowed by other fields", () => {
+        const schema = evalSchema(stringifyWhereUnique(membership, noEnums));
+        expect(Value.Check(schema, { id: 1 })).toBe(true);
+        expect(Value.Check(schema, { userId_teamId: { userId: 1, teamId: 2 } })).toBe(true);
+        expect(Value.Check(schema, { id: 1, role: "admin" })).toBe(true);
+      });
+
+      test("rejects missing unique keys, wrong types and unknown keys", () => {
+        const schema = evalSchema(stringifyWhereUnique(membership, noEnums));
+        expect(Value.Check(schema, {})).toBe(false);
+        expect(Value.Check(schema, { role: "admin" })).toBe(false);
+        expect(Value.Check(schema, { id: "1" })).toBe(false);
+        expect(Value.Check(schema, { userId_teamId: { userId: 1 } })).toBe(false);
+        expect(Value.Check(schema, { id: 1, unknown: true })).toBe(false);
+      });
+    });
+  }
+
+  test("accepts AND / OR / NOT when recursion is enabled", () => {
+    resetConfig();
+    const schema = evalSchema(stringifyWhereUnique(membership, noEnums));
+    expect(Value.Check(schema, { id: 1, AND: [{ id: 1 }], NOT: { id: 2 } })).toBe(true);
+    expect(Value.Check(schema, { id: 1, OR: [{ id: "x" }] })).toBe(false);
   });
 });
