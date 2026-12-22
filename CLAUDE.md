@@ -12,7 +12,7 @@ The generated code is **stringly-typed**: generators produce TypeScript _source 
 
 Runtime is **Bun**. Linting/formatting is **oxc** (`oxlint` + `oxfmt`). Their configs are `oxlint.config.ts` and `oxfmt.config.ts`, which need Node >= 22.18 to load.
 
-- `bun run build` — typecheck then bundle `src/cli.ts` → `dist/cli.js` (CJS, minified) via `build.ts`
+- `bun run build` — typecheck then bundle `src/cli.ts` → `dist/cli.js` (ESM, minified) via `build.ts`
 - `bun run dev` — build, then run `prisma generate` against `prisma/schema.prisma` (regenerates `prisma/generated/`)
 - `bun run typecheck` — `tsc --noEmit`
 - `bun run lint` — `oxlint --fix`

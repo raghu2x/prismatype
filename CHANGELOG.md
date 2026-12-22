@@ -31,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking:** `allowRecursion` is now called `logicalOperators`, because it controls whether
   where schemas accept `AND`, `OR` and `NOT`. The old name stops `prisma generate` with a
   message naming the new one, and `prismatype migrate` converts it.
+- The package is now marked as an ES module (`"type": "module"`). The CLI already was one; this
+  no longer relies on Node.js detecting it.
 
 ### Fixed
 
