@@ -97,6 +97,27 @@ describe("stringifyRelationsInputCreate", () => {
     expect(out).toContain("Type.Optional(");
   });
 
+  test("falls back to a single @unique field when there is no @id", () => {
+    const tag = model("Tag", [field({ name: "label" }), field({ name: "slug", isUnique: true })]);
+    const post = model("Post", [field({ name: "tag", type: "Tag", kind: "object" })]);
+
+    const out = stringifyRelationsInputCreate(post, [tag, post], noEnums);
+    expect(out).toContain("slug: Type.String(");
+    expect(out).not.toContain("label:");
+  });
+
+  test("prefers @id over @unique", () => {
+    const user = model("User", [
+      field({ name: "email", isUnique: true }),
+      field({ name: "id", type: "Int", isId: true }),
+    ]);
+    const post = model("Post", [field({ name: "author", type: "User", kind: "object" })]);
+
+    const out = stringifyRelationsInputCreate(post, [user, post], noEnums);
+    expect(out).toContain("id: Type.Integer(");
+    expect(out).not.toContain("email:");
+  });
+
   test("builds a nested compound-key connect from a compound @@unique", () => {
     const membership = model(
       "Membership",

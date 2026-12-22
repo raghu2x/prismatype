@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `BigInt` and `Decimal` fields now accept the values Prisma Client returns (`bigint` and
   `Decimal`) in addition to numbers. The static types widen accordingly. With `useJsonTypes`
   set, they are still emitted as a plain integer and number.
+- `prisma generate` no longer fails for a relation to a model that has a `@unique` field but
+  no `@id`; such records are connected by the unique field.
 
 ## [1.2.1] - 2026-08-12
 
