@@ -36,6 +36,35 @@ model Post {
     expect(result.previousOutput).toBe("./generated/schema");
   });
 
+  test("converts ignore*OnInputModel options to inputModelOmit", () => {
+    const { content } = migrateSchema(`generator prismabox {
+  provider = "prismabox"
+  output = "./out"
+  ignoreIdOnInputModel = false
+  ignoreForeignOnInputModel = "false"
+  ignoreCreatedAtOnInputModel = true
+  inputModel = true
+}`);
+    expect(content).toBe(`generator prismatype {
+  provider = "prismatype"
+  output = "./out"
+  inputModel = true
+  inputModelOmit = ["createdAt", "updatedAt"]
+}`);
+  });
+
+  test("drops ignore*OnInputModel options that match the default", () => {
+    const { content } = migrateSchema(`generator prismabox {
+  provider = "prismabox"
+  output = "./out"
+  ignoreIdOnInputModel = true
+}`);
+    expect(content).toBe(`generator prismatype {
+  provider = "prismatype"
+  output = "./out"
+}`);
+  });
+
   test("preserves an explicit output path", () => {
     const input = `generator prismabox {
   provider = "prismabox"

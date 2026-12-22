@@ -62,14 +62,14 @@ export function stringifyPlain(
       // if we generate an input model we want to omit certain fields
 
       if (
-        getConfig().ignoreIdOnInputModel &&
+        getConfig().inputModelOmit.includes("id") &&
         (isInputModelCreate || isInputModelUpdate) &&
         field.isId
       ) {
         return undefined;
       }
       if (
-        getConfig().ignoreCreatedAtOnInputModel &&
+        getConfig().inputModelOmit.includes("createdAt") &&
         (isInputModelCreate || isInputModelUpdate) &&
         field.name === "createdAt" &&
         field.hasDefaultValue
@@ -77,7 +77,7 @@ export function stringifyPlain(
         return undefined;
       }
       if (
-        getConfig().ignoreUpdatedAtOnInputModel &&
+        getConfig().inputModelOmit.includes("updatedAt") &&
         (isInputModelCreate || isInputModelUpdate) &&
         field.isUpdatedAt
       ) {
@@ -85,7 +85,7 @@ export function stringifyPlain(
       }
 
       if (
-        getConfig().ignoreForeignOnInputModel &&
+        getConfig().inputModelOmit.includes("foreignKeys") &&
         (isInputModelCreate || isInputModelUpdate) &&
         foreignKeyNames.has(field.name)
       ) {

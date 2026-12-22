@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import { getConfig, setConfig } from "../src/config";
 
 describe("config", () => {
@@ -38,6 +38,27 @@ describe("config", () => {
     expect(() => setConfig({ output: "./out", inputModels: "true", bogus: "x" })).toThrow(
       "Unknown prismatype options: inputModels, bogus.",
     );
+  });
+
+  test("names the replacement of options from version 1", () => {
+    expect(() => setConfig({ output: "./out", ignoreIdOnInputModel: "false" })).toThrow(
+      "ignoreIdOnInputModel -> inputModelOmit",
+    );
+  });
+
+  test("inputModelOmit defaults to every kind and rejects unknown ones", () => {
+    setConfig({ output: "./out" });
+    expect(getConfig().inputModelOmit).toEqual(["id", "createdAt", "updatedAt", "foreignKeys"]);
+
+    setConfig({ output: "./out", inputModelOmit: [] });
+    expect(getConfig().inputModelOmit).toEqual([]);
+
+    const error = spyOn(console, "error").mockImplementation(() => {});
+    try {
+      expect(() => setConfig({ output: "./out", inputModelOmit: ["ids"] })).toThrow();
+    } finally {
+      error.mockRestore();
+    }
   });
 
   test("freezes the config singleton", () => {

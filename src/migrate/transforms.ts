@@ -74,6 +74,44 @@ function readOutputOption(blockBody: string): string | undefined {
   return match?.[1];
 }
 
+/** prismabox's `ignore*OnInputModel` options and their `inputModelOmit` value. */
+const INPUT_MODEL_OPTIONS = {
+  ignoreIdOnInputModel: "id",
+  ignoreCreatedAtOnInputModel: "createdAt",
+  ignoreUpdatedAtOnInputModel: "updatedAt",
+  ignoreForeignOnInputModel: "foreignKeys",
+};
+
+/**
+ * Replaces the `ignore*OnInputModel` options of a generator block body with a
+ * single `inputModelOmit`. They all default to `true`, like the values of
+ * `inputModelOmit`, so the option is only written when one was turned off.
+ */
+function migrateInputModelOptions(body: string): { body: string; count: number } {
+  const omitted: string[] = [];
+  let count = 0;
+  let firstIndent: string | undefined;
+  let result = body;
+
+  for (const [option, value] of Object.entries(INPUT_MODEL_OPTIONS)) {
+    const line = new RegExp(`^([^\\S\\n]*)${option}\\s*=\\s*"?(\\w+)"?[^\\n]*\\n?`, "m");
+    const match = result.match(line);
+    if (match) {
+      count++;
+      firstIndent ??= match[1];
+      result = result.replace(line, "");
+    }
+    if (match?.[2] !== "false") omitted.push(value);
+  }
+
+  if (omitted.length < Object.keys(INPUT_MODEL_OPTIONS).length) {
+    const list = omitted.map((value) => `"${value}"`).join(", ");
+    result = `${result.trimEnd()}\n${firstIndent ?? "  "}inputModelOmit = [${list}]\n`;
+  }
+
+  return { body: result, count };
+}
+
 export type SchemaMigration = TransformResult & {
   /**
    * The output path the prismabox generator block resolved to (explicit value,
@@ -91,6 +129,7 @@ export type SchemaMigration = TransformResult & {
  * - renames the `generator prismabox { ... }` block and its `provider` to prismatype
  * - pins the previously-implicit `output` so import paths don't silently move
  *   (prismabox defaults to `./prisma/prismabox`, PrismaType to `./prisma/prismatype`)
+ * - replaces options PrismaType has renamed
  * - rewrites `@prismabox.*` annotations
  *
  * The generator block is matched structurally rather than by a blanket
@@ -110,6 +149,7 @@ export function migrateSchema(content: string): SchemaMigration {
   const generatorBlock = /generator\s+(\w+)\s*\{([^}]*)\}/g;
   let blockCount = 0;
   let pinnedOutput = 0;
+  let replacedOptions = 0;
 
   result = result.replaceAll(generatorBlock, (whole, blockName: string, body: string) => {
     if (!/^\s*provider\s*=\s*"prismabox"/m.test(body)) {
@@ -142,6 +182,10 @@ export function migrateSchema(content: string): SchemaMigration {
       }
     }
 
+    const inputModelOptions = migrateInputModelOptions(nextBody);
+    nextBody = inputModelOptions.body;
+    replacedOptions += inputModelOptions.count;
+
     // Only rename the block itself when it was actually called "prismabox";
     // a custom name is the user's and is left intact.
     const nextName = blockName === "prismabox" ? "prismatype" : blockName;
@@ -155,6 +199,8 @@ export function migrateSchema(content: string): SchemaMigration {
     `pinned previously-default output to "${PRISMABOX_DEFAULT_OUTPUT}" (PrismaType's default differs)`,
     pinnedOutput,
   );
+
+  pushChange(changes, "ignore*OnInputModel -> inputModelOmit", replacedOptions);
 
   const annotations = migrateAnnotations(result);
   result = annotations.content;

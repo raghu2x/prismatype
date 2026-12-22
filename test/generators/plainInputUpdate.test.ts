@@ -67,7 +67,7 @@ describe("processPlainInputUpdate", () => {
     expect(out).not.toContain("internal:");
   });
 
-  test("omits updatedAt by default (ignoreUpdatedAtOnInputModel)", () => {
+  test("omits updatedAt by default (inputModelOmit)", () => {
     const m = model("User", [
       field({ name: "updatedAt", type: "DateTime", isUpdatedAt: true }),
       field({ name: "name" }),

@@ -113,8 +113,8 @@ For input models to behave correctly, PrismaType expects these conventions:
    See [Annotations](/guide/annotations).
 
 Whether the ID, `createdAt`, `updatedAt`, and foreign-key fields are omitted from input
-models is controlled by the `ignore*OnInputModel` [configuration
-options](/guide/configuration), which are all on by default.
+models is controlled by the [`inputModelOmit`](/guide/configuration#inputmodelomit)
+option, which lists all four by default.
 
 ### Connecting related records
 
