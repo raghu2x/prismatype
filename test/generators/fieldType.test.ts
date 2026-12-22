@@ -39,6 +39,24 @@ describe("stringifyFieldType", () => {
     expect(out).toBe("DbRole");
   });
 
+  test("applies a typeOverwrite annotation to an enum field", () => {
+    const out = stringifyFieldType(
+      field({ type: "Role", kind: "enum" }),
+      annotate("@prismatype.typeOverwrite=Type.Literal('x')"),
+      enums,
+    );
+    expect(out).toBe("Type.Literal('x')");
+  });
+
+  test("applies options and the description to a copy of the enum", () => {
+    const out = stringifyFieldType(
+      field({ type: "Role", kind: "enum" }),
+      annotate("The role\n@prismatype.options{default: 'A'}"),
+      enums,
+    );
+    expect(out).toBe("Type.Enum(Role.enum, {default: 'A',description: `The role`})");
+  });
+
   test("returns undefined for a relation (unknown, non-primitive) type", () => {
     const out = stringifyFieldType(field({ type: "User" }), annotate(), enums);
     expect(out).toBeUndefined();

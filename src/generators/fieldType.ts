@@ -34,13 +34,13 @@ export function stringifyFieldType(
   processedEnums: ProcessedModel[],
   isInput = false,
 ): string | undefined {
+  const isEnum = processedEnums.some((e) => e.name === field.type);
+  if (!isEnum && !isPrimitivePrismaFieldType(field.type)) return undefined;
+
+  const overwrittenType = annotations.annotations.find(isTypeOverwriteVariant)?.value;
+  if (overwrittenType) return overwrittenType;
+
   if (isPrimitivePrismaFieldType(field.type)) {
-    const overwrittenType = annotations.annotations.find(isTypeOverwriteVariant)?.value;
-
-    if (overwrittenType) {
-      return overwrittenType;
-    }
-
     // Derive DB-native constraints only for input models, only when enabled,
     // and never for overwritten types (handled by the early return above).
     const derivedOptions: string[] = [];
@@ -61,9 +61,13 @@ export function stringifyFieldType(
     });
   }
 
-  if (processedEnums.some((e) => e.name === field.type)) {
-    return enumNameToExportedName(field.type);
-  }
-
-  return undefined;
+  const enumName = enumNameToExportedName(field.type);
+  const options = generateTypeboxOptions({
+    excludeAdditionalProperties: false,
+    input: annotations,
+  });
+  // The enum is shared between fields, so field options need a copy of it.
+  return options
+    ? `${getConfig().typeboxImportVariableName}.Enum(${enumName}.enum, ${options})`
+    : enumName;
 }
