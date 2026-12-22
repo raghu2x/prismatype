@@ -26,6 +26,7 @@ export default defineConfig({
           { text: "Annotations", link: "/guide/annotations" },
           { text: "Configuration", link: "/guide/configuration" },
           { text: "TypeBox & Nullability", link: "/guide/typebox" },
+          { text: "Upgrading to v2", link: "/guide/upgrading-to-v2" },
           { text: "Migrating from prismabox", link: "/guide/migrating-from-prismabox" },
           { text: "Troubleshooting", link: "/guide/troubleshooting" },
         ],
