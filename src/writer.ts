@@ -34,9 +34,8 @@ export async function write(collections: Collections) {
     ...rootEntries.map(async ([name, content]) => {
       return writeFile(join(output, `${name}.ts`), await format(content));
     }),
-    writeFile(
-      join(output, `${MODEL_BARREL_FILE_NAME}.ts`),
-      await format(generateModelBarrelFile(modelEntries.map(([name]) => name))),
+    format(generateModelBarrelFile(modelEntries.map(([name]) => name))).then((content) =>
+      writeFile(join(output, `${MODEL_BARREL_FILE_NAME}.ts`), content),
     ),
   ]);
 }
