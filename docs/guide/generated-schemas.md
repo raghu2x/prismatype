@@ -121,7 +121,8 @@ options](/guide/configuration), which are all on by default.
 Related records are identified by a single scalar `@id` field, else by a single `@unique`
 field, else by a composite key declared with `@@id([...])` or `@@unique([...])`. For composite keys, the generated
 `connect`/`disconnect` schemas follow Prisma's nested shape, where the fields are grouped
-under a key joining the field names with `_`:
+under a key joining the field names with `_`, or under the custom `name:` if the key has
+one:
 
 ```ts
 // composite key of userId + teamId
