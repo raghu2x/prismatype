@@ -107,6 +107,15 @@ describe("stringifyWhereUnique", () => {
     expect(out).toContain("userId_teamId:");
   });
 
+  test("emits a nested composite key from a compound @@id", () => {
+    const m = model(
+      "Membership",
+      [field({ name: "userId", type: "Int" }), field({ name: "teamId", type: "Int" })],
+      { primaryKey: { name: null, fields: ["userId", "teamId"] } },
+    );
+    expect(stringifyWhereUnique(m, noEnums)).toContain("userId_teamId:");
+  });
+
   test("omits a compound key when one of its members is hidden", () => {
     const hiddenMembers = [
       field({ name: "row", type: "Int", documentation: "@prismatype.hide" }),
