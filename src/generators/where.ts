@@ -94,11 +94,16 @@ export function stringifyWhereUnique(data: DMMF.Model, processedEnums: Processed
 
         const stringifiedType = stringifyFieldType(f, annotations, processedEnums);
         if (stringifiedType === undefined) {
+          // The enum itself is hidden, which hides the field too.
+          if (f.kind === "enum") return undefined;
           throw new Error("Invalid type for unique composite generation");
         }
 
         return `${f.name}: ${stringifiedType}`;
       });
+
+      // Prisma needs every member of the key, so it is unusable once one is hidden.
+      if (stringifiedFieldObjects.includes(undefined)) return undefined;
 
       const compositeObject = `${
         getConfig().typeboxImportVariableName
@@ -107,7 +112,8 @@ export function stringifyWhereUnique(data: DMMF.Model, processedEnums: Processed
       )}}, ${generateTypeboxOptions({ excludeAdditionalProperties: true })})`;
 
       return `${compositeName}: ${compositeObject}`;
-    });
+    })
+    .filter((x) => x) as string[];
 
   const allFields = data.fields
     .map((field) => {
