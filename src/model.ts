@@ -1,4 +1,4 @@
-import { ENUMS_FILE_NAME, getConfig } from "./config";
+import { ENUMS_FILE_NAME, getConfig, NULLABLE_NAME, TRANSFORM_DATE_NAME } from "./config";
 import { getUsedEnumImports } from "./generators/enum";
 import { transformDateImportStatement, transformDateType } from "./generators/transformDate";
 import { makeComposite } from "./generators/wrappers/composite";
@@ -188,8 +188,8 @@ export function mapAllModelsForWrite(collections: Collections): AssembledFiles {
     root.set(ENUMS_FILE_NAME, `${typepoxImportStatement()}\n${stringifyEnumsFile(processedEnums)}`);
   }
 
-  root.set(getConfig().nullableName, nullableType());
-  root.set(getConfig().transformDateName, transformDateType());
+  root.set(NULLABLE_NAME, nullableType());
+  root.set(TRANSFORM_DATE_NAME, transformDateType());
 
   return { models: modelsPerName, root };
 }

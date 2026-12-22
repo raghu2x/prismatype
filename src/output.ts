@@ -1,6 +1,12 @@
 import { mkdir, readdir, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { ENUMS_FILE_NAME, getConfig, MODEL_BARREL_FILE_NAME, MODELS_DIR_NAME } from "./config";
+import {
+  ENUMS_FILE_NAME,
+  MODEL_BARREL_FILE_NAME,
+  MODELS_DIR_NAME,
+  NULLABLE_NAME,
+  TRANSFORM_DATE_NAME,
+} from "./config";
 
 /** Files the operating system adds to folders on its own. */
 const IGNORED_FILES = new Set([".DS_Store", "Thumbs.db", "desktop.ini"]);
@@ -25,8 +31,12 @@ async function findGeneratedFiles(output: string): Promise<Set<string>> {
   const lines = barrel?.split(/\r?\n/).filter((line) => line.trim() !== "");
   if (!lines?.every((line) => exportLine.test(line))) return generated;
 
-  const { nullableName, transformDateName } = getConfig();
-  for (const name of [MODEL_BARREL_FILE_NAME, ENUMS_FILE_NAME, nullableName, transformDateName]) {
+  for (const name of [
+    MODEL_BARREL_FILE_NAME,
+    ENUMS_FILE_NAME,
+    NULLABLE_NAME,
+    TRANSFORM_DATE_NAME,
+  ]) {
     generated.add(`${name}.ts`);
   }
 
@@ -38,7 +48,7 @@ async function findGeneratedFiles(output: string): Promise<Set<string>> {
       if (!/^export const [\w$]+OrderBy = /m.test(content)) return;
 
       generated.add(file);
-      // The helpers may have had other names in the earlier run.
+      // Version 1 allowed the helpers to have other names.
       for (const [, specifier] of content.matchAll(/^import .* from "\.\.\/([^"/]+)";$/gm)) {
         generated.add(`${stripExtension(specifier ?? "")}.ts`);
       }

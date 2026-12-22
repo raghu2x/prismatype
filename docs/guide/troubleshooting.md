@@ -65,10 +65,7 @@ on one line. Also confirm the directive spelling against the
 [Annotations](/guide/annotations) reference. Any `///` line that isn't a recognized
 annotation is treated as the field's `description` instead.
 
-## The generated `__nullable__` / `__transformDate__` names clash
+## Generated names clash with other symbols
 
-Rename the helpers with
-[`nullableName`](/guide/configuration#nullablename) and
-[`transformDateName`](/guide/configuration#transformdatename). Prefix every exported
-schema with [`exportedTypePrefix`](/guide/configuration#exportedtypeprefix) if the model
-export names collide with other symbols in your app.
+Set [`exportedTypePrefix`](/guide/configuration#exportedtypeprefix) to prefix every exported
+schema.

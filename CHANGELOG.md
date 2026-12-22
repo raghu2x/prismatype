@@ -49,6 +49,8 @@ See [Upgrading to v2](docs/guide/upgrading-to-v2.md) for how to update an existi
   `Uint8Array`, which JSON data cannot contain.
 - The package is now marked as an ES module (`"type": "module"`). The CLI already was one; this
   no longer relies on Node.js detecting it.
+- **Breaking:** the `nullableName` and `transformDateName` options are gone. They only renamed
+  internal helpers that `model.ts` does not export.
 
 ### Fixed
 

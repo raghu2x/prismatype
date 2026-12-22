@@ -138,22 +138,6 @@ generator prismatype {
 }
 ```
 
-### `nullableName`
-
-- **Type:** `string`
-- **Default:** `"__nullable__"`
-
-Name of the generated helper used to wrap nullable fields. See
-[TypeBox & Nullability](/guide/typebox).
-
-### `transformDateName`
-
-- **Type:** `string`
-- **Default:** `"__transformDate__"`
-
-Name of the generated date-transform codec used when
-[`useJsonTypes`](#usejsontypes) is `"transformer"`.
-
 ### `importFileExtension`
 
 - **Type:** `string`

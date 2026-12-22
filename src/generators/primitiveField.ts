@@ -1,4 +1,4 @@
-import { getConfig } from "../config";
+import { getConfig, TRANSFORM_DATE_NAME } from "../config";
 import { makeUnion } from "./wrappers/union";
 
 const PrimitiveFields = [
@@ -66,7 +66,7 @@ export function stringifyPrimitiveType({
   if (["DateTime"].includes(fieldType)) {
     const config = getConfig();
     if (config.useJsonTypes === "transformer") {
-      return `${getConfig().transformDateName}(${options})`;
+      return `${TRANSFORM_DATE_NAME}(${options})`;
     }
 
     if (config.useJsonTypes) {

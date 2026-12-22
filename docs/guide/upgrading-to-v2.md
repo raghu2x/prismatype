@@ -30,10 +30,11 @@ bun add typebox
 
 :::
 
-## 2. Rename the changed options
+## 2. Update the changed options
 
 | v1                                                                                                                | v2                                                          |
 | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `nullableName`, `transformDateName`                                                                               | Removed; delete the line                                    |
 | `allowRecursion`                                                                                                  | [`logicalOperators`](/guide/configuration#logicaloperators) |
 | `ignoreIdOnInputModel`, `ignoreCreatedAtOnInputModel`, `ignoreUpdatedAtOnInputModel`, `ignoreForeignOnInputModel` | [`inputModelOmit`](/guide/configuration#inputmodelomit)     |
 

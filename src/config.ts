@@ -21,6 +21,12 @@ export const MODELS_DIR_NAME = "models";
  */
 export const MODEL_BARREL_FILE_NAME = "model";
 
+/** Name of the generated helper that wraps nullable fields, and of its file. */
+export const NULLABLE_NAME = "__nullable__";
+
+/** Name of the generated `DateTime` codec, and of its file. */
+export const TRANSFORM_DATE_NAME = "__transformDate__";
+
 const configSchema = Type.Object(
   {
     /**
@@ -55,10 +61,6 @@ const configSchema = Type.Object(
       default: ["id", "createdAt", "updatedAt", "foreignKeys"],
     }),
     /**
-     * How the nullable union should be named
-     */
-    nullableName: Type.String({ default: "__nullable__" }),
-    /**
      * Whether where schemas accept the nested `AND`, `OR` and `NOT` operators.
      * Disabling it reduces the size of the generated code.
      */
@@ -76,10 +78,6 @@ const configSchema = Type.Object(
 	 ```
 		 */
     additionalFieldsPlain: Type.Optional(Type.Array(Type.String())),
-    /**
-     * How the transform date type should be named
-     */
-    transformDateName: Type.String({ default: "__transformDate__" }),
     /**
      * When enabled, this option ensures that only primitive types are generated as JSON types.
      * This ensures compatibility with tooling that only supports the serilization to JSON primitive types.
@@ -121,13 +119,15 @@ const configSchema = Type.Object(
 // oxlint-disable-next-line typescript/no-explicit-any -- we want to set the default value
 let config: Static<typeof configSchema> = {} as unknown as any;
 
-/** Options of version 1, with what replaces them. */
+/** Options of version 1, with what to do instead. */
 const REPLACED_OPTIONS: Record<string, string> = {
   ignoreIdOnInputModel: 'inputModelOmit (leave out "id" to keep the field)',
   ignoreCreatedAtOnInputModel: 'inputModelOmit (leave out "createdAt" to keep the field)',
   ignoreUpdatedAtOnInputModel: 'inputModelOmit (leave out "updatedAt" to keep the field)',
   ignoreForeignOnInputModel: 'inputModelOmit (leave out "foreignKeys" to keep the fields)',
   allowRecursion: "logicalOperators",
+  nullableName: "removed, delete this line",
+  transformDateName: "removed, delete this line",
 };
 
 /** A misspelled option would otherwise be ignored without anyone noticing. */
@@ -139,7 +139,7 @@ function assertKnownOptions(input: object) {
   const replaced = unknown.filter((key) => Object.hasOwn(REPLACED_OPTIONS, key));
   if (replaced.length > 0) {
     throw new Error(
-      `These prismatype options were replaced in version 2:\n${replaced
+      `These prismatype options changed in version 2:\n${replaced
         .map((key) => `  ${key} -> ${REPLACED_OPTIONS[key]}`)
         .join("\n")}`,
     );

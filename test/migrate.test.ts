@@ -53,6 +53,19 @@ model Post {
 }`);
   });
 
+  test("removes the options that rename helpers", () => {
+    const { content } = migrateSchema(`generator prismabox {
+  provider = "prismabox"
+  nullableName = "maybe"
+  output = "./out"
+  transformDateName = "toDate"
+}`);
+    expect(content).toBe(`generator prismatype {
+  provider = "prismatype"
+  output = "./out"
+}`);
+  });
+
   test("renames allowRecursion to logicalOperators", () => {
     const { content } = migrateSchema(`generator prismabox {
   provider = "prismabox"

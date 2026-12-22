@@ -151,6 +151,7 @@ export function migrateSchema(content: string): SchemaMigration {
   let pinnedOutput = 0;
   let replacedOptions = 0;
   let renamedRecursion = 0;
+  let removedOptions = 0;
 
   result = result.replaceAll(generatorBlock, (whole, blockName: string, body: string) => {
     if (!/^\s*provider\s*=\s*"prismabox"/m.test(body)) {
@@ -188,6 +189,11 @@ export function migrateSchema(content: string): SchemaMigration {
       return `${indent}logicalOperators`;
     });
 
+    nextBody = nextBody.replaceAll(/^[^\S\n]*(nullableName|transformDateName)\s*=.*\n?/gm, () => {
+      removedOptions++;
+      return "";
+    });
+
     const inputModelOptions = migrateInputModelOptions(nextBody);
     nextBody = inputModelOptions.body;
     replacedOptions += inputModelOptions.count;
@@ -207,6 +213,7 @@ export function migrateSchema(content: string): SchemaMigration {
   );
 
   pushChange(changes, "allowRecursion -> logicalOperators", renamedRecursion);
+  pushChange(changes, "removed nullableName / transformDateName", removedOptions);
   pushChange(changes, "ignore*OnInputModel -> inputModelOmit", replacedOptions);
 
   const annotations = migrateAnnotations(result);
