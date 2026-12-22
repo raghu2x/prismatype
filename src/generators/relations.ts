@@ -42,7 +42,7 @@ export function stringifyRelations(
         annotations.isHidden ||
         isPrimitivePrismaFieldType(field.type) ||
         isCompositeTypeField(field, compositeTypeNames) ||
-        processedEnums.find((e) => e.name === field.type)
+        processedEnums.some((e) => e.name === field.type)
       ) {
         return undefined;
       }
@@ -186,7 +186,7 @@ export function stringifyRelationsInputCreate(
         annotations.isHiddenInputCreate ||
         isPrimitivePrismaFieldType(field.type) ||
         isCompositeTypeField(field, compositeTypeNames) ||
-        processedEnums.find((e) => e.name === field.type)
+        processedEnums.some((e) => e.name === field.type)
       ) {
         return undefined;
       }
@@ -267,7 +267,7 @@ export function stringifyRelationsInputUpdate(
         annotations.isHiddenInputUpdate ||
         isPrimitivePrismaFieldType(field.type) ||
         isCompositeTypeField(field, compositeTypeNames) ||
-        processedEnums.find((e) => e.name === field.type)
+        processedEnums.some((e) => e.name === field.type)
       ) {
         return undefined;
       }

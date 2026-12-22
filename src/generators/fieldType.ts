@@ -35,7 +35,7 @@ export function stringifyFieldType(
   isInput = false,
 ): string | undefined {
   if (isPrimitivePrismaFieldType(field.type)) {
-    const overwrittenType = annotations.annotations.filter(isTypeOverwriteVariant).at(0)?.value;
+    const overwrittenType = annotations.annotations.find(isTypeOverwriteVariant)?.value;
 
     if (overwrittenType) {
       return overwrittenType;
@@ -61,7 +61,7 @@ export function stringifyFieldType(
     });
   }
 
-  if (processedEnums.find((e) => e.name === field.type)) {
+  if (processedEnums.some((e) => e.name === field.type)) {
     return enumNameToExportedName(field.type);
   }
 
