@@ -62,7 +62,17 @@ describe("stringifyPlain", () => {
     });
 
     test("omits foreign key fields on input", () => {
-      const m = model("Post", [field({ name: "authorId", type: "Int" }), field({ name: "title" })]);
+      const m = model("Post", [
+        field({ name: "authorId", type: "Int" }),
+        field({
+          name: "author",
+          type: "User",
+          kind: "object",
+          relationFromFields: ["authorId"],
+          relationToFields: ["id"],
+        }),
+        field({ name: "title" }),
+      ]);
       const out = stringifyPlain(m, noEnums, true, false);
       expect(out).not.toContain("authorId:");
       expect(out).toContain("title:");

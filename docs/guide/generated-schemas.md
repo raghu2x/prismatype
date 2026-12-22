@@ -103,8 +103,8 @@ In practice you import the composites, `PostInputCreate` and `PostInputUpdate`. 
 
 For input models to behave correctly, PrismaType expects these conventions:
 
-1. **Foreign IDs** need to end in `Id` (case is ignored, e.g. `userId` or `userid` both
-   work).
+1. **Foreign keys** are the fields listed in `@relation(fields: [...])`; their name does
+   not matter.
 2. **`createdAt`** is detected and ignored if it follows exactly this pattern:
    `createdAt DateTime @default(now())`.
 3. **`updatedAt`** is detected and ignored if it follows exactly this pattern:

@@ -75,9 +75,7 @@ describe("processPlainInputCreate", () => {
   });
 
   test("keeps the id field when ignoreIdOnInputModel is disabled", () => {
-    // The field is named "id", which also matches ignoreForeignOnInputModel
-    // (ends with "id"); disable both to isolate the id filter.
-    resetConfig({ ignoreIdOnInputModel: false, ignoreForeignOnInputModel: false });
+    resetConfig({ ignoreIdOnInputModel: false });
     const m = model("User", [
       field({ name: "id", type: "Int", isId: true }),
       field({ name: "name" }),
@@ -86,15 +84,37 @@ describe("processPlainInputCreate", () => {
     expect(out).toContain("id:");
   });
 
-  test("still drops an id field via the foreign-key filter when only ignoreIdOnInputModel is off", () => {
-    // ignoreForeignOnInputModel (default true) also matches names ending in "id".
-    resetConfig({ ignoreIdOnInputModel: false });
-    const m = model("User", [
-      field({ name: "id", type: "Int", isId: true }),
-      field({ name: "name" }),
+  describe("ignoreForeignOnInputModel", () => {
+    const post = model("Post", [
+      field({ name: "authorRef", type: "Int" }),
+      field({
+        name: "author",
+        type: "User",
+        kind: "object",
+        relationName: "PostToUser",
+        relationFromFields: ["authorRef"],
+        relationToFields: ["id"],
+      }),
+      field({ name: "paid", type: "Boolean" }),
+      field({ name: "externalId" }),
     ]);
-    const out = processPlainInputCreate([m], noEnums)[0]?.stringRepresentation ?? "";
-    expect(out).not.toContain("id:");
+
+    test("omits the fields backing a relation, whatever their name", () => {
+      const out = processPlainInputCreate([post], noEnums)[0]?.stringRepresentation ?? "";
+      expect(out).not.toContain("authorRef:");
+    });
+
+    test("keeps other fields whose name happens to end in id", () => {
+      const out = processPlainInputCreate([post], noEnums)[0]?.stringRepresentation ?? "";
+      expect(out).toContain("paid:");
+      expect(out).toContain("externalId:");
+    });
+
+    test("keeps foreign keys when disabled", () => {
+      resetConfig({ ignoreForeignOnInputModel: false });
+      const out = processPlainInputCreate([post], noEnums)[0]?.stringRepresentation ?? "";
+      expect(out).toContain("authorRef:");
+    });
   });
 
   test("excludes additionalFieldsPlain (input models are not the plain model)", () => {
