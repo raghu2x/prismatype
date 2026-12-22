@@ -42,6 +42,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so a typo such as `{ posts: { conect: [...] } }` no longer passes validation.
 - `prisma generate` no longer fails for a relation to a model identified by an enum,
   `DateTime`, `Decimal`, `Float`, `Boolean` or `Bytes` field.
+- `@prismatype.typeOverwrite`, `@prismatype.options` and descriptions now work on enum
+  fields, where they were silently ignored.
 
 ## [1.2.1] - 2026-08-12
 
