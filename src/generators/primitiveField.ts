@@ -93,6 +93,15 @@ export function stringifyPrimitiveType({
 
   if (fieldType === "Bytes") {
     const config = getConfig();
+    if (config.useJsonTypes) {
+      const base64 = `contentEncoding: 'base64', pattern: '^[A-Za-z0-9+/]*={0,2}$'`;
+      const base64Options = options ? `{ ${base64}, ${options.slice(1)}` : `{ ${base64} }`;
+      const base64String = `${config.typeboxImportVariableName}.String(${base64Options})`;
+      if (config.useJsonTypes !== "transformer") return base64String;
+
+      return `${config.typeboxImportVariableName}.Codec(${base64String}).Decode((value) => Uint8Array.from(atob(value), (char) => char.charCodeAt(0))).Encode((value) => btoa(Array.from(value, (byte) => String.fromCharCode(byte)).join("")))`;
+    }
+
     // typebox >= 1.0 has no Type.Uint8Array, validate the instance via Refine
     return `${config.typeboxImportVariableName}.Refine(${config.typeboxImportVariableName}.Unsafe<Uint8Array>(${options || "{}"}), (value) => value instanceof Uint8Array)`;
   }

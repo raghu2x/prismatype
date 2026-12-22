@@ -50,6 +50,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Conditions nested in `AND` / `OR` / `NOT` of a `WhereUnique` schema no longer need a
   unique key of their own.
 - `OrderBy` now includes enum fields.
+- `useJsonTypes` now applies to `Bytes`: `true` emits a base64 string and `"transformer"` a
+  codec between base64 and `Uint8Array`. Previously `Bytes` always required a `Uint8Array`,
+  which JSON data cannot contain.
 
 ## [1.2.1] - 2026-08-12
 

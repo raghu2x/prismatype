@@ -90,6 +90,29 @@ describe("e2e: generated output validates against real typebox", () => {
     }
   });
 
+  test("Bytes is a base64 string with useJsonTypes", () => {
+    const m = model("File", [
+      field({ name: "data", type: "Bytes", documentation: "The ${raw} content" }),
+    ]);
+    resetConfig({ useJsonTypes: "true" });
+    const schema = evalSchema(stringifyPlain(m, noEnums));
+
+    expect(schema.properties.data.description).toBe("The ${raw} content");
+    expect(Value.Check(schema, { data: "AAH/" })).toBe(true);
+    expect(Value.Check(schema, { data: "not base64!" })).toBe(false);
+    expect(Value.Check(schema, { data: new Uint8Array([1]) })).toBe(false);
+  });
+
+  test('Bytes is converted to and from base64 with useJsonTypes="transformer"', () => {
+    const m = model("File", [field({ name: "data", type: "Bytes" })]);
+    resetConfig({ useJsonTypes: "transformer" });
+    const schema = evalSchema(stringifyPlain(m, noEnums));
+    const data = new Uint8Array([0, 1, 255]);
+
+    expect(Value.Encode(schema, { data })).toEqual({ data: "AAH/" });
+    expect(Value.Decode(schema, { data: "AAH/" })).toEqual({ data });
+  });
+
   test("an optional field accepts null via the nullable helper", () => {
     const m = model("User", [
       field({ name: "id", type: "Int" }),
