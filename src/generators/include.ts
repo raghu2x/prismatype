@@ -25,9 +25,9 @@ export function stringifyInclude(
   data: DMMF.Model,
   compositeTypeNames: ReadonlySet<string> = new Set(),
 ) {
-  const annotations = extractAnnotations(data.documentation);
+  const modelAnnotations = extractAnnotations(data.documentation);
 
-  if (annotations.isHidden) return undefined;
+  if (modelAnnotations.isHidden) return undefined;
 
   const fields = data.fields
     .map((field) => {
@@ -45,7 +45,7 @@ export function stringifyInclude(
 
   const ret = `${getConfig().typeboxImportVariableName}.Object({${[...fields].join(
     ",",
-  )}},${generateTypeboxOptions({ input: annotations })})\n`;
+  )}},${generateTypeboxOptions({ input: modelAnnotations })})\n`;
 
   return wrapWithPartial(ret);
 }

@@ -30,13 +30,13 @@ export function stringifyPlain(
   isInputModelUpdate = false,
   compositeSchemas: Map<string, string> = new Map(),
 ) {
-  const annotations = extractAnnotations(data.documentation);
+  const modelAnnotations = extractAnnotations(data.documentation);
 
   if (
-    annotations.isHidden ||
-    ((isInputModelCreate || isInputModelUpdate) && annotations.isHiddenInput) ||
-    (isInputModelCreate && annotations.isHiddenInputCreate) ||
-    (isInputModelUpdate && annotations.isHiddenInputUpdate)
+    modelAnnotations.isHidden ||
+    ((isInputModelCreate || isInputModelUpdate) && modelAnnotations.isHiddenInput) ||
+    (isInputModelCreate && modelAnnotations.isHiddenInputCreate) ||
+    (isInputModelUpdate && modelAnnotations.isHiddenInputUpdate)
   )
     return undefined;
 
@@ -136,5 +136,5 @@ export function stringifyPlain(
   return `${getConfig().typeboxImportVariableName}.Object({${[
     ...fields,
     !(isInputModelCreate || isInputModelUpdate) ? (getConfig().additionalFieldsPlain ?? []) : [],
-  ].join(",")}},${generateTypeboxOptions({ input: annotations })})\n`;
+  ].join(",")}},${generateTypeboxOptions({ input: modelAnnotations })})\n`;
 }

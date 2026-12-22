@@ -17,9 +17,9 @@ export function processSelect(models: DMMF.Model[] | Readonly<DMMF.Model[]>): Pr
 }
 
 export function stringifySelect(data: DMMF.Model) {
-  const annotations = extractAnnotations(data.documentation);
+  const modelAnnotations = extractAnnotations(data.documentation);
 
-  if (annotations.isHidden) return undefined;
+  if (modelAnnotations.isHidden) return undefined;
 
   const fields = data.fields
     .map((field) => {
@@ -34,7 +34,7 @@ export function stringifySelect(data: DMMF.Model) {
 
   const ret = `${getConfig().typeboxImportVariableName}.Object({${[...fields].join(
     ",",
-  )}},${generateTypeboxOptions({ input: annotations })})\n`;
+  )}},${generateTypeboxOptions({ input: modelAnnotations })})\n`;
 
   return wrapWithPartial(ret);
 }
