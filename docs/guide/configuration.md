@@ -111,6 +111,9 @@ with tooling that only supports JSON primitives:
 - `"transformer"`: uses TypeBox codecs (`__transformDate__`) to accept native JS `Date`
   values but transform them to strings on processing.
 
+`Bytes` follows the same option: a `Uint8Array` by default, a base64 `string` with `true`,
+and a codec between the two with `"transformer"`.
+
 With `true` or `"transformer"`, `BigInt` and `Decimal` are emitted as a plain integer and
 number.
 
