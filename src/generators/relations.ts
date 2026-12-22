@@ -5,7 +5,8 @@ import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
 import { isCompositeTypeField } from "./compositeField";
 import { getCompoundKeys } from "./compoundKey";
-import { stringifyPrimitiveType } from "./primitiveField";
+import { enumNameToExportedName } from "./enum";
+import { isPrimitivePrismaFieldType, stringifyPrimitiveType } from "./primitiveField";
 import { wrapWithArray } from "./wrappers/array";
 import { wrapWithNullable } from "./wrappers/nullable";
 import { wrapWithPartial } from "./wrappers/partial";
@@ -68,16 +69,12 @@ export function stringifyRelations(
   )}},${generateTypeboxOptions({ input: modelAnnotations })})\n`;
 }
 
-/** Types supported as (part of) the unique key a related record is connected by. */
-function stringifyKeyType(prismaType: string, options: string): string | undefined {
-  switch (prismaType) {
-    case "String":
-    case "Int":
-    case "BigInt":
-      return stringifyPrimitiveType({ fieldType: prismaType, options });
-    default:
-      return undefined;
-  }
+/** The type of a field that is (part of) the unique key a record is connected by. */
+function stringifyKeyType(field: DMMF.Field, options: string): string | undefined {
+  if (field.kind === "enum") return enumNameToExportedName(field.type);
+  // Prisma does not allow Json fields in unique keys.
+  if (!isPrimitivePrismaFieldType(field.type) || field.type === "Json") return undefined;
+  return stringifyPrimitiveType({ fieldType: field.type, options });
 }
 
 /**
@@ -107,7 +104,7 @@ function stringifyConnectUnique(
     ...relatedModel.fields.filter((f) => f.isUnique && !f.isId),
   ];
   for (const key of singleKeys) {
-    const keyType = stringifyKeyType(key.type, options);
+    const keyType = stringifyKeyType(key, options);
     if (keyType) {
       return `${typeboxImportVariableName}.Object({
 				${key.name}: ${keyType},
@@ -122,7 +119,7 @@ function stringifyConnectUnique(
   const inner = compoundKey.fields.map((name) => {
     const scalar = relatedModel.fields.find((f) => f.name === name);
     if (!scalar) return undefined;
-    const scalarType = stringifyKeyType(scalar.type, options);
+    const scalarType = stringifyKeyType(scalar, options);
     if (!scalarType) return undefined;
     return `${scalar.name}: ${scalarType}`;
   });

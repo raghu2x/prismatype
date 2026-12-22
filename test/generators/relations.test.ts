@@ -143,19 +143,32 @@ describe("stringifyRelationsInputCreate", () => {
     expect(out).toContain("teamId: Type.Integer(");
   });
 
+  test("supports enum, DateTime and Decimal ids", () => {
+    const post = model("Post", [field({ name: "owner", type: "Owner", kind: "object" })]);
+    const connect = (id: Parameters<typeof field>[0]) =>
+      stringifyRelationsInputCreate(post, [
+        model("Owner", [field({ name: "key", isId: true, ...id })]),
+        post,
+      ]);
+
+    expect(connect({ type: "Kind", kind: "enum" })).toContain("key: Kind,");
+    expect(connect({ type: "DateTime" })).toContain("Type.Unsafe<Date>");
+    expect(connect({ type: "Decimal" })).toContain("key: Type.Union([Type.Number()");
+  });
+
   test("throws when the related id type is unsupported", () => {
-    const user = model("User", [field({ name: "id", type: "Boolean", isId: true })]);
+    const user = model("User", [field({ name: "id", type: "Json", isId: true })]);
     const post = model("Post", [field({ name: "author", type: "User", kind: "object" })]);
 
     expect(() => stringifyRelationsInputCreate(post, [user, post])).toThrow();
   });
 
   test("throws when a compound-key member has an unsupported type", () => {
-    // teamFlag is a Boolean -> stringifyKeyType returns undefined ->
+    // teamFlag is Json -> stringifyKeyType returns undefined ->
     // stringifyConnectUnique bails (inner has an undefined) -> create throws.
     const membership = model(
       "Membership",
-      [field({ name: "userId", type: "Int" }), field({ name: "teamFlag", type: "Boolean" })],
+      [field({ name: "userId", type: "Int" }), field({ name: "teamFlag", type: "Json" })],
       { uniqueFields: [["userId", "teamFlag"]] },
     );
     const team = model("Team", [field({ name: "members", type: "Membership", kind: "object" })]);
@@ -214,7 +227,7 @@ describe("stringifyRelationsInputUpdate", () => {
   });
 
   test("throws when the related id type is unsupported", () => {
-    const user = model("User", [field({ name: "id", type: "Boolean", isId: true })]);
+    const user = model("User", [field({ name: "id", type: "Json", isId: true })]);
     const post = model("Post", [field({ name: "author", type: "User", kind: "object" })]);
     expect(() => stringifyRelationsInputUpdate(post, [user, post])).toThrow();
   });
