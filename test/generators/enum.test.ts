@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "bun:test";
+import { beforeEach, describe, expect, spyOn, test } from "bun:test";
 import {
   enumNameToExportedName,
   getUsedEnumImports,
@@ -15,12 +15,6 @@ describe("stringifyEnum", () => {
   test("emits a Type.Enum of the quoted values", () => {
     const out = stringifyEnum(datamodelEnum("Role", ["USER", "ADMIN"]));
     expect(out).toBe("Type.Enum(['USER','ADMIN'], )\n");
-  });
-
-  test("returns undefined for a hidden enum", () => {
-    const e = datamodelEnum("Role", ["USER"]);
-    (e as { documentation?: string }).documentation = "@prismatype.hidden";
-    expect(stringifyEnum(e)).toBeUndefined();
   });
 });
 
@@ -62,8 +56,22 @@ describe("getUsedEnumImports", () => {
 describe("processEnums", () => {
   beforeEach(() => resetConfig());
 
-  test("returns one entry per non-hidden enum", () => {
+  test("returns one entry per enum", () => {
     const out = processEnums([datamodelEnum("Role", ["A"]), datamodelEnum("Status", ["B"])]);
     expect(out.map((e) => e.name)).toEqual(["Role", "Status"]);
+  });
+
+  test("ignores @prismatype.hide on an enum and warns about it", () => {
+    const log = spyOn(console, "log").mockImplementation(() => {});
+    try {
+      const hidden = { ...datamodelEnum("Role", ["A"]), documentation: "@prismatype.hide" };
+      const out = processEnums([hidden, datamodelEnum("Status", ["B"])]);
+
+      expect(out.map((e) => e.name)).toEqual(["Role", "Status"]);
+      expect(log).toHaveBeenCalledTimes(1);
+      expect(log.mock.calls[0]?.[0]).toContain('no effect on enum "Role"');
+    } finally {
+      log.mockRestore();
+    }
   });
 });

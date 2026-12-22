@@ -21,6 +21,8 @@ export const __transformDate__ = (options?: Parameters<typeof Type.String>[0]) =
 export const Role = Type.Enum(["USER", "ADMIN"]);
 
 export const Status = Type.Enum(["ACTIVE", "SUSPENDED", "DELETED"]);
+
+export const Secret = Type.Enum(["A", "B"]);
 "
 ,
   "model.ts": 
@@ -479,6 +481,8 @@ export const __transformDate__ = (options?: Parameters<typeof Type.String>[0]) =
 export const Role = Type.Enum(["USER", "ADMIN"]);
 
 export const Status = Type.Enum(["ACTIVE", "SUSPENDED", "DELETED"]);
+
+export const Secret = Type.Enum(["A", "B"]);
 "
 ,
   "model.ts": 
@@ -1198,6 +1202,8 @@ export const __transformDate__ = (options?: Parameters<typeof Type.String>[0]) =
 export const Role = Type.Enum(["USER", "ADMIN"]);
 
 export const Status = Type.Enum(["ACTIVE", "SUSPENDED", "DELETED"]);
+
+export const Secret = Type.Enum(["A", "B"]);
 "
 ,
   "model.ts": 
@@ -1616,6 +1622,8 @@ export const __transformDate__ = (options?: Parameters<typeof Type.String>[0]) =
 export const Role = Type.Enum(["USER", "ADMIN"]);
 
 export const Status = Type.Enum(["ACTIVE", "SUSPENDED", "DELETED"]);
+
+export const Secret = Type.Enum(["A", "B"]);
 "
 ,
   "model.ts": 
@@ -2034,6 +2042,8 @@ export const __transformDate__ = (options?: Parameters<typeof Type.String>[0]) =
 export const Role = Type.Enum(["USER", "ADMIN"]);
 
 export const Status = Type.Enum(["ACTIVE", "SUSPENDED", "DELETED"]);
+
+export const Secret = Type.Enum(["A", "B"]);
 "
 ,
   "model.ts": 
@@ -2446,6 +2456,8 @@ export const __transformDate__ = (options?: Parameters<typeof Type.String>[0]) =
 export const Role = Type.Enum(["USER", "ADMIN"]);
 
 export const Status = Type.Enum(["ACTIVE", "SUSPENDED", "DELETED"]);
+
+export const Secret = Type.Enum(["A", "B"]);
 "
 ,
   "model.ts": 

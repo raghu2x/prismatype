@@ -22,7 +22,7 @@ import { datamodelEnum, field, model } from "./dmmf";
  *    the input-only `deriveDbStringConstraints` snapshot pins the derived
  *    `maxLength`, including the case where an explicit `@prismatype.options`
  *    overrides the derived value;
- *  - two visible enums and one hidden enum (dropped from the enums file);
+ *  - three enums, one annotated with `@prismatype.hidden` (which is ignored);
  *  - a one-to-many relation, its back-reference, and a self-relation so the
  *    relations / where-recursion output is captured.
  */

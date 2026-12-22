@@ -117,25 +117,18 @@ describe("stringifyWhereUnique", () => {
   });
 
   test("omits a compound key when one of its members is hidden", () => {
-    const hiddenMembers = [
-      field({ name: "row", type: "Int", documentation: "@prismatype.hide" }),
-      // An enum that is itself hidden is absent from the processed enums.
-      field({ name: "row", type: "Row", kind: "enum" }),
-    ];
-    for (const hidden of hiddenMembers) {
-      const m = model(
-        "Seat",
-        [
-          field({ name: "id", type: "Int", isId: true }),
-          hidden,
-          field({ name: "num", type: "Int" }),
-        ],
-        { uniqueFields: [["row", "num"]] },
-      );
-      const out = stringifyWhereUnique(m, noEnums);
-      expect(out).not.toContain("row");
-      expect(out).toContain("num:");
-    }
+    const m = model(
+      "Seat",
+      [
+        field({ name: "id", type: "Int", isId: true }),
+        field({ name: "row", type: "Int", documentation: "@prismatype.hide" }),
+        field({ name: "num", type: "Int" }),
+      ],
+      { uniqueFields: [["row", "num"]] },
+    );
+    const out = stringifyWhereUnique(m, noEnums);
+    expect(out).not.toContain("row");
+    expect(out).toContain("num:");
   });
 
   test("wraps a list field in Type.Array in the allFields branch", () => {

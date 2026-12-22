@@ -95,8 +95,6 @@ export function stringifyWhereUnique(data: DMMF.Model, processedEnums: Processed
 
         const stringifiedType = stringifyFieldType(f, annotations, processedEnums);
         if (stringifiedType === undefined) {
-          // The enum itself is hidden, which hides the field too.
-          if (f.kind === "enum") return undefined;
           throw new Error("Invalid type for unique composite generation");
         }
 

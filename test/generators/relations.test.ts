@@ -56,11 +56,10 @@ describe("stringifyRelations", () => {
   });
 });
 
-describe("hidden enums", () => {
+describe("enum fields", () => {
   beforeEach(() => resetConfig());
 
-  test("an enum field is never treated as a relation", () => {
-    // A hidden enum is absent from the processed enums, so only `kind` tells.
+  test("are never treated as relations", () => {
     const user = model("User", [field({ name: "role", type: "Role", kind: "enum" })]);
 
     expect(stringifyRelations(user, plain)).not.toContain("role:");
