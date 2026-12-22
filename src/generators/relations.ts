@@ -291,17 +291,15 @@ export function stringifyRelationsInputUpdate(
 						connect: ${wrapWithArray(connectUnique)},
 						disconnect: ${wrapWithArray(connectUnique)}
 					}, ${generateTypeboxOptions({ input: annotations })})`);
-      } else {
-        if (field.isRequired) {
-          stringifiedType = `${getConfig().typeboxImportVariableName}.Object({
+      } else if (field.isRequired) {
+        stringifiedType = `${getConfig().typeboxImportVariableName}.Object({
 						connect: ${connectUnique}
 					}, ${generateTypeboxOptions({ input: annotations })})`;
-        } else {
-          stringifiedType = wrapWithPartial(`${getConfig().typeboxImportVariableName}.Object({
+      } else {
+        stringifiedType = wrapWithPartial(`${getConfig().typeboxImportVariableName}.Object({
 						connect: ${connectUnique},
 						disconnect: ${getConfig().typeboxImportVariableName}.Boolean()
 					}, ${generateTypeboxOptions({ input: annotations })})`);
-        }
       }
 
       return `${field.name}: ${stringifiedType}`;
