@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `@relation(fields: [...])`, instead of every field whose name ends in `id`, `foreign` or
   `foreignKey`. Fields such as `paid`, `valid` and `externalId` are **no longer dropped from
   input models**, so required ones become required in `InputCreate`.
+- `BigInt` and `Decimal` fields now accept the values Prisma Client returns (`bigint` and
+  `Decimal`) in addition to numbers. The static types widen accordingly. With `useJsonTypes`
+  set, they are still emitted as a plain integer and number.
 
 ## [1.2.1] - 2026-08-12
 

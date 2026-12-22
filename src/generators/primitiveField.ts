@@ -1,4 +1,5 @@
 import { getConfig } from "../config";
+import { makeUnion } from "./wrappers/union";
 
 const PrimitiveFields = [
   "Int",
@@ -26,12 +27,36 @@ export function stringifyPrimitiveType({
   fieldType: PrimitivePrismaFieldType;
   options: string;
 }) {
-  if (["Int", "BigInt"].includes(fieldType)) {
+  if (fieldType === "Int") {
     return `${getConfig().typeboxImportVariableName}.Integer(${options})`;
   }
 
-  if (["Float", "Decimal"].includes(fieldType)) {
+  if (fieldType === "Float") {
     return `${getConfig().typeboxImportVariableName}.Number(${options})`;
+  }
+
+  if (fieldType === "BigInt") {
+    const { typeboxImportVariableName: typebox, useJsonTypes } = getConfig();
+    // bigint has no JSON representation, so JSON output keeps the number form
+    if (useJsonTypes) return `${typebox}.Integer(${options})`;
+
+    // Prisma returns a bigint and accepts a number as input
+    return makeUnion([`${typebox}.BigInt()`, `${typebox}.Integer()`], options);
+  }
+
+  if (fieldType === "Decimal") {
+    const { typeboxImportVariableName: typebox, useJsonTypes } = getConfig();
+    if (useJsonTypes) return `${typebox}.Number(${options})`;
+
+    // Prisma returns a decimal.js instance and accepts a number as input. The
+    // instance is matched by shape, like Prisma does, to avoid importing it.
+    return makeUnion(
+      [
+        `${typebox}.Number()`,
+        `${typebox}.Refine(${typebox}.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}), (value) => typeof value === "object" && value !== null && Array.isArray(value.d) && typeof value.toFixed === "function")`,
+      ],
+      options,
+    );
   }
 
   if (fieldType === "String") {

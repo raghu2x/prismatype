@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
+import { Decimal } from "@prisma/client/runtime/client";
 import { Type } from "typebox";
 import { Value } from "typebox/value";
 import { buildCompositeSchemas } from "../src/generators/compositeField";
@@ -19,8 +20,14 @@ const noEnums: ProcessedModel[] = [];
 function evalSchema(src: string | undefined) {
   if (src === undefined) throw new Error("expected a generated schema string, got undefined");
   const nullable = <T>(schema: T) => Type.Union([Type.Null(), schema as never]);
+  // The output is TypeScript (e.g. `Type.Unsafe<Date>`), so strip the types first.
+  const js = new Bun.Transpiler({ loader: "ts" }).transformSync(`globalThis.schema = ${src}`);
   // oxlint-disable-next-line no-new-func -- deliberately evaluating generated output
-  return new Function("Type", "__nullable__", `return ${src}`)(Type, nullable);
+  return new Function("Type", "__nullable__", "globalThis", `${js}; return globalThis.schema`)(
+    Type,
+    nullable,
+    {},
+  );
 }
 
 describe("e2e: generated output validates against real typebox", () => {
@@ -45,6 +52,30 @@ describe("e2e: generated output validates against real typebox", () => {
 
     expect(Value.Check(schema, { id: 1 })).toBe(true);
     expect(Value.Check(schema, { id: 1, extra: "nope" })).toBe(false);
+  });
+
+  test("BigInt accepts a bigint or an integer", () => {
+    const m = model("Account", [
+      field({ name: "views", type: "BigInt", documentation: "@prismatype.options{minimum: 5}" }),
+    ]);
+    const schema = evalSchema(stringifyPlain(m, noEnums));
+
+    expect(Value.Check(schema, { views: 10n })).toBe(true);
+    expect(Value.Check(schema, { views: 10 })).toBe(true);
+    expect(Value.Check(schema, { views: 1n })).toBe(false);
+    expect(Value.Check(schema, { views: 10.5 })).toBe(false);
+    expect(Value.Check(schema, { views: "10" })).toBe(false);
+  });
+
+  test("Decimal accepts a Prisma Decimal or a number", () => {
+    const m = model("Account", [field({ name: "balance", type: "Decimal" })]);
+    const schema = evalSchema(stringifyPlain(m, noEnums));
+
+    expect(Value.Check(schema, { balance: new Decimal("1.5") })).toBe(true);
+    expect(Value.Check(schema, { balance: 1.5 })).toBe(true);
+    for (const balance of [null, "1.5", {}, new Date()]) {
+      expect(Value.Check(schema, { balance })).toBe(false);
+    }
   });
 
   test("an optional field accepts null via the nullable helper", () => {

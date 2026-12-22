@@ -4,7 +4,7 @@ import { generateTypeboxOptions } from "../annotations/options";
 import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
 import { isCompositeTypeField } from "./compositeField";
-import { isPrimitivePrismaFieldType } from "./primitiveField";
+import { isPrimitivePrismaFieldType, stringifyPrimitiveType } from "./primitiveField";
 import { wrapWithArray } from "./wrappers/array";
 import { wrapWithNullable } from "./wrappers/nullable";
 import { wrapWithPartial } from "./wrappers/partial";
@@ -70,15 +70,15 @@ export function stringifyRelations(
   )}},${generateTypeboxOptions({ input: modelAnnotations })})\n`;
 }
 
-function prismaTypeToTypeboxType(prismaType: string): string {
+/** Types supported as (part of) the unique key a related record is connected by. */
+function stringifyKeyType(prismaType: string, options: string): string | undefined {
   switch (prismaType) {
     case "String":
-      return "String";
     case "Int":
     case "BigInt":
-      return "Integer";
+      return stringifyPrimitiveType({ fieldType: prismaType, options });
     default:
-      return "";
+      return undefined;
   }
 }
 
@@ -106,10 +106,10 @@ function stringifyConnectUnique(
   // Prefer a single scalar `@id` field.
   const idField = relatedModel.fields.find((f) => f.isId);
   if (idField) {
-    const typeboxIdType = prismaTypeToTypeboxType(idField.type);
-    if (typeboxIdType) {
+    const idType = stringifyKeyType(idField.type, options);
+    if (idType) {
       return `${typeboxImportVariableName}.Object({
-				${idField.name}: ${typeboxImportVariableName}.${typeboxIdType}(${options}),
+				${idField.name}: ${idType},
 			}, ${options})`;
     }
     return undefined;
@@ -128,9 +128,9 @@ function stringifyConnectUnique(
   const inner = compositeFields.map((name) => {
     const scalar = relatedModel.fields.find((f) => f.name === name);
     if (!scalar) return undefined;
-    const typeboxType = prismaTypeToTypeboxType(scalar.type);
-    if (!typeboxType) return undefined;
-    return `${scalar.name}: ${typeboxImportVariableName}.${typeboxType}(${options})`;
+    const scalarType = stringifyKeyType(scalar.type, options);
+    if (!scalarType) return undefined;
+    return `${scalar.name}: ${scalarType}`;
   });
 
   if (inner.some((f) => f === undefined)) return undefined;
