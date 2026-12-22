@@ -34,11 +34,10 @@ describe("config", () => {
     expect(getConfig().useJsonTypes).toBe(true);
   });
 
-  test("strips unknown keys via Value.Clean", () => {
-    // additionalProperties: false on the schema means Value.Clean removes
-    // unrecognized keys rather than throwing.
-    setConfig({ output: "./out", bogusOption: "x" });
-    expect("bogusOption" in getConfig()).toBe(false);
+  test("rejects unknown options, naming each of them", () => {
+    expect(() => setConfig({ output: "./out", inputModels: "true", bogus: "x" })).toThrow(
+      "Unknown prismatype options: inputModels, bogus.",
+    );
   });
 
   test("freezes the config singleton", () => {

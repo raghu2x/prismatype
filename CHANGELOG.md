@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it, so the schemas rejected records returned by Prisma, and generation failed when
   `inputModel` was enabled. Those enums and fields now appear in the output; to keep a field
   out, put `/// @prismatype.hide` on the field itself.
+- **Breaking:** an unknown option in the generator block now stops `prisma generate` with an
+  error naming it. Misspelled options used to be ignored silently.
 
 ### Fixed
 

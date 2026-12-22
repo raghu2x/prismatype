@@ -58,7 +58,7 @@ MongoDB composite types (`type` blocks) arrive as `options.dmmf.datamodel.types`
 
 ### Config (`src/config.ts`)
 
-Config is itself validated with a TypeBox `Type.Object` schema and stored in a frozen module-level singleton. Access it **only** via `getConfig()` — it's imported all over the generators. `setConfig` runs `Value.Clean` → `Value.Default` → `Value.Convert` → `Value.Decode` so string values from the Prisma generator block get coerced to their declared types. All generator options and their defaults live here (the README points users here for the "advanced" options).
+Config is itself validated with a TypeBox `Type.Object` schema and stored in a frozen module-level singleton. Access it **only** via `getConfig()` — it's imported all over the generators. `setConfig` rejects unknown options, then runs `Value.Default` → `Value.Convert` → `Value.Decode` so string values from the Prisma generator block get coerced to their declared types. All generator options and their defaults live here (the README points users here for the "advanced" options).
 
 ### Annotations (`src/annotations/`)
 
