@@ -44,22 +44,24 @@ export function stringifyWhere(data: DMMF.Model, processedEnums: ProcessedModel[
     })
     .filter((x) => x) as string[];
 
-  if (getConfig().allowRecursion) {
-    return wrapWithPartial(
-      `${getConfig().typeboxImportVariableName}.Cyclic({${data.name}:${
-        getConfig().typeboxImportVariableName
-      }.Object({${AND_OR_NOT(data.name)},${fields.join(",")}},${generateTypeboxOptions({
+  const typebox = getConfig().typeboxImportVariableName;
+
+  // `Type.Partial` does not carry over `additionalProperties` from the object it
+  // wraps, so it has to be set on the partial for unknown keys to be rejected.
+  const buildSchema = (logicalOperators: string[]) =>
+    wrapWithPartial(
+      `${typebox}.Object({${[...logicalOperators, ...fields].join(",")}},${generateTypeboxOptions({
         excludeAdditionalProperties: true,
         input: modelAnnotations,
-      })})}, "${data.name}")`,
+      })})`,
+      true,
     );
+
+  if (getConfig().allowRecursion) {
+    return `${typebox}.Cyclic({${data.name}: ${buildSchema([AND_OR_NOT(data.name)])}}, "${data.name}")`;
   }
 
-  return wrapWithPartial(
-    `${getConfig().typeboxImportVariableName}.Object({${fields.join(
-      ",",
-    )}},${generateTypeboxOptions({ excludeAdditionalProperties: true, input: modelAnnotations })})`,
-  );
+  return buildSchema([]);
 }
 
 export function processWhereUnique(
