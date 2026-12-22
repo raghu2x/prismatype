@@ -6,15 +6,17 @@ import { resetConfig } from "../helpers";
 describe("stringifyInclude", () => {
   beforeEach(() => resetConfig());
 
-  test("includes only relation fields (scalars are omitted) plus _count", () => {
+  test("includes only relation fields (scalars and enums are omitted) plus _count", () => {
     const m = model("Post", [
       field({ name: "id", type: "Int" }),
+      field({ name: "status", type: "Status", kind: "enum" }),
       field({ name: "author", type: "User", kind: "object" }),
     ]);
     const out = stringifyInclude(m);
 
     expect(out).toContain("Type.Partial(");
     expect(out).not.toContain("id:");
+    expect(out).not.toContain("status:");
     expect(out).toContain("author: Type.Boolean()");
     expect(out).toContain("_count: Type.Boolean()");
   });

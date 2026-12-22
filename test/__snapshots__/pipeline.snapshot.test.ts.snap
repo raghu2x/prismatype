@@ -234,12 +234,7 @@ export const AccountSelect = Type.Partial(
 
 export const AccountInclude = Type.Partial(
   Type.Object(
-    {
-      role: Type.Boolean(),
-      status: Type.Boolean(),
-      profiles: Type.Boolean(),
-      _count: Type.Boolean(),
-    },
+    { profiles: Type.Boolean(), _count: Type.Boolean() },
     { additionalProperties: false },
   ),
   { additionalProperties: false },
@@ -829,12 +824,7 @@ export const AccountSelect = Type.Partial(
 
 export const AccountInclude = Type.Partial(
   Type.Object(
-    {
-      role: Type.Boolean(),
-      status: Type.Boolean(),
-      profiles: Type.Boolean(),
-      _count: Type.Boolean(),
-    },
+    { profiles: Type.Boolean(), _count: Type.Boolean() },
     { additionalProperties: false },
   ),
   { additionalProperties: false },
@@ -1402,12 +1392,7 @@ export const AccountSelect = Type.Partial(
 
 export const AccountInclude = Type.Partial(
   Type.Object(
-    {
-      role: Type.Boolean(),
-      status: Type.Boolean(),
-      profiles: Type.Boolean(),
-      _count: Type.Boolean(),
-    },
+    { profiles: Type.Boolean(), _count: Type.Boolean() },
     { additionalProperties: false },
   ),
   { additionalProperties: false },
@@ -1828,12 +1813,7 @@ export const AccountSelect = Type.Partial(
 
 export const AccountInclude = Type.Partial(
   Type.Object(
-    {
-      role: Type.Boolean(),
-      status: Type.Boolean(),
-      profiles: Type.Boolean(),
-      _count: Type.Boolean(),
-    },
+    { profiles: Type.Boolean(), _count: Type.Boolean() },
     { additionalProperties: false },
   ),
   { additionalProperties: false },
@@ -2271,12 +2251,7 @@ export const AccountSelect = Type.Partial(
 );
 
 export const AccountInclude = Type.Partial(
-  Type.Object({
-    role: Type.Boolean(),
-    status: Type.Boolean(),
-    profiles: Type.Boolean(),
-    _count: Type.Boolean(),
-  }),
+  Type.Object({ profiles: Type.Boolean(), _count: Type.Boolean() }),
   { additionalProperties: true },
 );
 
@@ -2833,12 +2808,7 @@ export const AccountSelect = Type.Partial(
 
 export const AccountInclude = Type.Partial(
   Type.Object(
-    {
-      role: Type.Boolean(),
-      status: Type.Boolean(),
-      profiles: Type.Boolean(),
-      _count: Type.Boolean(),
-    },
+    { profiles: Type.Boolean(), _count: Type.Boolean() },
     { additionalProperties: false },
   ),
   { additionalProperties: false },

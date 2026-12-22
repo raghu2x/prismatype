@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `DateTime`, `Decimal`, `Float`, `Boolean` or `Bytes` field.
 - `@prismatype.typeOverwrite`, `@prismatype.options` and descriptions now work on enum
   fields, where they were silently ignored.
+- `Include` no longer lists enum fields; Prisma only allows relations there.
 
 ## [1.2.1] - 2026-08-12
 
