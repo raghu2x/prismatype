@@ -468,7 +468,7 @@ export function migratePackageJson(
 
 /** Sorts object keys alphabetically, matching how package managers write manifests. */
 function sortKeys(record: Record<string, string>): Record<string, string> {
-  return Object.fromEntries(Object.entries(record).sort(([a], [b]) => a.localeCompare(b)));
+  return Object.fromEntries(Object.entries(record).toSorted(([a], [b]) => a.localeCompare(b)));
 }
 
 /** Detects the indentation width of an existing JSON document, defaulting to 2. */

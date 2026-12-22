@@ -104,13 +104,13 @@ export function readRootOutput(dir: string, name: string) {
  */
 export async function readAllOutputs(dir: string): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
-  const entries = (await readdir(dir, { withFileTypes: true })).sort((a, b) =>
+  const entries = (await readdir(dir, { withFileTypes: true })).toSorted((a, b) =>
     a.name.localeCompare(b.name),
   );
   for (const entry of entries) {
     if (entry.isDirectory()) {
       const subdir = join(dir, entry.name);
-      const files = (await readdir(subdir)).sort();
+      const files = (await readdir(subdir)).toSorted();
       for (const file of files) {
         out[`${entry.name}/${file}`] = await readFile(join(subdir, file), "utf-8");
       }

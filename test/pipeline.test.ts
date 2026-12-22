@@ -31,8 +31,8 @@ describe("full pipeline: generators -> write -> disk", () => {
 
   test("writes per-model files under models/ and shared files at the root", async () => {
     await runPipeline();
-    const rootFiles = (await readdir(dir)).sort();
-    const modelFiles = (await readdir(join(dir, "models"))).sort();
+    const rootFiles = (await readdir(dir)).toSorted();
+    const modelFiles = (await readdir(join(dir, "models"))).toSorted();
 
     // Per-model files live in the models/ subdirectory.
     expect(modelFiles).toContain("User.ts");
