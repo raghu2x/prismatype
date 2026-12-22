@@ -45,6 +45,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `@prismatype.typeOverwrite`, `@prismatype.options` and descriptions now work on enum
   fields, where they were silently ignored.
 - `Include` no longer lists enum fields; Prisma only allows relations there.
+- `Where` and `WhereUnique` accept `null` for optional fields, to find records without a
+  value. Unique fields in `WhereUnique` still reject it, as in Prisma.
 
 ## [1.2.1] - 2026-08-12
 
