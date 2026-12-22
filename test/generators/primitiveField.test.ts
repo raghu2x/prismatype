@@ -33,9 +33,7 @@ describe("stringifyPrimitiveType", () => {
 
   const cases: [string, string][] = [
     ["Int", "Type.Integer()"],
-    ["BigInt", "Type.Integer()"],
     ["Float", "Type.Number()"],
-    ["Decimal", "Type.Number()"],
     ["String", "Type.String()"],
     ["Json", "Type.Any()"],
     ["Boolean", "Type.Boolean()"],
@@ -47,6 +45,14 @@ describe("stringifyPrimitiveType", () => {
       expect(stringifyPrimitiveType({ fieldType, options: "" })).toBe(expected);
     });
   }
+
+  test("BigInt and Decimal stay plain numbers when useJsonTypes is set", () => {
+    for (const useJsonTypes of ["true", "transformer"]) {
+      resetConfig({ useJsonTypes });
+      expect(stringifyPrimitiveType({ fieldType: "BigInt", options: "" })).toBe("Type.Integer()");
+      expect(stringifyPrimitiveType({ fieldType: "Decimal", options: "" })).toBe("Type.Number()");
+    }
+  });
 
   test("DateTime defaults to a Refine over a Date instance", () => {
     const out = stringifyPrimitiveType({ fieldType: "DateTime", options: "" });

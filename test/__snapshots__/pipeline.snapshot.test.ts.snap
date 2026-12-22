@@ -40,9 +40,19 @@ import { Role, Status } from "../enums";
 export const AccountPlain = Type.Object(
   {
     id: Type.Integer(),
-    big: Type.Integer(),
+    big: Type.Union([Type.BigInt(), Type.Integer()]),
     ratio: Type.Number(),
-    balance: Type.Number(),
+    balance: Type.Union([
+      Type.Number(),
+      Type.Refine(
+        Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+        (value) =>
+          typeof value === "object" &&
+          value !== null &&
+          Array.isArray(value.d) &&
+          typeof value.toFixed === "function",
+      ),
+    ]),
     email: Type.String(),
     active: Type.Boolean(),
     payload: Type.Any(),
@@ -95,9 +105,19 @@ export const AccountWhere = Type.Partial(
           ]),
           OR: Type.Array(Type.Ref("Account"), { additionalProperties: false }),
           id: Type.Integer(),
-          big: Type.Integer(),
+          big: Type.Union([Type.BigInt(), Type.Integer()]),
           ratio: Type.Number(),
-          balance: Type.Number(),
+          balance: Type.Union([
+            Type.Number(),
+            Type.Refine(
+              Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+              (value) =>
+                typeof value === "object" &&
+                value !== null &&
+                Array.isArray(value.d) &&
+                typeof value.toFixed === "function",
+            ),
+          ]),
           email: Type.String(),
           active: Type.Boolean(),
           payload: Type.Any(),
@@ -137,9 +157,19 @@ export const AccountWhereUnique = Type.Cyclic(
             ]),
             OR: Type.Array(Type.Ref("Account"), { additionalProperties: false }),
             id: Type.Integer(),
-            big: Type.Integer(),
+            big: Type.Union([Type.BigInt(), Type.Integer()]),
             ratio: Type.Number(),
-            balance: Type.Number(),
+            balance: Type.Union([
+              Type.Number(),
+              Type.Refine(
+                Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+                (value) =>
+                  typeof value === "object" &&
+                  value !== null &&
+                  Array.isArray(value.d) &&
+                  typeof value.toFixed === "function",
+              ),
+            ]),
             email: Type.String(),
             active: Type.Boolean(),
             payload: Type.Any(),
@@ -264,9 +294,19 @@ export const ProfileRelations = Type.Object(
     account: Type.Object(
       {
         id: Type.Integer(),
-        big: Type.Integer(),
+        big: Type.Union([Type.BigInt(), Type.Integer()]),
         ratio: Type.Number(),
-        balance: Type.Number(),
+        balance: Type.Union([
+          Type.Number(),
+          Type.Refine(
+            Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+            (value) =>
+              typeof value === "object" &&
+              value !== null &&
+              Array.isArray(value.d) &&
+              typeof value.toFixed === "function",
+          ),
+        ]),
         email: Type.String(),
         active: Type.Boolean(),
         payload: Type.Any(),
@@ -456,9 +496,19 @@ import { Role, Status } from "../enums";
 export const AccountPlain = Type.Object(
   {
     id: Type.Integer(),
-    big: Type.Integer(),
+    big: Type.Union([Type.BigInt(), Type.Integer()]),
     ratio: Type.Number(),
-    balance: Type.Number(),
+    balance: Type.Union([
+      Type.Number(),
+      Type.Refine(
+        Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+        (value) =>
+          typeof value === "object" &&
+          value !== null &&
+          Array.isArray(value.d) &&
+          typeof value.toFixed === "function",
+      ),
+    ]),
     email: Type.String(),
     active: Type.Boolean(),
     payload: Type.Any(),
@@ -498,9 +548,19 @@ export const AccountRelations = Type.Object(
 
 export const AccountPlainInputCreate = Type.Object(
   {
-    big: Type.Integer(),
+    big: Type.Union([Type.BigInt(), Type.Integer()]),
     ratio: Type.Number(),
-    balance: Type.Number(),
+    balance: Type.Union([
+      Type.Number(),
+      Type.Refine(
+        Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+        (value) =>
+          typeof value === "object" &&
+          value !== null &&
+          Array.isArray(value.d) &&
+          typeof value.toFixed === "function",
+      ),
+    ]),
     email: Type.String(),
     active: Type.Optional(Type.Boolean()),
     payload: Type.Any(),
@@ -522,9 +582,21 @@ export const AccountPlainInputCreate = Type.Object(
 
 export const AccountPlainInputUpdate = Type.Object(
   {
-    big: Type.Optional(Type.Integer()),
+    big: Type.Optional(Type.Union([Type.BigInt(), Type.Integer()])),
     ratio: Type.Optional(Type.Number()),
-    balance: Type.Optional(Type.Number()),
+    balance: Type.Optional(
+      Type.Union([
+        Type.Number(),
+        Type.Refine(
+          Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+          (value) =>
+            typeof value === "object" &&
+            value !== null &&
+            Array.isArray(value.d) &&
+            typeof value.toFixed === "function",
+        ),
+      ]),
+    ),
     email: Type.Optional(Type.String()),
     active: Type.Optional(Type.Boolean()),
     payload: Type.Optional(Type.Any()),
@@ -616,9 +688,19 @@ export const AccountWhere = Type.Partial(
           ]),
           OR: Type.Array(Type.Ref("Account"), { additionalProperties: false }),
           id: Type.Integer(),
-          big: Type.Integer(),
+          big: Type.Union([Type.BigInt(), Type.Integer()]),
           ratio: Type.Number(),
-          balance: Type.Number(),
+          balance: Type.Union([
+            Type.Number(),
+            Type.Refine(
+              Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+              (value) =>
+                typeof value === "object" &&
+                value !== null &&
+                Array.isArray(value.d) &&
+                typeof value.toFixed === "function",
+            ),
+          ]),
           email: Type.String(),
           active: Type.Boolean(),
           payload: Type.Any(),
@@ -658,9 +740,19 @@ export const AccountWhereUnique = Type.Cyclic(
             ]),
             OR: Type.Array(Type.Ref("Account"), { additionalProperties: false }),
             id: Type.Integer(),
-            big: Type.Integer(),
+            big: Type.Union([Type.BigInt(), Type.Integer()]),
             ratio: Type.Number(),
-            balance: Type.Number(),
+            balance: Type.Union([
+              Type.Number(),
+              Type.Refine(
+                Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+                (value) =>
+                  typeof value === "object" &&
+                  value !== null &&
+                  Array.isArray(value.d) &&
+                  typeof value.toFixed === "function",
+              ),
+            ]),
             email: Type.String(),
             active: Type.Boolean(),
             payload: Type.Any(),
@@ -795,9 +887,19 @@ export const ProfileRelations = Type.Object(
     account: Type.Object(
       {
         id: Type.Integer(),
-        big: Type.Integer(),
+        big: Type.Union([Type.BigInt(), Type.Integer()]),
         ratio: Type.Number(),
-        balance: Type.Number(),
+        balance: Type.Union([
+          Type.Number(),
+          Type.Refine(
+            Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+            (value) =>
+              typeof value === "object" &&
+              value !== null &&
+              Array.isArray(value.d) &&
+              typeof value.toFixed === "function",
+          ),
+        ]),
         email: Type.String(),
         active: Type.Boolean(),
         payload: Type.Any(),
@@ -1942,9 +2044,19 @@ import { Role, Status } from "../enums";
 
 export const AccountPlain = Type.Object({
   id: Type.Integer(),
-  big: Type.Integer(),
+  big: Type.Union([Type.BigInt(), Type.Integer()]),
   ratio: Type.Number(),
-  balance: Type.Number(),
+  balance: Type.Union([
+    Type.Number(),
+    Type.Refine(
+      Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+      (value) =>
+        typeof value === "object" &&
+        value !== null &&
+        Array.isArray(value.d) &&
+        typeof value.toFixed === "function",
+    ),
+  ]),
   email: Type.String(),
   active: Type.Boolean(),
   payload: Type.Any(),
@@ -1989,9 +2101,19 @@ export const AccountWhere = Type.Partial(
           ]),
           OR: Type.Array(Type.Ref("Account"), { additionalProperties: true }),
           id: Type.Integer(),
-          big: Type.Integer(),
+          big: Type.Union([Type.BigInt(), Type.Integer()]),
           ratio: Type.Number(),
-          balance: Type.Number(),
+          balance: Type.Union([
+            Type.Number(),
+            Type.Refine(
+              Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+              (value) =>
+                typeof value === "object" &&
+                value !== null &&
+                Array.isArray(value.d) &&
+                typeof value.toFixed === "function",
+            ),
+          ]),
           email: Type.String(),
           active: Type.Boolean(),
           payload: Type.Any(),
@@ -2031,9 +2153,19 @@ export const AccountWhereUnique = Type.Cyclic(
             ]),
             OR: Type.Array(Type.Ref("Account"), { additionalProperties: true }),
             id: Type.Integer(),
-            big: Type.Integer(),
+            big: Type.Union([Type.BigInt(), Type.Integer()]),
             ratio: Type.Number(),
-            balance: Type.Number(),
+            balance: Type.Union([
+              Type.Number(),
+              Type.Refine(
+                Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+                (value) =>
+                  typeof value === "object" &&
+                  value !== null &&
+                  Array.isArray(value.d) &&
+                  typeof value.toFixed === "function",
+              ),
+            ]),
             email: Type.String(),
             active: Type.Boolean(),
             payload: Type.Any(),
@@ -2142,9 +2274,19 @@ export const ProfilePlain = Type.Object({
 export const ProfileRelations = Type.Object({
   account: Type.Object({
     id: Type.Integer(),
-    big: Type.Integer(),
+    big: Type.Union([Type.BigInt(), Type.Integer()]),
     ratio: Type.Number(),
-    balance: Type.Number(),
+    balance: Type.Union([
+      Type.Number(),
+      Type.Refine(
+        Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+        (value) =>
+          typeof value === "object" &&
+          value !== null &&
+          Array.isArray(value.d) &&
+          typeof value.toFixed === "function",
+      ),
+    ]),
     email: Type.String(),
     active: Type.Boolean(),
     payload: Type.Any(),
@@ -2313,9 +2455,19 @@ import { Role, Status } from "../enums";
 export const AccountPlain = Type.Object(
   {
     id: Type.Integer(),
-    big: Type.Integer(),
+    big: Type.Union([Type.BigInt(), Type.Integer()]),
     ratio: Type.Number(),
-    balance: Type.Number(),
+    balance: Type.Union([
+      Type.Number(),
+      Type.Refine(
+        Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+        (value) =>
+          typeof value === "object" &&
+          value !== null &&
+          Array.isArray(value.d) &&
+          typeof value.toFixed === "function",
+      ),
+    ]),
     email: Type.String(),
     active: Type.Boolean(),
     payload: Type.Any(),
@@ -2355,9 +2507,19 @@ export const AccountRelations = Type.Object(
 
 export const AccountPlainInputCreate = Type.Object(
   {
-    big: Type.Integer(),
+    big: Type.Union([Type.BigInt(), Type.Integer()]),
     ratio: Type.Number(),
-    balance: Type.Number(),
+    balance: Type.Union([
+      Type.Number(),
+      Type.Refine(
+        Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+        (value) =>
+          typeof value === "object" &&
+          value !== null &&
+          Array.isArray(value.d) &&
+          typeof value.toFixed === "function",
+      ),
+    ]),
     email: Type.String(),
     active: Type.Optional(Type.Boolean()),
     payload: Type.Any(),
@@ -2379,9 +2541,21 @@ export const AccountPlainInputCreate = Type.Object(
 
 export const AccountPlainInputUpdate = Type.Object(
   {
-    big: Type.Optional(Type.Integer()),
+    big: Type.Optional(Type.Union([Type.BigInt(), Type.Integer()])),
     ratio: Type.Optional(Type.Number()),
-    balance: Type.Optional(Type.Number()),
+    balance: Type.Optional(
+      Type.Union([
+        Type.Number(),
+        Type.Refine(
+          Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+          (value) =>
+            typeof value === "object" &&
+            value !== null &&
+            Array.isArray(value.d) &&
+            typeof value.toFixed === "function",
+        ),
+      ]),
+    ),
     email: Type.Optional(Type.String()),
     active: Type.Optional(Type.Boolean()),
     payload: Type.Optional(Type.Any()),
@@ -2473,9 +2647,19 @@ export const AccountWhere = Type.Partial(
           ]),
           OR: Type.Array(Type.Ref("Account"), { additionalProperties: false }),
           id: Type.Integer(),
-          big: Type.Integer(),
+          big: Type.Union([Type.BigInt(), Type.Integer()]),
           ratio: Type.Number(),
-          balance: Type.Number(),
+          balance: Type.Union([
+            Type.Number(),
+            Type.Refine(
+              Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+              (value) =>
+                typeof value === "object" &&
+                value !== null &&
+                Array.isArray(value.d) &&
+                typeof value.toFixed === "function",
+            ),
+          ]),
           email: Type.String(),
           active: Type.Boolean(),
           payload: Type.Any(),
@@ -2515,9 +2699,19 @@ export const AccountWhereUnique = Type.Cyclic(
             ]),
             OR: Type.Array(Type.Ref("Account"), { additionalProperties: false }),
             id: Type.Integer(),
-            big: Type.Integer(),
+            big: Type.Union([Type.BigInt(), Type.Integer()]),
             ratio: Type.Number(),
-            balance: Type.Number(),
+            balance: Type.Union([
+              Type.Number(),
+              Type.Refine(
+                Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+                (value) =>
+                  typeof value === "object" &&
+                  value !== null &&
+                  Array.isArray(value.d) &&
+                  typeof value.toFixed === "function",
+              ),
+            ]),
             email: Type.String(),
             active: Type.Boolean(),
             payload: Type.Any(),
@@ -2652,9 +2846,19 @@ export const ProfileRelations = Type.Object(
     account: Type.Object(
       {
         id: Type.Integer(),
-        big: Type.Integer(),
+        big: Type.Union([Type.BigInt(), Type.Integer()]),
         ratio: Type.Number(),
-        balance: Type.Number(),
+        balance: Type.Union([
+          Type.Number(),
+          Type.Refine(
+            Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+            (value) =>
+              typeof value === "object" &&
+              value !== null &&
+              Array.isArray(value.d) &&
+              typeof value.toFixed === "function",
+          ),
+        ]),
         email: Type.String(),
         active: Type.Boolean(),
         payload: Type.Any(),

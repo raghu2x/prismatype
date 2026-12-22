@@ -104,11 +104,15 @@ input models, since relations are handled through connect/disconnect instead.
 Controls how non-JSON-native types (like `DateTime`) are emitted so output is compatible
 with tooling that only supports JSON primitives:
 
-- `false`: off; native types are used.
+- `false`: off; native types are used. `BigInt` accepts a `bigint` or an integer, and
+  `Decimal` accepts a Prisma `Decimal` or a number.
 - `true`: such types are emitted as a formatted `string` (e.g. `Date` becomes a
   `string`).
 - `"transformer"`: uses TypeBox codecs (`__transformDate__`) to accept native JS `Date`
   values but transform them to strings on processing.
+
+With `true` or `"transformer"`, `BigInt` and `Decimal` are emitted as a plain integer and
+number.
 
 ### `allowRecursion`
 

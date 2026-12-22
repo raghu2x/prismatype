@@ -119,7 +119,7 @@ describe("stringifyRelationsInputCreate", () => {
   });
 
   test("throws when a compound-key member has an unsupported type", () => {
-    // teamFlag is a Boolean -> prismaTypeToTypeboxType returns "" ->
+    // teamFlag is a Boolean -> stringifyKeyType returns undefined ->
     // stringifyConnectUnique bails (inner has an undefined) -> create throws.
     const membership = model(
       "Membership",
