@@ -125,6 +125,18 @@ export function readEnumNames(schema: string): Set<string> {
 }
 
 /**
+ * Normalises an output path to a comparable, slash-separated form with no
+ * leading "./" so alias targets and generator outputs can be compared.
+ */
+function normalise(value: string): string {
+  return value
+    .replaceAll("\\", "/")
+    .replace(/^\.\//, "")
+    .replace(/\/?\*?$/, "")
+    .replace(/\/$/, "");
+}
+
+/**
  * Collects tsconfig path aliases that resolve into one of the generated output
  * directories, so imports written through an alias are rewritten too.
  *
@@ -169,15 +181,6 @@ export function readTsconfigAliases(
   if (!paths) {
     return aliases;
   }
-
-  // Normalise an output path to a comparable, slash-separated form with no
-  // leading "./" so alias targets and generator outputs can be compared.
-  const normalise = (value: string) =>
-    value
-      .replaceAll("\\", "/")
-      .replace(/^\.\//, "")
-      .replace(/\/?\*?$/, "")
-      .replace(/\/$/, "");
 
   const normalisedOutputs = new Set(Array.from(outputPaths, normalise));
 
