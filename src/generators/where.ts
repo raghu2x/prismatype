@@ -7,6 +7,7 @@ import { getCompoundKeys } from "./compoundKey";
 import { stringifyFieldType } from "./fieldType";
 import { wrapWithArray } from "./wrappers/array";
 import { makeIntersection } from "./wrappers/intersect";
+import { wrapWithNullable } from "./wrappers/nullable";
 import { wrapWithPartial } from "./wrappers/partial";
 import { makeUnion } from "./wrappers/union";
 
@@ -38,6 +39,11 @@ export function stringifyWhere(data: DMMF.Model, processedEnums: ProcessedModel[
 
       if (field.isList) {
         stringifiedType = wrapWithArray(stringifiedType);
+      }
+
+      // Prisma matches missing values with `null`.
+      if (!field.isRequired) {
+        stringifiedType = wrapWithNullable(stringifiedType);
       }
 
       return `${field.name}: ${stringifiedType}`;
@@ -121,6 +127,11 @@ export function stringifyWhereUnique(data: DMMF.Model, processedEnums: Processed
 
       if (field.isList) {
         stringifiedType = wrapWithArray(stringifiedType);
+      }
+
+      // Prisma matches missing values with `null`, except on unique fields here.
+      if (!field.isRequired && !field.isUnique) {
+        stringifiedType = wrapWithNullable(stringifiedType);
       }
 
       return `${field.name}: ${stringifiedType}`;

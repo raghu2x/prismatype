@@ -178,6 +178,31 @@ describe("e2e: Where", () => {
   });
 });
 
+describe("e2e: null in where schemas", () => {
+  const user = model("User", [
+    field({ name: "id", type: "Int", isId: true }),
+    field({ name: "name" }),
+    field({ name: "bio", isRequired: false }),
+    field({ name: "email", isRequired: false, isUnique: true }),
+  ]);
+
+  beforeEach(() => resetConfig());
+
+  test("Where accepts null for optional fields only", () => {
+    const schema = evalSchema(stringifyWhere(user, noEnums));
+    expect(Value.Check(schema, { bio: null })).toBe(true);
+    expect(Value.Check(schema, { email: null })).toBe(true);
+    expect(Value.Check(schema, { name: null })).toBe(false);
+  });
+
+  test("WhereUnique does not accept null for a unique field", () => {
+    const schema = evalSchema(stringifyWhereUnique(user, noEnums));
+    expect(Value.Check(schema, { id: 1, bio: null })).toBe(true);
+    expect(Value.Check(schema, { id: 1, email: null })).toBe(false);
+    expect(Value.Check(schema, { email: null })).toBe(false);
+  });
+});
+
 describe("e2e: WhereUnique", () => {
   const membership = model(
     "Membership",
