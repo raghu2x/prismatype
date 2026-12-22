@@ -3,7 +3,7 @@ import { type extractAnnotations, isOptionsVariant } from "./annotations";
 
 export function generateTypeboxOptions({
   input,
-  excludeAdditionalProperties,
+  excludeAdditionalProperties = !getConfig().additionalProperties,
   derivedOptions,
 }: {
   input?: ReturnType<typeof extractAnnotations>;
@@ -16,10 +16,6 @@ export function generateTypeboxOptions({
    */
   derivedOptions?: string[];
 } = {}): string {
-  if (excludeAdditionalProperties === undefined) {
-    excludeAdditionalProperties = !getConfig().additionalProperties;
-  }
-
   const stringifiedOptions: string[] = [];
   for (const derived of derivedOptions ?? []) {
     stringifiedOptions.push(derived);
