@@ -46,15 +46,12 @@ export function stringifyWhere(data: DMMF.Model, processedEnums: ProcessedModel[
 
   const typebox = getConfig().typeboxImportVariableName;
 
-  // `Type.Partial` does not carry over `additionalProperties` from the object it
-  // wraps, so it has to be set on the partial for unknown keys to be rejected.
   const buildSchema = (logicalOperators: string[]) =>
     wrapWithPartial(
       `${typebox}.Object({${[...logicalOperators, ...fields].join(",")}},${generateTypeboxOptions({
         excludeAdditionalProperties: true,
         input: modelAnnotations,
       })})`,
-      true,
     );
 
   if (getConfig().allowRecursion) {
@@ -162,7 +159,6 @@ export function stringifyWhereUnique(data: DMMF.Model, processedEnums: Processed
             excludeAdditionalProperties: true,
             input: modelAnnotations,
           })})`,
-          true,
         ),
         // At least one unique key is required. These objects stay open for the
         // same reason: the object above already rejects unknown keys.

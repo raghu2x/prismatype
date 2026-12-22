@@ -38,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   are now used in `WhereUnique` and `connect` / `disconnect`.
 - `Where` schemas now reject unknown keys, including inside `AND` / `OR` / `NOT`, unless
   `additionalProperties` is enabled. Previously a mistyped filter passed validation.
+- `Select`, `Include`, `OrderBy` and the relation update inputs now reject unknown keys too,
+  so a typo such as `{ posts: { conect: [...] } }` no longer passes validation.
 
 ## [1.2.1] - 2026-08-12
 

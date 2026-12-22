@@ -26,12 +26,8 @@ describe("wrappers", () => {
     expect(wrapWithOptional("Type.String()")).toBe("Type.Optional(Type.String())");
   });
 
-  test("wrapWithPartial wraps in Type.Partial, omitting additionalProperties by default", () => {
-    expect(wrapWithPartial("Type.Object({})")).toBe("Type.Partial(Type.Object({}), )");
-  });
-
-  test("wrapWithPartial with true emits the additionalProperties option", () => {
-    expect(wrapWithPartial("Type.Object({})", true)).toBe(
+  test("wrapWithPartial wraps in Type.Partial and re-applies additionalProperties", () => {
+    expect(wrapWithPartial("Type.Object({})")).toBe(
       "Type.Partial(Type.Object({}), {additionalProperties: false})",
     );
   });

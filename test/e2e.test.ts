@@ -3,7 +3,11 @@ import { Decimal } from "@prisma/client/runtime/client";
 import { Type } from "typebox";
 import { Value } from "typebox/value";
 import { buildCompositeSchemas } from "../src/generators/compositeField";
+import { stringifyInclude } from "../src/generators/include";
+import { stringifyOrderBy } from "../src/generators/orderBy";
 import { stringifyPlain } from "../src/generators/plain";
+import { stringifyRelationsInputUpdate } from "../src/generators/relations";
+import { stringifySelect } from "../src/generators/select";
 import { stringifyWhere, stringifyWhereUnique } from "../src/generators/where";
 import type { ProcessedModel } from "../src/model";
 import { field, model } from "./fixtures/dmmf";
@@ -213,5 +217,44 @@ describe("e2e: WhereUnique", () => {
     const schema = evalSchema(stringifyWhereUnique(membership, noEnums));
     expect(Value.Check(schema, { id: 1, AND: [{ id: 1 }], NOT: { id: 2 } })).toBe(true);
     expect(Value.Check(schema, { id: 1, OR: [{ id: "x" }] })).toBe(false);
+  });
+});
+
+describe("e2e: unknown keys", () => {
+  beforeEach(() => resetConfig());
+
+  const post = model("Post", [field({ name: "id", type: "Int", isId: true })]);
+  const user = model("User", [
+    field({ name: "id", type: "Int", isId: true }),
+    field({ name: "posts", type: "Post", kind: "object", isList: true }),
+    field({ name: "pinned", type: "Post", kind: "object", isRequired: false }),
+  ]);
+
+  test("Select, Include and OrderBy reject them", () => {
+    const cases = [
+      [stringifySelect(user), { id: true }],
+      [stringifyInclude(user), { posts: true }],
+      [stringifyOrderBy(user), { id: "asc" }],
+    ] as const;
+    for (const [src, valid] of cases) {
+      const schema = evalSchema(src);
+      expect(Value.Check(schema, {})).toBe(true);
+      expect(Value.Check(schema, valid)).toBe(true);
+      expect(Value.Check(schema, { ...valid, typo: true })).toBe(false);
+    }
+  });
+
+  test("relation updates reject them at every level", () => {
+    const schema = evalSchema(stringifyRelationsInputUpdate(user, [user, post]));
+    expect(Value.Check(schema, { posts: { connect: [{ id: 1 }] } })).toBe(true);
+    expect(Value.Check(schema, { pinned: { disconnect: true } })).toBe(true);
+    expect(Value.Check(schema, { typo: {} })).toBe(false);
+    expect(Value.Check(schema, { posts: { conect: [{ id: 1 }] } })).toBe(false);
+    expect(Value.Check(schema, { pinned: { disconect: true } })).toBe(false);
+  });
+
+  test("are accepted when additionalProperties is enabled", () => {
+    resetConfig({ additionalProperties: true });
+    expect(Value.Check(evalSchema(stringifySelect(user)), { typo: true })).toBe(true);
   });
 });
