@@ -24,9 +24,10 @@ export const MODEL_BARREL_FILE_NAME = "model";
 const configSchema = Type.Object(
   {
     /**
-     * Where to output the generated files
+     * Where to output the generated files. Prisma always supplies it, falling
+     * back to the `defaultOutput` of the generator manifest.
      */
-    output: Type.String({ default: "./prisma/prismatype" }),
+    output: Type.String(),
     /**
      * The name of the variable to import the Type from typebox
      */
