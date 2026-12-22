@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** `@prismatype.hide` no longer has any effect on enums, and `prisma generate`
+  prints a warning when it is used on one. Hiding an enum also removed every field that used
+  it, so the schemas rejected records returned by Prisma, and generation failed when
+  `inputModel` was enabled. Those enums and fields now appear in the output; to keep a field
+  out, put `/// @prismatype.hide` on the field itself.
+
 ### Fixed
 
 - `WhereUnique` schemas no longer reject every input. The unique keys, remaining fields
@@ -21,8 +29,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   set, they are still emitted as a plain integer and number.
 - `prisma generate` no longer fails for a relation to a model that has a `@unique` field but
   no `@id`; such records are connected by the unique field.
-- `prisma generate` no longer fails when a model uses an enum hidden with
-  `@prismatype.hide` and `inputModel` is enabled; the field is left out.
 - Hiding a field that is part of a compound `@@unique` no longer generates invalid
   TypeScript; the compound key is left out of `WhereUnique`.
 - Doc comments containing `${...}` or backslashes are now emitted literally as the

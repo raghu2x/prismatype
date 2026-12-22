@@ -19,6 +19,11 @@ Each `hide` directive also has a `hidden` alias (e.g. `@prismatype.input.hidden`
 You **cannot** use multiple annotations on one line; each must be on its own `///` line.
 :::
 
+::: warning Enums can't be hidden
+`hide` directives apply to fields and models only. On an enum, `@prismatype.hide` is ignored
+and `prisma generate` prints a warning; hide the fields that use the enum instead.
+:::
+
 ## Example
 
 ```prisma
@@ -34,12 +39,6 @@ model Post {
   /// this is the user id
   userId Int?
 }
-
-/// @prismatype.hidden
-enum Account {
-  PASSKEY
-  PASSWORD
-}
 ```
 
 In this example:
@@ -47,7 +46,6 @@ In this example:
 - `createdAt` is removed from every generated schema for `Post`.
 - `userId` gets a `max: 10` option, and the trailing comment becomes the field's
   `description`.
-- The `Account` enum is hidden entirely.
 
 ## Descriptions
 
