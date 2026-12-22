@@ -5,6 +5,14 @@ All notable changes to PrismaType are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `WhereUnique` schemas no longer reject every input. The unique keys, remaining fields
+  and logical operators were spread over intersected objects that each disallowed the
+  others' properties; they now share one object.
+
 ## [1.2.1] - 2026-08-12
 
 ### Fixed
