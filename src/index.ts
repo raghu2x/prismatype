@@ -54,7 +54,7 @@ generatorHandler({
     await write({
       enums: processedEnums,
       plain: processedPlain,
-      relations: processRelations(models, processedEnums, processedPlain, compositeTypeNames),
+      relations: processRelations(models, processedPlain, compositeTypeNames),
       where: processWhere(models, processedEnums),
       whereUnique: processWhereUnique(models, processedEnums),
       plainInputCreate: config.inputModel
@@ -64,10 +64,10 @@ generatorHandler({
         ? processPlainInputUpdate(models, processedEnums, compositeSchemas)
         : [],
       relationsInputCreate: config.inputModel
-        ? processRelationsInputCreate(models, processedEnums, compositeTypeNames)
+        ? processRelationsInputCreate(models, compositeTypeNames)
         : [],
       relationsInputUpdate: config.inputModel
-        ? processRelationsInputUpdate(models, processedEnums, compositeTypeNames)
+        ? processRelationsInputUpdate(models, compositeTypeNames)
         : [],
       select: processSelect(models),
       include: processInclude(models, compositeTypeNames),

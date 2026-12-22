@@ -4,20 +4,19 @@ import { generateTypeboxOptions } from "../annotations/options";
 import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
 import { isCompositeTypeField } from "./compositeField";
-import { isPrimitivePrismaFieldType, stringifyPrimitiveType } from "./primitiveField";
+import { stringifyPrimitiveType } from "./primitiveField";
 import { wrapWithArray } from "./wrappers/array";
 import { wrapWithNullable } from "./wrappers/nullable";
 import { wrapWithPartial } from "./wrappers/partial";
 
 export function processRelations(
   models: DMMF.Model[] | Readonly<DMMF.Model[]>,
-  processedEnums: ProcessedModel[],
   processedPlain: ProcessedModel[],
   compositeTypeNames: ReadonlySet<string> = new Set(),
 ): ProcessedModel[] {
   const processedRelations: ProcessedModel[] = [];
   for (const m of models) {
-    const o = stringifyRelations(m, processedEnums, processedPlain, compositeTypeNames);
+    const o = stringifyRelations(m, processedPlain, compositeTypeNames);
     if (o) {
       processedRelations.push({ name: m.name, stringRepresentation: o });
     }
@@ -27,7 +26,6 @@ export function processRelations(
 
 export function stringifyRelations(
   data: DMMF.Model,
-  processedEnums: ProcessedModel[],
   processedPlain: ProcessedModel[],
   compositeTypeNames: ReadonlySet<string> = new Set(),
 ) {
@@ -40,9 +38,8 @@ export function stringifyRelations(
 
       if (
         annotations.isHidden ||
-        isPrimitivePrismaFieldType(field.type) ||
-        isCompositeTypeField(field, compositeTypeNames) ||
-        processedEnums.some((e) => e.name === field.type)
+        field.kind !== "object" ||
+        isCompositeTypeField(field, compositeTypeNames)
       ) {
         return undefined;
       }
@@ -147,12 +144,11 @@ function stringifyConnectUnique(
 
 export function processRelationsInputCreate(
   models: DMMF.Model[] | Readonly<DMMF.Model[]>,
-  processedEnums: ProcessedModel[],
   compositeTypeNames: ReadonlySet<string> = new Set(),
 ): ProcessedModel[] {
   const processedRelationsInputCreate: ProcessedModel[] = [];
   for (const m of models) {
-    const o = stringifyRelationsInputCreate(m, models, processedEnums, compositeTypeNames);
+    const o = stringifyRelationsInputCreate(m, models, compositeTypeNames);
     if (o) {
       processedRelationsInputCreate.push({
         name: m.name,
@@ -166,7 +162,6 @@ export function processRelationsInputCreate(
 export function stringifyRelationsInputCreate(
   data: DMMF.Model,
   allModels: DMMF.Model[] | Readonly<DMMF.Model[]>,
-  processedEnums: ProcessedModel[],
   compositeTypeNames: ReadonlySet<string> = new Set(),
 ) {
   const modelAnnotations = extractAnnotations(data.documentation);
@@ -186,9 +181,8 @@ export function stringifyRelationsInputCreate(
         annotations.isHidden ||
         annotations.isHiddenInput ||
         annotations.isHiddenInputCreate ||
-        isPrimitivePrismaFieldType(field.type) ||
-        isCompositeTypeField(field, compositeTypeNames) ||
-        processedEnums.some((e) => e.name === field.type)
+        field.kind !== "object" ||
+        isCompositeTypeField(field, compositeTypeNames)
       ) {
         return undefined;
       }
@@ -228,12 +222,11 @@ export function stringifyRelationsInputCreate(
 
 export function processRelationsInputUpdate(
   models: DMMF.Model[] | Readonly<DMMF.Model[]>,
-  processedEnums: ProcessedModel[],
   compositeTypeNames: ReadonlySet<string> = new Set(),
 ): ProcessedModel[] {
   const processedRelationsInputUpdate: ProcessedModel[] = [];
   for (const m of models) {
-    const o = stringifyRelationsInputUpdate(m, models, processedEnums, compositeTypeNames);
+    const o = stringifyRelationsInputUpdate(m, models, compositeTypeNames);
     if (o) {
       processedRelationsInputUpdate.push({
         name: m.name,
@@ -247,7 +240,6 @@ export function processRelationsInputUpdate(
 export function stringifyRelationsInputUpdate(
   data: DMMF.Model,
   allModels: DMMF.Model[] | Readonly<DMMF.Model[]>,
-  processedEnums: ProcessedModel[],
   compositeTypeNames: ReadonlySet<string> = new Set(),
 ) {
   const modelAnnotations = extractAnnotations(data.documentation);
@@ -267,9 +259,8 @@ export function stringifyRelationsInputUpdate(
         annotations.isHidden ||
         annotations.isHiddenInput ||
         annotations.isHiddenInputUpdate ||
-        isPrimitivePrismaFieldType(field.type) ||
-        isCompositeTypeField(field, compositeTypeNames) ||
-        processedEnums.some((e) => e.name === field.type)
+        field.kind !== "object" ||
+        isCompositeTypeField(field, compositeTypeNames)
       ) {
         return undefined;
       }

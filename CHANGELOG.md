@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   set, they are still emitted as a plain integer and number.
 - `prisma generate` no longer fails for a relation to a model that has a `@unique` field but
   no `@id`; such records are connected by the unique field.
+- `prisma generate` no longer fails when a model uses an enum hidden with
+  `@prismatype.hide` and `inputModel` is enabled; the field is left out.
 
 ## [1.2.1] - 2026-08-12
 

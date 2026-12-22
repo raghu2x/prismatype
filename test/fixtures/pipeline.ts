@@ -57,17 +57,13 @@ export async function runPipelineOn(models: DMMF.Model[], enums: DMMF.DatamodelE
   await write({
     enums: processedEnums,
     plain: processedPlain,
-    relations: processRelations(models, processedEnums, processedPlain),
+    relations: processRelations(models, processedPlain),
     where: processWhere(models, processedEnums),
     whereUnique: processWhereUnique(models, processedEnums),
     plainInputCreate: config.inputModel ? processPlainInputCreate(models, processedEnums) : [],
     plainInputUpdate: config.inputModel ? processPlainInputUpdate(models, processedEnums) : [],
-    relationsInputCreate: config.inputModel
-      ? processRelationsInputCreate(models, processedEnums)
-      : [],
-    relationsInputUpdate: config.inputModel
-      ? processRelationsInputUpdate(models, processedEnums)
-      : [],
+    relationsInputCreate: config.inputModel ? processRelationsInputCreate(models) : [],
+    relationsInputUpdate: config.inputModel ? processRelationsInputUpdate(models) : [],
     select: processSelect(models),
     include: processInclude(models),
     orderBy: processOrderBy(models),
