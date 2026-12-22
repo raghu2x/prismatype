@@ -161,6 +161,8 @@ don't change. The configuration keys are otherwise identical, with a few things 
 
 - **`allowRecursion`** is now called
   [`logicalOperators`](/guide/configuration#logicaloperators).
+- **`deriveDbStringConstraints`** is new and on by default: input models limit strings to the
+  length of their `@db.VarChar(n)` or `@db.Char(n)` column.
 - **`nullableName`** and **`transformDateName`** no longer exist; delete them.
 - **`ignore*OnInputModel`** became one list, [`inputModelOmit`](/guide/configuration#inputmodelomit).
   It omits the same fields by default; leave a value out where you had `false`.

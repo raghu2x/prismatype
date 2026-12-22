@@ -156,10 +156,10 @@ Prefix added to every exported schema name.
 ### `deriveDbStringConstraints` <Badge type="tip" text="+v1.2.0" />
 
 - **Type:** `boolean`
-- **Default:** `false`
+- **Default:** `true`
 
-When enabled, length-bearing native column types contribute a `maxLength`
-constraint to the generated string schema. `@db.VarChar(n)` and `@db.Char(n)`
+Length-bearing native column types contribute a `maxLength` constraint to the
+generated string schema. `@db.VarChar(n)` and `@db.Char(n)`
 (and their provider variants, e.g. `NVarChar`, `NChar`) both derive
 `maxLength: n`; length-less types like `@db.Text` derive nothing.
 
@@ -187,8 +187,4 @@ name: Type.Optional(Type.String({ maxLength: 120 }));
 name: Type.String();
 ```
 
-::: warning
-Off by default so regenerating never tightens validation unexpectedly. Enabling
-it can make previously accepted over-length input fail `Value.Check` on the
-input models.
-:::
+Set it to `false` to leave the length check to the database.

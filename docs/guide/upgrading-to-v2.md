@@ -79,6 +79,9 @@ the folder.
   `@relation(fields: [...])`. Fields that only looked like one, such as `paid` or
   `externalId`, are no longer dropped, and `InputCreate` requires them if Prisma does. Put
   `/// @prismatype.input.hide` on a field to keep it out.
+- **Input models check string lengths.** A `@db.VarChar(120)` column now adds `maxLength: 120`.
+  Set [`deriveDbStringConstraints`](/guide/configuration#derivedbstringconstraints) to `false`
+  to turn this off.
 - **`Include` has no enum fields**, as in Prisma.
 
 ### Different types

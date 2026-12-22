@@ -68,8 +68,8 @@ describe("full output snapshots (rich schema)", () => {
     });
   });
 
-  test("deriveDbStringConstraints: input models derive maxLength from native types", async () => {
-    await withOutput({ inputModel: true, deriveDbStringConstraints: true }, async (dir) => {
+  test("deriveDbStringConstraints=false: no maxLength from native types", async () => {
+    await withOutput({ inputModel: true, deriveDbStringConstraints: false }, async (dir) => {
       expect(await readAllOutputs(dir)).toMatchSnapshot();
     });
   });

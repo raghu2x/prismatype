@@ -51,6 +51,9 @@ See [Upgrading to v2](docs/guide/upgrading-to-v2.md) for how to update an existi
   no longer relies on Node.js detecting it.
 - **Breaking:** the `nullableName` and `transformDateName` options are gone. They only renamed
   internal helpers that `model.ts` does not export.
+- **Breaking:** `deriveDbStringConstraints` is now on by default, so input models reject strings
+  longer than their `@db.VarChar(n)` or `@db.Char(n)` column. Set it to `false` for the old
+  behaviour.
 
 ### Fixed
 

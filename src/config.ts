@@ -99,7 +99,7 @@ const configSchema = Type.Object(
      */
     exportedTypePrefix: Type.String({ default: "" }),
     /**
-     * When enabled, length-bearing native column types (`@db.VarChar(n)`,
+     * Whether length-bearing native column types (`@db.VarChar(n)`,
      * `@db.Char(n)` and their provider variants) contribute a `maxLength: n`
      * constraint to the generated string schema. Only the input models
      * (InputCreate and InputUpdate) receive the derived constraint; the plain
@@ -109,9 +109,9 @@ const configSchema = Type.Object(
      * overrides the derived value, and fields with a `@prismatype.typeOverwrite`
      * are skipped entirely.
      *
-     * Off by default to keep regeneration non-breaking; opt in for a major bump.
+     * On by default: the database would reject longer values anyway.
      */
-    deriveDbStringConstraints: Type.Boolean({ default: false }),
+    deriveDbStringConstraints: Type.Boolean({ default: true }),
   },
   { additionalProperties: false },
 );

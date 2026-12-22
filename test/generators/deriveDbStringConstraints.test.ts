@@ -17,8 +17,8 @@ const varcharModel = () =>
   model("User", [field({ name: "name", nativeType: ["VarChar", ["255"]] })]);
 
 describe("deriveDbStringConstraints", () => {
-  describe("when disabled (default)", () => {
-    beforeEach(() => resetConfig());
+  describe("when disabled", () => {
+    beforeEach(() => resetConfig({ deriveDbStringConstraints: false }));
 
     test("does not inject maxLength on any model", () => {
       const m = varcharModel();
@@ -28,8 +28,8 @@ describe("deriveDbStringConstraints", () => {
     });
   });
 
-  describe("when enabled", () => {
-    beforeEach(() => resetConfig({ deriveDbStringConstraints: true }));
+  describe("when enabled (default)", () => {
+    beforeEach(() => resetConfig());
 
     test("injects maxLength into the create input model", () => {
       expect(asCreate(varcharModel())).toContain("maxLength: 255");
@@ -77,13 +77,9 @@ describe("deriveDbStringConstraints", () => {
         }),
       ]);
       const out = asCreate(m) ?? "";
-      // Both appear in the emitted object literal, but the user's value is last
-      // so the later key wins in TypeBox. Assert ordering: derived precedes user.
-      const derivedIdx = out.indexOf("maxLength: 255");
-      const userIdx = out.indexOf("maxLength: 10");
-      expect(derivedIdx).toBeGreaterThanOrEqual(0);
-      expect(userIdx).toBeGreaterThanOrEqual(0);
-      expect(derivedIdx).toBeLessThan(userIdx);
+      // Only one may be emitted: duplicate keys are a TypeScript error.
+      expect(out).toContain("maxLength: 10");
+      expect(out).not.toContain("maxLength: 255");
     });
   });
 });

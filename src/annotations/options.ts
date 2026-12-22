@@ -10,9 +10,8 @@ export function generateTypeboxOptions({
   excludeAdditionalProperties?: boolean;
   /**
    * Options derived by prismatype itself (e.g. a `maxLength` from a native
-   * column type). Emitted *before* the user's `@prismatype.options` so that an
-   * explicit annotation with the same key wins: in a TypeBox object literal the
-   * later key overrides the earlier one.
+   * column type). The caller leaves out keys the user sets explicitly, because
+   * TypeScript rejects an object literal with duplicate keys.
    */
   derivedOptions?: string[];
 } = {}): string {

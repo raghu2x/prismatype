@@ -11,6 +11,7 @@ describe("config", () => {
     expect(c.typeboxImportDependencyName).toBe("typebox");
     expect(c.additionalProperties).toBe(false);
     expect(c.inputModel).toBe(false);
+    expect(c.deriveDbStringConstraints).toBe(true);
   });
 
   test("coerces string booleans from the generator block", () => {
