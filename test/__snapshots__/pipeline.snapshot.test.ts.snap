@@ -229,6 +229,7 @@ export const AccountSelect = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const AccountInclude = Type.Partial(
@@ -241,6 +242,7 @@ export const AccountInclude = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const AccountOrderBy = Type.Partial(
@@ -266,6 +268,7 @@ export const AccountOrderBy = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const Account = Type.Evaluate(Type.Intersect([AccountPlain, AccountRelations]), {
@@ -426,6 +429,7 @@ export const ProfileSelect = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const ProfileInclude = Type.Partial(
@@ -438,6 +442,7 @@ export const ProfileInclude = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const ProfileOrderBy = Type.Partial(
@@ -450,6 +455,7 @@ export const ProfileOrderBy = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const Profile = Type.Evaluate(Type.Intersect([ProfilePlain, ProfileRelations]), {
@@ -673,10 +679,12 @@ export const AccountRelationsInputUpdate = Type.Partial(
           },
           { additionalProperties: false },
         ),
+        { additionalProperties: false },
       ),
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const AccountWhere = Type.Cyclic(
@@ -816,6 +824,7 @@ export const AccountSelect = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const AccountInclude = Type.Partial(
@@ -828,6 +837,7 @@ export const AccountInclude = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const AccountOrderBy = Type.Partial(
@@ -853,6 +863,7 @@ export const AccountOrderBy = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const Account = Type.Evaluate(Type.Intersect([AccountPlain, AccountRelations]), {
@@ -1035,6 +1046,7 @@ export const ProfileRelationsInputUpdate = Type.Partial(
           },
           { additionalProperties: false },
         ),
+        { additionalProperties: false },
       ),
       children: Type.Partial(
         Type.Object(
@@ -1060,10 +1072,12 @@ export const ProfileRelationsInputUpdate = Type.Partial(
           },
           { additionalProperties: false },
         ),
+        { additionalProperties: false },
       ),
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const ProfileWhere = Type.Cyclic(
@@ -1137,6 +1151,7 @@ export const ProfileSelect = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const ProfileInclude = Type.Partial(
@@ -1149,6 +1164,7 @@ export const ProfileInclude = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const ProfileOrderBy = Type.Partial(
@@ -1161,6 +1177,7 @@ export const ProfileOrderBy = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const Profile = Type.Evaluate(Type.Intersect([ProfilePlain, ProfileRelations]), {
@@ -1380,6 +1397,7 @@ export const AccountSelect = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const AccountInclude = Type.Partial(
@@ -1392,6 +1410,7 @@ export const AccountInclude = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const AccountOrderBy = Type.Partial(
@@ -1417,6 +1436,7 @@ export const AccountOrderBy = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const Account = Type.Evaluate(Type.Intersect([AccountPlain, AccountRelations]), {
@@ -1567,6 +1587,7 @@ export const ProfileSelect = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const ProfileInclude = Type.Partial(
@@ -1579,6 +1600,7 @@ export const ProfileInclude = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const ProfileOrderBy = Type.Partial(
@@ -1591,6 +1613,7 @@ export const ProfileOrderBy = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const Profile = Type.Evaluate(Type.Intersect([ProfilePlain, ProfileRelations]), {
@@ -1800,6 +1823,7 @@ export const AccountSelect = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const AccountInclude = Type.Partial(
@@ -1812,6 +1836,7 @@ export const AccountInclude = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const AccountOrderBy = Type.Partial(
@@ -1837,6 +1862,7 @@ export const AccountOrderBy = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const Account = Type.Evaluate(Type.Intersect([AccountPlain, AccountRelations]), {
@@ -1987,6 +2013,7 @@ export const ProfileSelect = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const ProfileInclude = Type.Partial(
@@ -1999,6 +2026,7 @@ export const ProfileInclude = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const ProfileOrderBy = Type.Partial(
@@ -2011,6 +2039,7 @@ export const ProfileOrderBy = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const Profile = Type.Evaluate(Type.Intersect([ProfilePlain, ProfileRelations]), {
@@ -2238,6 +2267,7 @@ export const AccountSelect = Type.Partial(
     profiles: Type.Boolean(),
     _count: Type.Boolean(),
   }),
+  { additionalProperties: true },
 );
 
 export const AccountInclude = Type.Partial(
@@ -2247,6 +2277,7 @@ export const AccountInclude = Type.Partial(
     profiles: Type.Boolean(),
     _count: Type.Boolean(),
   }),
+  { additionalProperties: true },
 );
 
 export const AccountOrderBy = Type.Partial(
@@ -2269,6 +2300,7 @@ export const AccountOrderBy = Type.Partial(
     createdAt: Type.Enum(["asc", "desc"]),
     updatedAt: Type.Enum(["asc", "desc"]),
   }),
+  { additionalProperties: true },
 );
 
 export const Account = Type.Evaluate(Type.Intersect([AccountPlain, AccountRelations]));
@@ -2409,6 +2441,7 @@ export const ProfileSelect = Type.Partial(
     children: Type.Boolean(),
     _count: Type.Boolean(),
   }),
+  { additionalProperties: true },
 );
 
 export const ProfileInclude = Type.Partial(
@@ -2418,6 +2451,7 @@ export const ProfileInclude = Type.Partial(
     children: Type.Boolean(),
     _count: Type.Boolean(),
   }),
+  { additionalProperties: true },
 );
 
 export const ProfileOrderBy = Type.Partial(
@@ -2427,6 +2461,7 @@ export const ProfileOrderBy = Type.Partial(
     accountId: Type.Enum(["asc", "desc"]),
     parentId: Type.Enum(["asc", "desc"]),
   }),
+  { additionalProperties: true },
 );
 
 export const Profile = Type.Evaluate(Type.Intersect([ProfilePlain, ProfileRelations]));
@@ -2648,10 +2683,12 @@ export const AccountRelationsInputUpdate = Type.Partial(
           },
           { additionalProperties: false },
         ),
+        { additionalProperties: false },
       ),
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const AccountWhere = Type.Cyclic(
@@ -2791,6 +2828,7 @@ export const AccountSelect = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const AccountInclude = Type.Partial(
@@ -2803,6 +2841,7 @@ export const AccountInclude = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const AccountOrderBy = Type.Partial(
@@ -2828,6 +2867,7 @@ export const AccountOrderBy = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const Account = Type.Evaluate(Type.Intersect([AccountPlain, AccountRelations]), {
@@ -3010,6 +3050,7 @@ export const ProfileRelationsInputUpdate = Type.Partial(
           },
           { additionalProperties: false },
         ),
+        { additionalProperties: false },
       ),
       children: Type.Partial(
         Type.Object(
@@ -3035,10 +3076,12 @@ export const ProfileRelationsInputUpdate = Type.Partial(
           },
           { additionalProperties: false },
         ),
+        { additionalProperties: false },
       ),
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const ProfileWhere = Type.Cyclic(
@@ -3112,6 +3155,7 @@ export const ProfileSelect = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const ProfileInclude = Type.Partial(
@@ -3124,6 +3168,7 @@ export const ProfileInclude = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const ProfileOrderBy = Type.Partial(
@@ -3136,6 +3181,7 @@ export const ProfileOrderBy = Type.Partial(
     },
     { additionalProperties: false },
   ),
+  { additionalProperties: false },
 );
 
 export const Profile = Type.Evaluate(Type.Intersect([ProfilePlain, ProfileRelations]), {
