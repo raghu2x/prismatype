@@ -39,8 +39,8 @@ picks up where it left off and adds:
 Before migrating, make sure your project meets PrismaType's minimums:
 
 - **Prisma** 7 or newer (prismabox targets Prisma 6)
-- **Node.js** 22 or newer
-- **TypeBox** 1.x or newer (the unscoped `typebox` package, or a package that re-exports
+- **Node.js** 22.12 or newer
+- **TypeBox** 1.1 or newer (the unscoped `typebox` package, or a package that re-exports
   the 1.x API, such as Elysia 2)
 
 ## Automated migration (codemod)
