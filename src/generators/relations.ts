@@ -103,16 +103,18 @@ function stringifyConnectUnique(
 
   const typeboxImportVariableName = getConfig().typeboxImportVariableName;
 
-  // Prefer a single scalar `@id` field.
-  const idField = relatedModel.fields.find((f) => f.isId);
-  if (idField) {
-    const idType = stringifyKeyType(idField.type, options);
-    if (idType) {
+  // Prefer a single scalar `@id` field, then any single `@unique` field.
+  const singleKeys = [
+    ...relatedModel.fields.filter((f) => f.isId),
+    ...relatedModel.fields.filter((f) => f.isUnique && !f.isId),
+  ];
+  for (const key of singleKeys) {
+    const keyType = stringifyKeyType(key.type, options);
+    if (keyType) {
       return `${typeboxImportVariableName}.Object({
-				${idField.name}: ${idType},
+				${key.name}: ${keyType},
 			}, ${options})`;
     }
-    return undefined;
   }
 
   // Fall back to a compound key. A composite `@@id([...])` is exposed through

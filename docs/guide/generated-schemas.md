@@ -118,8 +118,8 @@ options](/guide/configuration), which are all on by default.
 
 ### Connecting related records
 
-Related records can be identified either by a single scalar `@id` field or by a composite
-key declared with `@@id([...])` or `@@unique([...])`. For composite keys, the generated
+Related records are identified by a single scalar `@id` field, else by a single `@unique`
+field, else by a composite key declared with `@@id([...])` or `@@unique([...])`. For composite keys, the generated
 `connect`/`disconnect` schemas follow Prisma's nested shape, where the fields are grouped
 under a key joining the field names with `_`:
 
