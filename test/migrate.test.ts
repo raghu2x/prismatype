@@ -53,6 +53,16 @@ model Post {
 }`);
   });
 
+  test("renames allowRecursion to logicalOperators", () => {
+    const { content } = migrateSchema(`generator prismabox {
+  provider = "prismabox"
+  output = "./out"
+  allowRecursion = false
+}`);
+    expect(content).toContain("\n  logicalOperators = false\n");
+    expect(content).not.toContain("allowRecursion");
+  });
+
   test("drops ignore*OnInputModel options that match the default", () => {
     const { content } = migrateSchema(`generator prismabox {
   provider = "prismabox"

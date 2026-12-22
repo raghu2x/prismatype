@@ -174,17 +174,17 @@ describe("e2e: Where", () => {
     field({ name: "email" }),
   ]);
 
-  for (const allowRecursion of [true, false]) {
-    test(`rejects unknown keys (allowRecursion: ${allowRecursion})`, () => {
-      resetConfig({ allowRecursion });
+  for (const logicalOperators of [true, false]) {
+    test(`rejects unknown keys (logicalOperators: ${logicalOperators})`, () => {
+      resetConfig({ logicalOperators });
       const schema = evalSchema(stringifyWhere(user, noEnums));
       expect(Value.Check(schema, {})).toBe(true);
       expect(Value.Check(schema, { email: "a@b.c" })).toBe(true);
       expect(Value.Check(schema, { emial: "a@b.c" })).toBe(false);
     });
 
-    test(`allows unknown keys with additionalProperties (allowRecursion: ${allowRecursion})`, () => {
-      resetConfig({ allowRecursion, additionalProperties: true });
+    test(`allows unknown keys with additionalProperties (logicalOperators: ${logicalOperators})`, () => {
+      resetConfig({ logicalOperators, additionalProperties: true });
       const schema = evalSchema(stringifyWhere(user, noEnums));
       expect(Value.Check(schema, { emial: "a@b.c" })).toBe(true);
     });
@@ -238,9 +238,9 @@ describe("e2e: WhereUnique", () => {
     { uniqueFields: [["userId", "teamId"]] },
   );
 
-  for (const allowRecursion of [true, false]) {
-    describe(`allowRecursion: ${allowRecursion}`, () => {
-      beforeEach(() => resetConfig({ allowRecursion }));
+  for (const logicalOperators of [true, false]) {
+    describe(`logicalOperators: ${logicalOperators}`, () => {
+      beforeEach(() => resetConfig({ logicalOperators }));
 
       test("accepts any unique key, optionally narrowed by other fields", () => {
         const schema = evalSchema(stringifyWhereUnique(membership, noEnums));
