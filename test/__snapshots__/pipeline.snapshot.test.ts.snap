@@ -151,14 +151,14 @@ export const AccountWhereUnique = Type.Cyclic(
         Type.Object(
           {
             AND: Type.Union([
-              Type.Ref("Account"),
-              Type.Array(Type.Ref("Account"), { additionalProperties: false }),
+              Type.Ref("AccountWhere"),
+              Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
             ]),
             NOT: Type.Union([
-              Type.Ref("Account"),
-              Type.Array(Type.Ref("Account"), { additionalProperties: false }),
+              Type.Ref("AccountWhere"),
+              Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
             ]),
-            OR: Type.Array(Type.Ref("Account"), { additionalProperties: false }),
+            OR: Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
             id: Type.Integer(),
             big: Type.Union([Type.BigInt(), Type.Integer()]),
             ratio: Type.Number(),
@@ -200,6 +200,52 @@ export const AccountWhereUnique = Type.Cyclic(
       ),
       Type.Union([Type.Object({ id: Type.Integer() }), Type.Object({ email: Type.String() })]),
     ]),
+    AccountWhere: Type.Partial(
+      Type.Object(
+        {
+          AND: Type.Union([
+            Type.Ref("AccountWhere"),
+            Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
+          ]),
+          NOT: Type.Union([
+            Type.Ref("AccountWhere"),
+            Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
+          ]),
+          OR: Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
+          id: Type.Integer(),
+          big: Type.Union([Type.BigInt(), Type.Integer()]),
+          ratio: Type.Number(),
+          balance: Type.Union([
+            Type.Number(),
+            Type.Refine(
+              Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+              (value) =>
+                typeof value === "object" &&
+                value !== null &&
+                Array.isArray(value.d) &&
+                typeof value.toFixed === "function",
+            ),
+          ]),
+          email: Type.String(),
+          active: Type.Boolean(),
+          payload: Type.Any(),
+          avatar: Type.Refine(Type.Unsafe<Uint8Array>({}), (value) => value instanceof Uint8Array),
+          role: Role,
+          status: __nullable__(Status),
+          tags: Type.Array(Type.String(), { additionalProperties: false }),
+          bio: __nullable__(Type.String()),
+          nickname: __nullable__(Type.String({ maxLength: 32, description: \`The display name.\` })),
+          handle: Type.String(),
+          countryCode: Type.String(),
+          slug: Type.String({ maxLength: 16 }),
+          external: Type.String({ format: "uuid" }),
+          createdAt: Type.Refine(Type.Unsafe<Date>({}), (value) => value instanceof Date),
+          updatedAt: Type.Refine(Type.Unsafe<Date>({}), (value) => value instanceof Date),
+        },
+        { additionalProperties: false },
+      ),
+      { additionalProperties: false },
+    ),
   },
   "Account",
 );
@@ -389,14 +435,14 @@ export const ProfileWhereUnique = Type.Cyclic(
         Type.Object(
           {
             AND: Type.Union([
-              Type.Ref("Profile"),
-              Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
+              Type.Ref("ProfileWhere"),
+              Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
             ]),
             NOT: Type.Union([
-              Type.Ref("Profile"),
-              Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
+              Type.Ref("ProfileWhere"),
+              Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
             ]),
-            OR: Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
+            OR: Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
             id: Type.Integer(),
             headline: Type.String(),
             accountId: Type.Integer(),
@@ -408,6 +454,27 @@ export const ProfileWhereUnique = Type.Cyclic(
       ),
       Type.Union([Type.Object({ id: Type.Integer() })]),
     ]),
+    ProfileWhere: Type.Partial(
+      Type.Object(
+        {
+          AND: Type.Union([
+            Type.Ref("ProfileWhere"),
+            Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
+          ]),
+          NOT: Type.Union([
+            Type.Ref("ProfileWhere"),
+            Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
+          ]),
+          OR: Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
+          id: Type.Integer(),
+          headline: Type.String(),
+          accountId: Type.Integer(),
+          parentId: __nullable__(Type.Integer()),
+        },
+        { additionalProperties: false },
+      ),
+      { additionalProperties: false },
+    ),
   },
   "Profile",
 );
@@ -743,14 +810,14 @@ export const AccountWhereUnique = Type.Cyclic(
         Type.Object(
           {
             AND: Type.Union([
-              Type.Ref("Account"),
-              Type.Array(Type.Ref("Account"), { additionalProperties: false }),
+              Type.Ref("AccountWhere"),
+              Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
             ]),
             NOT: Type.Union([
-              Type.Ref("Account"),
-              Type.Array(Type.Ref("Account"), { additionalProperties: false }),
+              Type.Ref("AccountWhere"),
+              Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
             ]),
-            OR: Type.Array(Type.Ref("Account"), { additionalProperties: false }),
+            OR: Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
             id: Type.Integer(),
             big: Type.Union([Type.BigInt(), Type.Integer()]),
             ratio: Type.Number(),
@@ -792,6 +859,52 @@ export const AccountWhereUnique = Type.Cyclic(
       ),
       Type.Union([Type.Object({ id: Type.Integer() }), Type.Object({ email: Type.String() })]),
     ]),
+    AccountWhere: Type.Partial(
+      Type.Object(
+        {
+          AND: Type.Union([
+            Type.Ref("AccountWhere"),
+            Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
+          ]),
+          NOT: Type.Union([
+            Type.Ref("AccountWhere"),
+            Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
+          ]),
+          OR: Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
+          id: Type.Integer(),
+          big: Type.Union([Type.BigInt(), Type.Integer()]),
+          ratio: Type.Number(),
+          balance: Type.Union([
+            Type.Number(),
+            Type.Refine(
+              Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+              (value) =>
+                typeof value === "object" &&
+                value !== null &&
+                Array.isArray(value.d) &&
+                typeof value.toFixed === "function",
+            ),
+          ]),
+          email: Type.String(),
+          active: Type.Boolean(),
+          payload: Type.Any(),
+          avatar: Type.Refine(Type.Unsafe<Uint8Array>({}), (value) => value instanceof Uint8Array),
+          role: Role,
+          status: __nullable__(Status),
+          tags: Type.Array(Type.String(), { additionalProperties: false }),
+          bio: __nullable__(Type.String()),
+          nickname: __nullable__(Type.String({ maxLength: 32, description: \`The display name.\` })),
+          handle: Type.String(),
+          countryCode: Type.String(),
+          slug: Type.String({ maxLength: 16 }),
+          external: Type.String({ format: "uuid" }),
+          createdAt: Type.Refine(Type.Unsafe<Date>({}), (value) => value instanceof Date),
+          updatedAt: Type.Refine(Type.Unsafe<Date>({}), (value) => value instanceof Date),
+        },
+        { additionalProperties: false },
+      ),
+      { additionalProperties: false },
+    ),
   },
   "Account",
 );
@@ -1108,14 +1221,14 @@ export const ProfileWhereUnique = Type.Cyclic(
         Type.Object(
           {
             AND: Type.Union([
-              Type.Ref("Profile"),
-              Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
+              Type.Ref("ProfileWhere"),
+              Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
             ]),
             NOT: Type.Union([
-              Type.Ref("Profile"),
-              Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
+              Type.Ref("ProfileWhere"),
+              Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
             ]),
-            OR: Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
+            OR: Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
             id: Type.Integer(),
             headline: Type.String(),
             accountId: Type.Integer(),
@@ -1127,6 +1240,27 @@ export const ProfileWhereUnique = Type.Cyclic(
       ),
       Type.Union([Type.Object({ id: Type.Integer() })]),
     ]),
+    ProfileWhere: Type.Partial(
+      Type.Object(
+        {
+          AND: Type.Union([
+            Type.Ref("ProfileWhere"),
+            Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
+          ]),
+          NOT: Type.Union([
+            Type.Ref("ProfileWhere"),
+            Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
+          ]),
+          OR: Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
+          id: Type.Integer(),
+          headline: Type.String(),
+          accountId: Type.Integer(),
+          parentId: __nullable__(Type.Integer()),
+        },
+        { additionalProperties: false },
+      ),
+      { additionalProperties: false },
+    ),
   },
   "Profile",
 );
@@ -1323,14 +1457,14 @@ export const AccountWhereUnique = Type.Cyclic(
         Type.Object(
           {
             AND: Type.Union([
-              Type.Ref("Account"),
-              Type.Array(Type.Ref("Account"), { additionalProperties: false }),
+              Type.Ref("AccountWhere"),
+              Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
             ]),
             NOT: Type.Union([
-              Type.Ref("Account"),
-              Type.Array(Type.Ref("Account"), { additionalProperties: false }),
+              Type.Ref("AccountWhere"),
+              Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
             ]),
-            OR: Type.Array(Type.Ref("Account"), { additionalProperties: false }),
+            OR: Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
             id: Type.Integer(),
             big: Type.Integer(),
             ratio: Type.Number(),
@@ -1362,6 +1496,42 @@ export const AccountWhereUnique = Type.Cyclic(
       ),
       Type.Union([Type.Object({ id: Type.Integer() }), Type.Object({ email: Type.String() })]),
     ]),
+    AccountWhere: Type.Partial(
+      Type.Object(
+        {
+          AND: Type.Union([
+            Type.Ref("AccountWhere"),
+            Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
+          ]),
+          NOT: Type.Union([
+            Type.Ref("AccountWhere"),
+            Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
+          ]),
+          OR: Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
+          id: Type.Integer(),
+          big: Type.Integer(),
+          ratio: Type.Number(),
+          balance: Type.Number(),
+          email: Type.String(),
+          active: Type.Boolean(),
+          payload: Type.Any(),
+          avatar: Type.Refine(Type.Unsafe<Uint8Array>({}), (value) => value instanceof Uint8Array),
+          role: Role,
+          status: __nullable__(Status),
+          tags: Type.Array(Type.String(), { additionalProperties: false }),
+          bio: __nullable__(Type.String()),
+          nickname: __nullable__(Type.String({ maxLength: 32, description: \`The display name.\` })),
+          handle: Type.String(),
+          countryCode: Type.String(),
+          slug: Type.String({ maxLength: 16 }),
+          external: Type.String({ format: "uuid" }),
+          createdAt: Type.String({ format: "date-time" }),
+          updatedAt: Type.String({ format: "date-time" }),
+        },
+        { additionalProperties: false },
+      ),
+      { additionalProperties: false },
+    ),
   },
   "Account",
 );
@@ -1541,14 +1711,14 @@ export const ProfileWhereUnique = Type.Cyclic(
         Type.Object(
           {
             AND: Type.Union([
-              Type.Ref("Profile"),
-              Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
+              Type.Ref("ProfileWhere"),
+              Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
             ]),
             NOT: Type.Union([
-              Type.Ref("Profile"),
-              Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
+              Type.Ref("ProfileWhere"),
+              Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
             ]),
-            OR: Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
+            OR: Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
             id: Type.Integer(),
             headline: Type.String(),
             accountId: Type.Integer(),
@@ -1560,6 +1730,27 @@ export const ProfileWhereUnique = Type.Cyclic(
       ),
       Type.Union([Type.Object({ id: Type.Integer() })]),
     ]),
+    ProfileWhere: Type.Partial(
+      Type.Object(
+        {
+          AND: Type.Union([
+            Type.Ref("ProfileWhere"),
+            Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
+          ]),
+          NOT: Type.Union([
+            Type.Ref("ProfileWhere"),
+            Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
+          ]),
+          OR: Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
+          id: Type.Integer(),
+          headline: Type.String(),
+          accountId: Type.Integer(),
+          parentId: __nullable__(Type.Integer()),
+        },
+        { additionalProperties: false },
+      ),
+      { additionalProperties: false },
+    ),
   },
   "Profile",
 );
@@ -1746,14 +1937,14 @@ export const AccountWhereUnique = Type.Cyclic(
         Type.Object(
           {
             AND: Type.Union([
-              Type.Ref("Account"),
-              Type.Array(Type.Ref("Account"), { additionalProperties: false }),
+              Type.Ref("AccountWhere"),
+              Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
             ]),
             NOT: Type.Union([
-              Type.Ref("Account"),
-              Type.Array(Type.Ref("Account"), { additionalProperties: false }),
+              Type.Ref("AccountWhere"),
+              Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
             ]),
-            OR: Type.Array(Type.Ref("Account"), { additionalProperties: false }),
+            OR: Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
             id: Type.Integer(),
             big: Type.Integer(),
             ratio: Type.Number(),
@@ -1785,6 +1976,42 @@ export const AccountWhereUnique = Type.Cyclic(
       ),
       Type.Union([Type.Object({ id: Type.Integer() }), Type.Object({ email: Type.String() })]),
     ]),
+    AccountWhere: Type.Partial(
+      Type.Object(
+        {
+          AND: Type.Union([
+            Type.Ref("AccountWhere"),
+            Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
+          ]),
+          NOT: Type.Union([
+            Type.Ref("AccountWhere"),
+            Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
+          ]),
+          OR: Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
+          id: Type.Integer(),
+          big: Type.Integer(),
+          ratio: Type.Number(),
+          balance: Type.Number(),
+          email: Type.String(),
+          active: Type.Boolean(),
+          payload: Type.Any(),
+          avatar: Type.Refine(Type.Unsafe<Uint8Array>({}), (value) => value instanceof Uint8Array),
+          role: Role,
+          status: __nullable__(Status),
+          tags: Type.Array(Type.String(), { additionalProperties: false }),
+          bio: __nullable__(Type.String()),
+          nickname: __nullable__(Type.String({ maxLength: 32, description: \`The display name.\` })),
+          handle: Type.String(),
+          countryCode: Type.String(),
+          slug: Type.String({ maxLength: 16 }),
+          external: Type.String({ format: "uuid" }),
+          createdAt: __transformDate__(),
+          updatedAt: __transformDate__(),
+        },
+        { additionalProperties: false },
+      ),
+      { additionalProperties: false },
+    ),
   },
   "Account",
 );
@@ -1964,14 +2191,14 @@ export const ProfileWhereUnique = Type.Cyclic(
         Type.Object(
           {
             AND: Type.Union([
-              Type.Ref("Profile"),
-              Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
+              Type.Ref("ProfileWhere"),
+              Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
             ]),
             NOT: Type.Union([
-              Type.Ref("Profile"),
-              Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
+              Type.Ref("ProfileWhere"),
+              Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
             ]),
-            OR: Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
+            OR: Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
             id: Type.Integer(),
             headline: Type.String(),
             accountId: Type.Integer(),
@@ -1983,6 +2210,27 @@ export const ProfileWhereUnique = Type.Cyclic(
       ),
       Type.Union([Type.Object({ id: Type.Integer() })]),
     ]),
+    ProfileWhere: Type.Partial(
+      Type.Object(
+        {
+          AND: Type.Union([
+            Type.Ref("ProfileWhere"),
+            Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
+          ]),
+          NOT: Type.Union([
+            Type.Ref("ProfileWhere"),
+            Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
+          ]),
+          OR: Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
+          id: Type.Integer(),
+          headline: Type.String(),
+          accountId: Type.Integer(),
+          parentId: __nullable__(Type.Integer()),
+        },
+        { additionalProperties: false },
+      ),
+      { additionalProperties: false },
+    ),
   },
   "Profile",
 );
@@ -2180,14 +2428,14 @@ export const AccountWhereUnique = Type.Cyclic(
         Type.Object(
           {
             AND: Type.Union([
-              Type.Ref("Account"),
-              Type.Array(Type.Ref("Account"), { additionalProperties: true }),
+              Type.Ref("AccountWhere"),
+              Type.Array(Type.Ref("AccountWhere"), { additionalProperties: true }),
             ]),
             NOT: Type.Union([
-              Type.Ref("Account"),
-              Type.Array(Type.Ref("Account"), { additionalProperties: true }),
+              Type.Ref("AccountWhere"),
+              Type.Array(Type.Ref("AccountWhere"), { additionalProperties: true }),
             ]),
-            OR: Type.Array(Type.Ref("Account"), { additionalProperties: true }),
+            OR: Type.Array(Type.Ref("AccountWhere"), { additionalProperties: true }),
             id: Type.Integer(),
             big: Type.Union([Type.BigInt(), Type.Integer()]),
             ratio: Type.Number(),
@@ -2229,6 +2477,52 @@ export const AccountWhereUnique = Type.Cyclic(
       ),
       Type.Union([Type.Object({ id: Type.Integer() }), Type.Object({ email: Type.String() })]),
     ]),
+    AccountWhere: Type.Partial(
+      Type.Object(
+        {
+          AND: Type.Union([
+            Type.Ref("AccountWhere"),
+            Type.Array(Type.Ref("AccountWhere"), { additionalProperties: true }),
+          ]),
+          NOT: Type.Union([
+            Type.Ref("AccountWhere"),
+            Type.Array(Type.Ref("AccountWhere"), { additionalProperties: true }),
+          ]),
+          OR: Type.Array(Type.Ref("AccountWhere"), { additionalProperties: true }),
+          id: Type.Integer(),
+          big: Type.Union([Type.BigInt(), Type.Integer()]),
+          ratio: Type.Number(),
+          balance: Type.Union([
+            Type.Number(),
+            Type.Refine(
+              Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+              (value) =>
+                typeof value === "object" &&
+                value !== null &&
+                Array.isArray(value.d) &&
+                typeof value.toFixed === "function",
+            ),
+          ]),
+          email: Type.String(),
+          active: Type.Boolean(),
+          payload: Type.Any(),
+          avatar: Type.Refine(Type.Unsafe<Uint8Array>({}), (value) => value instanceof Uint8Array),
+          role: Role,
+          status: __nullable__(Status),
+          tags: Type.Array(Type.String(), { additionalProperties: true }),
+          bio: __nullable__(Type.String()),
+          nickname: __nullable__(Type.String({ maxLength: 32, description: \`The display name.\` })),
+          handle: Type.String(),
+          countryCode: Type.String(),
+          slug: Type.String({ maxLength: 16 }),
+          external: Type.String({ format: "uuid" }),
+          createdAt: Type.Refine(Type.Unsafe<Date>({}), (value) => value instanceof Date),
+          updatedAt: Type.Refine(Type.Unsafe<Date>({}), (value) => value instanceof Date),
+        },
+        { additionalProperties: true },
+      ),
+      { additionalProperties: true },
+    ),
   },
   "Account",
 );
@@ -2392,14 +2686,14 @@ export const ProfileWhereUnique = Type.Cyclic(
         Type.Object(
           {
             AND: Type.Union([
-              Type.Ref("Profile"),
-              Type.Array(Type.Ref("Profile"), { additionalProperties: true }),
+              Type.Ref("ProfileWhere"),
+              Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: true }),
             ]),
             NOT: Type.Union([
-              Type.Ref("Profile"),
-              Type.Array(Type.Ref("Profile"), { additionalProperties: true }),
+              Type.Ref("ProfileWhere"),
+              Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: true }),
             ]),
-            OR: Type.Array(Type.Ref("Profile"), { additionalProperties: true }),
+            OR: Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: true }),
             id: Type.Integer(),
             headline: Type.String(),
             accountId: Type.Integer(),
@@ -2411,6 +2705,27 @@ export const ProfileWhereUnique = Type.Cyclic(
       ),
       Type.Union([Type.Object({ id: Type.Integer() })]),
     ]),
+    ProfileWhere: Type.Partial(
+      Type.Object(
+        {
+          AND: Type.Union([
+            Type.Ref("ProfileWhere"),
+            Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: true }),
+          ]),
+          NOT: Type.Union([
+            Type.Ref("ProfileWhere"),
+            Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: true }),
+          ]),
+          OR: Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: true }),
+          id: Type.Integer(),
+          headline: Type.String(),
+          accountId: Type.Integer(),
+          parentId: __nullable__(Type.Integer()),
+        },
+        { additionalProperties: true },
+      ),
+      { additionalProperties: true },
+    ),
   },
   "Profile",
 );
@@ -2735,14 +3050,14 @@ export const AccountWhereUnique = Type.Cyclic(
         Type.Object(
           {
             AND: Type.Union([
-              Type.Ref("Account"),
-              Type.Array(Type.Ref("Account"), { additionalProperties: false }),
+              Type.Ref("AccountWhere"),
+              Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
             ]),
             NOT: Type.Union([
-              Type.Ref("Account"),
-              Type.Array(Type.Ref("Account"), { additionalProperties: false }),
+              Type.Ref("AccountWhere"),
+              Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
             ]),
-            OR: Type.Array(Type.Ref("Account"), { additionalProperties: false }),
+            OR: Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
             id: Type.Integer(),
             big: Type.Union([Type.BigInt(), Type.Integer()]),
             ratio: Type.Number(),
@@ -2784,6 +3099,52 @@ export const AccountWhereUnique = Type.Cyclic(
       ),
       Type.Union([Type.Object({ id: Type.Integer() }), Type.Object({ email: Type.String() })]),
     ]),
+    AccountWhere: Type.Partial(
+      Type.Object(
+        {
+          AND: Type.Union([
+            Type.Ref("AccountWhere"),
+            Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
+          ]),
+          NOT: Type.Union([
+            Type.Ref("AccountWhere"),
+            Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
+          ]),
+          OR: Type.Array(Type.Ref("AccountWhere"), { additionalProperties: false }),
+          id: Type.Integer(),
+          big: Type.Union([Type.BigInt(), Type.Integer()]),
+          ratio: Type.Number(),
+          balance: Type.Union([
+            Type.Number(),
+            Type.Refine(
+              Type.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}),
+              (value) =>
+                typeof value === "object" &&
+                value !== null &&
+                Array.isArray(value.d) &&
+                typeof value.toFixed === "function",
+            ),
+          ]),
+          email: Type.String(),
+          active: Type.Boolean(),
+          payload: Type.Any(),
+          avatar: Type.Refine(Type.Unsafe<Uint8Array>({}), (value) => value instanceof Uint8Array),
+          role: Role,
+          status: __nullable__(Status),
+          tags: Type.Array(Type.String(), { additionalProperties: false }),
+          bio: __nullable__(Type.String()),
+          nickname: __nullable__(Type.String({ maxLength: 32, description: \`The display name.\` })),
+          handle: Type.String(),
+          countryCode: Type.String(),
+          slug: Type.String({ maxLength: 16 }),
+          external: Type.String({ format: "uuid" }),
+          createdAt: Type.Refine(Type.Unsafe<Date>({}), (value) => value instanceof Date),
+          updatedAt: Type.Refine(Type.Unsafe<Date>({}), (value) => value instanceof Date),
+        },
+        { additionalProperties: false },
+      ),
+      { additionalProperties: false },
+    ),
   },
   "Account",
 );
@@ -3100,14 +3461,14 @@ export const ProfileWhereUnique = Type.Cyclic(
         Type.Object(
           {
             AND: Type.Union([
-              Type.Ref("Profile"),
-              Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
+              Type.Ref("ProfileWhere"),
+              Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
             ]),
             NOT: Type.Union([
-              Type.Ref("Profile"),
-              Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
+              Type.Ref("ProfileWhere"),
+              Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
             ]),
-            OR: Type.Array(Type.Ref("Profile"), { additionalProperties: false }),
+            OR: Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
             id: Type.Integer(),
             headline: Type.String(),
             accountId: Type.Integer(),
@@ -3119,6 +3480,27 @@ export const ProfileWhereUnique = Type.Cyclic(
       ),
       Type.Union([Type.Object({ id: Type.Integer() })]),
     ]),
+    ProfileWhere: Type.Partial(
+      Type.Object(
+        {
+          AND: Type.Union([
+            Type.Ref("ProfileWhere"),
+            Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
+          ]),
+          NOT: Type.Union([
+            Type.Ref("ProfileWhere"),
+            Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
+          ]),
+          OR: Type.Array(Type.Ref("ProfileWhere"), { additionalProperties: false }),
+          id: Type.Integer(),
+          headline: Type.String(),
+          accountId: Type.Integer(),
+          parentId: __nullable__(Type.Integer()),
+        },
+        { additionalProperties: false },
+      ),
+      { additionalProperties: false },
+    ),
   },
   "Profile",
 );

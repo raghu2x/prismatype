@@ -243,6 +243,15 @@ describe("e2e: WhereUnique", () => {
     expect(Value.Check(schema, { id: 1, AND: [{ id: 1 }], NOT: { id: 2 } })).toBe(true);
     expect(Value.Check(schema, { id: 1, OR: [{ id: "x" }] })).toBe(false);
   });
+
+  test("requires a unique key at the top level only", () => {
+    resetConfig();
+    const schema = evalSchema(stringifyWhereUnique(membership, noEnums));
+    expect(Value.Check(schema, { id: 1, AND: [{ role: "admin" }] })).toBe(true);
+    expect(Value.Check(schema, { id: 1, NOT: { OR: [{ role: "admin" }] } })).toBe(true);
+    expect(Value.Check(schema, { AND: [{ id: 1 }] })).toBe(false);
+    expect(Value.Check(schema, { id: 1, AND: [{ rol: "admin" }] })).toBe(false);
+  });
 });
 
 describe("e2e: unknown keys", () => {

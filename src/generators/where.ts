@@ -25,10 +25,16 @@ export function processWhere(
   return processedWhere;
 }
 
-export function stringifyWhere(data: DMMF.Model, processedEnums: ProcessedModel[]) {
-  const modelAnnotations = extractAnnotations(data.documentation);
-  if (modelAnnotations.isHidden) return undefined;
-
+/**
+ * Builds the filter object of a model. When `selfReference` is given, it also
+ * gets the `AND` / `OR` / `NOT` operators, which refer to the filter object by
+ * that name within the enclosing `Type.Cyclic`.
+ */
+function stringifyWhereObject(
+  data: DMMF.Model,
+  processedEnums: ProcessedModel[],
+  selfReference?: string,
+) {
   const fields = data.fields
     .map((field) => {
       const annotations = extractAnnotations(field.documentation);
@@ -50,21 +56,30 @@ export function stringifyWhere(data: DMMF.Model, processedEnums: ProcessedModel[
     })
     .filter((x) => x) as string[];
 
-  const typebox = getConfig().typeboxImportVariableName;
+  const logicalOperators = selfReference ? [AND_OR_NOT(selfReference)] : [];
 
-  const buildSchema = (logicalOperators: string[]) =>
-    wrapWithPartial(
-      `${typebox}.Object({${[...logicalOperators, ...fields].join(",")}},${generateTypeboxOptions({
-        excludeAdditionalProperties: true,
-        input: modelAnnotations,
-      })})`,
-    );
+  return wrapWithPartial(
+    `${getConfig().typeboxImportVariableName}.Object({${[...logicalOperators, ...fields].join(
+      ",",
+    )}},${generateTypeboxOptions({
+      excludeAdditionalProperties: true,
+      input: extractAnnotations(data.documentation),
+    })})`,
+  );
+}
+
+export function stringifyWhere(data: DMMF.Model, processedEnums: ProcessedModel[]) {
+  if (extractAnnotations(data.documentation).isHidden) return undefined;
 
   if (getConfig().allowRecursion) {
-    return `${typebox}.Cyclic({${data.name}: ${buildSchema([AND_OR_NOT(data.name)])}}, "${data.name}")`;
+    return `${getConfig().typeboxImportVariableName}.Cyclic({${data.name}: ${stringifyWhereObject(
+      data,
+      processedEnums,
+      data.name,
+    )}}, "${data.name}")`;
   }
 
-  return buildSchema([]);
+  return stringifyWhereObject(data, processedEnums);
 }
 
 export function processWhereUnique(
@@ -182,14 +197,20 @@ export function stringifyWhereUnique(data: DMMF.Model, processedEnums: Processed
     );
 
   if (getConfig().allowRecursion) {
-    return `${typebox}.Cyclic({${data.name}: ${buildSchema([AND_OR_NOT(data.name)])}}, "${data.name}")`;
+    // Nested conditions are ordinary filters: only the top level needs a unique key.
+    const whereName = `${data.name}Where`;
+    return `${typebox}.Cyclic({${data.name}: ${buildSchema([AND_OR_NOT(whereName)])},${whereName}: ${stringifyWhereObject(
+      data,
+      processedEnums,
+      whereName,
+    )}}, "${data.name}")`;
   }
 
   return buildSchema([]);
 }
 
-function AND_OR_NOT(modelName: string) {
-  const self = `${getConfig().typeboxImportVariableName}.Ref("${modelName}")`;
+function AND_OR_NOT(reference: string) {
+  const self = `${getConfig().typeboxImportVariableName}.Ref("${reference}")`;
   return `AND: ${getConfig().typeboxImportVariableName}.Union([${self}, ${wrapWithArray(self)}]),
 	NOT: ${getConfig().typeboxImportVariableName}.Union([${self}, ${wrapWithArray(self)}]),
 	OR: ${wrapWithArray(self)}`;
