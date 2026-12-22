@@ -54,6 +54,14 @@ describe("e2e: generated output validates against real typebox", () => {
     expect(Value.Check(schema, { id: 1, extra: "nope" })).toBe(false);
   });
 
+  test("a description is emitted verbatim, never evaluated", () => {
+    const documentation = "Shown as ${name}, `code`, C:\\new and $5";
+    const m = model("User", [field({ name: "name", documentation })]);
+    const schema = evalSchema(stringifyPlain(m, noEnums));
+
+    expect(schema.properties.name.description).toBe(documentation);
+  });
+
   test("BigInt accepts a bigint or an integer", () => {
     const m = model("Account", [
       field({ name: "views", type: "BigInt", documentation: "@prismatype.options{minimum: 5}" }),
