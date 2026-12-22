@@ -24,8 +24,8 @@ export function processWhere(
 }
 
 export function stringifyWhere(data: DMMF.Model, processedEnums: ProcessedModel[]) {
-  const annotations = extractAnnotations(data.documentation);
-  if (annotations.isHidden) return undefined;
+  const modelAnnotations = extractAnnotations(data.documentation);
+  if (modelAnnotations.isHidden) return undefined;
 
   const fields = data.fields
     .map((field) => {
@@ -49,7 +49,7 @@ export function stringifyWhere(data: DMMF.Model, processedEnums: ProcessedModel[
         getConfig().typeboxImportVariableName
       }.Object({${AND_OR_NOT(data.name)},${fields.join(",")}},${generateTypeboxOptions({
         excludeAdditionalProperties: true,
-        input: annotations,
+        input: modelAnnotations,
       })})}, "${data.name}")`,
     );
   }
@@ -57,7 +57,7 @@ export function stringifyWhere(data: DMMF.Model, processedEnums: ProcessedModel[
   return wrapWithPartial(
     `${getConfig().typeboxImportVariableName}.Object({${fields.join(
       ",",
-    )}},${generateTypeboxOptions({ excludeAdditionalProperties: true, input: annotations })})`,
+    )}},${generateTypeboxOptions({ excludeAdditionalProperties: true, input: modelAnnotations })})`,
   );
 }
 
@@ -76,8 +76,8 @@ export function processWhereUnique(
 }
 
 export function stringifyWhereUnique(data: DMMF.Model, processedEnums: ProcessedModel[]) {
-  const annotations = extractAnnotations(data.documentation);
-  if (annotations.isHidden) return undefined;
+  const modelAnnotations = extractAnnotations(data.documentation);
+  if (modelAnnotations.isHidden) return undefined;
 
   const uniqueCompositeFields = data.uniqueFields
     .filter((fields) => fields.length > 1)
@@ -147,7 +147,7 @@ export function stringifyWhereUnique(data: DMMF.Model, processedEnums: Processed
     ...uniqueCompositeFields,
   ].join(
     ",",
-  )}},${generateTypeboxOptions({ excludeAdditionalProperties: true, input: annotations })})`;
+  )}},${generateTypeboxOptions({ excludeAdditionalProperties: true, input: modelAnnotations })})`;
 
   if (getConfig().allowRecursion) {
     return `${getConfig().typeboxImportVariableName}.Cyclic({${data.name}: ${makeIntersection([

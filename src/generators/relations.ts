@@ -31,8 +31,8 @@ export function stringifyRelations(
   processedPlain: ProcessedModel[],
   compositeTypeNames: ReadonlySet<string> = new Set(),
 ) {
-  const annotations = extractAnnotations(data.documentation);
-  if (annotations.isHidden) return undefined;
+  const modelAnnotations = extractAnnotations(data.documentation);
+  if (modelAnnotations.isHidden) return undefined;
 
   const fields = data.fields
     .map((field) => {
@@ -67,7 +67,7 @@ export function stringifyRelations(
 
   return `${getConfig().typeboxImportVariableName}.Object({${fields.join(
     ",",
-  )}},${generateTypeboxOptions({ input: annotations })})\n`;
+  )}},${generateTypeboxOptions({ input: modelAnnotations })})\n`;
 }
 
 function prismaTypeToTypeboxType(prismaType: string): string {
@@ -167,8 +167,12 @@ export function stringifyRelationsInputCreate(
   processedEnums: ProcessedModel[],
   compositeTypeNames: ReadonlySet<string> = new Set(),
 ) {
-  const annotations = extractAnnotations(data.documentation);
-  if (annotations.isHidden || annotations.isHiddenInput || annotations.isHiddenInputCreate)
+  const modelAnnotations = extractAnnotations(data.documentation);
+  if (
+    modelAnnotations.isHidden ||
+    modelAnnotations.isHiddenInput ||
+    modelAnnotations.isHiddenInputCreate
+  )
     return undefined;
 
   const fields = data.fields
@@ -216,7 +220,7 @@ export function stringifyRelationsInputCreate(
 
   return `${getConfig().typeboxImportVariableName}.Object({${fields.join(
     ",",
-  )}},${generateTypeboxOptions({ input: annotations })})\n`;
+  )}},${generateTypeboxOptions({ input: modelAnnotations })})\n`;
 }
 
 export function processRelationsInputUpdate(
@@ -243,8 +247,12 @@ export function stringifyRelationsInputUpdate(
   processedEnums: ProcessedModel[],
   compositeTypeNames: ReadonlySet<string> = new Set(),
 ) {
-  const annotations = extractAnnotations(data.documentation);
-  if (annotations.isHidden || annotations.isHiddenInput || annotations.isHiddenInputUpdate)
+  const modelAnnotations = extractAnnotations(data.documentation);
+  if (
+    modelAnnotations.isHidden ||
+    modelAnnotations.isHiddenInput ||
+    modelAnnotations.isHiddenInputUpdate
+  )
     return undefined;
 
   const fields = data.fields
@@ -301,6 +309,6 @@ export function stringifyRelationsInputUpdate(
   return wrapWithPartial(
     `${getConfig().typeboxImportVariableName}.Object({${fields.join(
       ",",
-    )}},${generateTypeboxOptions({ input: annotations })})`,
+    )}},${generateTypeboxOptions({ input: modelAnnotations })})`,
   );
 }
