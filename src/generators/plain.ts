@@ -37,8 +37,9 @@ export function stringifyPlain(
     ((isInputModelCreate || isInputModelUpdate) && modelAnnotations.isHiddenInput) ||
     (isInputModelCreate && modelAnnotations.isHiddenInputCreate) ||
     (isInputModelUpdate && modelAnnotations.isHiddenInputUpdate)
-  )
+  ) {
     return undefined;
+  }
 
   const fields = data.fields
     .map((field) => {
@@ -48,8 +49,9 @@ export function stringifyPlain(
         ((isInputModelCreate || isInputModelUpdate) && annotations.isHiddenInput) ||
         (isInputModelCreate && annotations.isHiddenInputCreate) ||
         (isInputModelUpdate && annotations.isHiddenInputUpdate)
-      )
+      ) {
         return undefined;
+      }
 
       // ===============================
       // INPUT MODEL FILTERS
@@ -60,21 +62,24 @@ export function stringifyPlain(
         getConfig().ignoreIdOnInputModel &&
         (isInputModelCreate || isInputModelUpdate) &&
         field.isId
-      )
+      ) {
         return undefined;
+      }
       if (
         getConfig().ignoreCreatedAtOnInputModel &&
         (isInputModelCreate || isInputModelUpdate) &&
         field.name === "createdAt" &&
         field.hasDefaultValue
-      )
+      ) {
         return undefined;
+      }
       if (
         getConfig().ignoreUpdatedAtOnInputModel &&
         (isInputModelCreate || isInputModelUpdate) &&
         field.isUpdatedAt
-      )
+      ) {
         return undefined;
+      }
 
       if (
         getConfig().ignoreForeignOnInputModel &&
