@@ -4,6 +4,7 @@ import { generateTypeboxOptions } from "../annotations/options";
 import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
 import { isCompositeTypeField } from "./compositeField";
+import { getCompoundKeys } from "./compoundKey";
 import { stringifyPrimitiveType } from "./primitiveField";
 import { wrapWithArray } from "./wrappers/array";
 import { wrapWithNullable } from "./wrappers/nullable";
@@ -114,17 +115,11 @@ function stringifyConnectUnique(
     }
   }
 
-  // Fall back to a compound key. A composite `@@id([...])` is exposed through
-  // `primaryKey.fields`, while a compound `@@unique([...])` shows up in
-  // `uniqueFields`. Prisma identifies records by such keys through a nested
-  // object keyed by the field names joined with `_`.
-  const compositeFields =
-    (relatedModel.primaryKey?.fields.length ?? 0) > 1
-      ? relatedModel.primaryKey?.fields
-      : relatedModel.uniqueFields.find((fields) => fields.length > 1);
-  if (!compositeFields) return undefined;
+  // Fall back to a compound key, which Prisma looks up through a nested object.
+  const compoundKey = getCompoundKeys(relatedModel)[0];
+  if (!compoundKey) return undefined;
 
-  const inner = compositeFields.map((name) => {
+  const inner = compoundKey.fields.map((name) => {
     const scalar = relatedModel.fields.find((f) => f.name === name);
     if (!scalar) return undefined;
     const scalarType = stringifyKeyType(scalar.type, options);
@@ -134,9 +129,8 @@ function stringifyConnectUnique(
 
   if (inner.some((f) => f === undefined)) return undefined;
 
-  const compositeName = compositeFields.join("_");
   return `${typeboxImportVariableName}.Object({
-			${compositeName}: ${typeboxImportVariableName}.Object({
+			${compoundKey.name}: ${typeboxImportVariableName}.Object({
 				${inner.join(",")}
 			}, ${options}),
 		}, ${options})`;

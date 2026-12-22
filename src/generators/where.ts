@@ -3,6 +3,7 @@ import { extractAnnotations } from "../annotations/annotations";
 import { generateTypeboxOptions } from "../annotations/options";
 import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
+import { getCompoundKeys } from "./compoundKey";
 import { stringifyFieldType } from "./fieldType";
 import { wrapWithArray } from "./wrappers/array";
 import { makeIntersection } from "./wrappers/intersect";
@@ -79,10 +80,8 @@ export function stringifyWhereUnique(data: DMMF.Model, processedEnums: Processed
   const modelAnnotations = extractAnnotations(data.documentation);
   if (modelAnnotations.isHidden) return undefined;
 
-  const uniqueCompositeFields = data.uniqueFields
-    .filter((fields) => fields.length > 1)
-    .map((fields) => {
-      const compositeName = fields.join("_");
+  const uniqueCompositeFields = getCompoundKeys(data)
+    .map(({ name: compositeName, fields }) => {
       const fieldObjects = fields.map(
         // oxlint-disable-next-line typescript/no-non-null-assertion -- this must exist
         (f) => data.fields.find((field) => field.name === f)!,
