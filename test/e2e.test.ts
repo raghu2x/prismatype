@@ -4,7 +4,7 @@ import { Type } from "typebox";
 import { Value } from "typebox/value";
 import { buildCompositeSchemas } from "../src/generators/compositeField";
 import { stringifyPlain } from "../src/generators/plain";
-import { stringifyWhereUnique } from "../src/generators/where";
+import { stringifyWhere, stringifyWhereUnique } from "../src/generators/where";
 import type { ProcessedModel } from "../src/model";
 import { field, model } from "./fixtures/dmmf";
 import { resetConfig } from "./helpers";
@@ -138,6 +138,39 @@ describe("e2e: generated output validates against real typebox", () => {
         photos: { url: "http://x", width: 100 },
       }),
     ).toBe(false);
+  });
+});
+
+describe("e2e: Where", () => {
+  const user = model("User", [
+    field({ name: "id", type: "Int", isId: true }),
+    field({ name: "email" }),
+  ]);
+
+  for (const allowRecursion of [true, false]) {
+    test(`rejects unknown keys (allowRecursion: ${allowRecursion})`, () => {
+      resetConfig({ allowRecursion });
+      const schema = evalSchema(stringifyWhere(user, noEnums));
+      expect(Value.Check(schema, {})).toBe(true);
+      expect(Value.Check(schema, { email: "a@b.c" })).toBe(true);
+      expect(Value.Check(schema, { emial: "a@b.c" })).toBe(false);
+    });
+
+    test(`allows unknown keys with additionalProperties (allowRecursion: ${allowRecursion})`, () => {
+      resetConfig({ allowRecursion, additionalProperties: true });
+      const schema = evalSchema(stringifyWhere(user, noEnums));
+      expect(Value.Check(schema, { emial: "a@b.c" })).toBe(true);
+    });
+  }
+
+  test("rejects unknown keys nested in AND / OR / NOT", () => {
+    resetConfig();
+    const schema = evalSchema(stringifyWhere(user, noEnums));
+    expect(Value.Check(schema, { AND: [{ id: 1 }], OR: [{ email: "x" }], NOT: { id: 2 } })).toBe(
+      true,
+    );
+    expect(Value.Check(schema, { OR: [{ emial: "x" }] })).toBe(false);
+    expect(Value.Check(schema, { NOT: { emial: "x" } })).toBe(false);
   });
 });
 

@@ -90,10 +90,10 @@ export const AccountRelations = Type.Object(
   { additionalProperties: false },
 );
 
-export const AccountWhere = Type.Partial(
-  Type.Cyclic(
-    {
-      Account: Type.Object(
+export const AccountWhere = Type.Cyclic(
+  {
+    Account: Type.Partial(
+      Type.Object(
         {
           AND: Type.Union([
             Type.Ref("Account"),
@@ -136,9 +136,10 @@ export const AccountWhere = Type.Partial(
         },
         { additionalProperties: false },
       ),
-    },
-    "Account",
-  ),
+      { additionalProperties: false },
+    ),
+  },
+  "Account",
 );
 
 export const AccountWhereUnique = Type.Cyclic(
@@ -352,10 +353,10 @@ export const ProfileRelations = Type.Object(
   { additionalProperties: false },
 );
 
-export const ProfileWhere = Type.Partial(
-  Type.Cyclic(
-    {
-      Profile: Type.Object(
+export const ProfileWhere = Type.Cyclic(
+  {
+    Profile: Type.Partial(
+      Type.Object(
         {
           AND: Type.Union([
             Type.Ref("Profile"),
@@ -373,9 +374,10 @@ export const ProfileWhere = Type.Partial(
         },
         { additionalProperties: false },
       ),
-    },
-    "Profile",
-  ),
+      { additionalProperties: false },
+    ),
+  },
+  "Profile",
 );
 
 export const ProfileWhereUnique = Type.Cyclic(
@@ -673,10 +675,10 @@ export const AccountRelationsInputUpdate = Type.Partial(
   ),
 );
 
-export const AccountWhere = Type.Partial(
-  Type.Cyclic(
-    {
-      Account: Type.Object(
+export const AccountWhere = Type.Cyclic(
+  {
+    Account: Type.Partial(
+      Type.Object(
         {
           AND: Type.Union([
             Type.Ref("Account"),
@@ -719,9 +721,10 @@ export const AccountWhere = Type.Partial(
         },
         { additionalProperties: false },
       ),
-    },
-    "Account",
-  ),
+      { additionalProperties: false },
+    ),
+  },
+  "Account",
 );
 
 export const AccountWhereUnique = Type.Cyclic(
@@ -1059,10 +1062,10 @@ export const ProfileRelationsInputUpdate = Type.Partial(
   ),
 );
 
-export const ProfileWhere = Type.Partial(
-  Type.Cyclic(
-    {
-      Profile: Type.Object(
+export const ProfileWhere = Type.Cyclic(
+  {
+    Profile: Type.Partial(
+      Type.Object(
         {
           AND: Type.Union([
             Type.Ref("Profile"),
@@ -1080,9 +1083,10 @@ export const ProfileWhere = Type.Partial(
         },
         { additionalProperties: false },
       ),
-    },
-    "Profile",
-  ),
+      { additionalProperties: false },
+    ),
+  },
+  "Profile",
 );
 
 export const ProfileWhereUnique = Type.Cyclic(
@@ -1253,10 +1257,10 @@ export const AccountRelations = Type.Object(
   { additionalProperties: false },
 );
 
-export const AccountWhere = Type.Partial(
-  Type.Cyclic(
-    {
-      Account: Type.Object(
+export const AccountWhere = Type.Cyclic(
+  {
+    Account: Type.Partial(
+      Type.Object(
         {
           AND: Type.Union([
             Type.Ref("Account"),
@@ -1289,9 +1293,10 @@ export const AccountWhere = Type.Partial(
         },
         { additionalProperties: false },
       ),
-    },
-    "Account",
-  ),
+      { additionalProperties: false },
+    ),
+  },
+  "Account",
 );
 
 export const AccountWhereUnique = Type.Cyclic(
@@ -1485,10 +1490,10 @@ export const ProfileRelations = Type.Object(
   { additionalProperties: false },
 );
 
-export const ProfileWhere = Type.Partial(
-  Type.Cyclic(
-    {
-      Profile: Type.Object(
+export const ProfileWhere = Type.Cyclic(
+  {
+    Profile: Type.Partial(
+      Type.Object(
         {
           AND: Type.Union([
             Type.Ref("Profile"),
@@ -1506,9 +1511,10 @@ export const ProfileWhere = Type.Partial(
         },
         { additionalProperties: false },
       ),
-    },
-    "Profile",
-  ),
+      { additionalProperties: false },
+    ),
+  },
+  "Profile",
 );
 
 export const ProfileWhereUnique = Type.Cyclic(
@@ -1669,10 +1675,10 @@ export const AccountRelations = Type.Object(
   { additionalProperties: false },
 );
 
-export const AccountWhere = Type.Partial(
-  Type.Cyclic(
-    {
-      Account: Type.Object(
+export const AccountWhere = Type.Cyclic(
+  {
+    Account: Type.Partial(
+      Type.Object(
         {
           AND: Type.Union([
             Type.Ref("Account"),
@@ -1705,9 +1711,10 @@ export const AccountWhere = Type.Partial(
         },
         { additionalProperties: false },
       ),
-    },
-    "Account",
-  ),
+      { additionalProperties: false },
+    ),
+  },
+  "Account",
 );
 
 export const AccountWhereUnique = Type.Cyclic(
@@ -1901,10 +1908,10 @@ export const ProfileRelations = Type.Object(
   { additionalProperties: false },
 );
 
-export const ProfileWhere = Type.Partial(
-  Type.Cyclic(
-    {
-      Profile: Type.Object(
+export const ProfileWhere = Type.Cyclic(
+  {
+    Profile: Type.Partial(
+      Type.Object(
         {
           AND: Type.Union([
             Type.Ref("Profile"),
@@ -1922,9 +1929,10 @@ export const ProfileWhere = Type.Partial(
         },
         { additionalProperties: false },
       ),
-    },
-    "Profile",
-  ),
+      { additionalProperties: false },
+    ),
+  },
+  "Profile",
 );
 
 export const ProfileWhereUnique = Type.Cyclic(
@@ -2086,10 +2094,10 @@ export const AccountRelations = Type.Object({
   ),
 });
 
-export const AccountWhere = Type.Partial(
-  Type.Cyclic(
-    {
-      Account: Type.Object(
+export const AccountWhere = Type.Cyclic(
+  {
+    Account: Type.Partial(
+      Type.Object(
         {
           AND: Type.Union([
             Type.Ref("Account"),
@@ -2132,9 +2140,10 @@ export const AccountWhere = Type.Partial(
         },
         { additionalProperties: true },
       ),
-    },
-    "Account",
-  ),
+      { additionalProperties: true },
+    ),
+  },
+  "Account",
 );
 
 export const AccountWhereUnique = Type.Cyclic(
@@ -2322,10 +2331,10 @@ export const ProfileRelations = Type.Object({
   ),
 });
 
-export const ProfileWhere = Type.Partial(
-  Type.Cyclic(
-    {
-      Profile: Type.Object(
+export const ProfileWhere = Type.Cyclic(
+  {
+    Profile: Type.Partial(
+      Type.Object(
         {
           AND: Type.Union([
             Type.Ref("Profile"),
@@ -2343,9 +2352,10 @@ export const ProfileWhere = Type.Partial(
         },
         { additionalProperties: true },
       ),
-    },
-    "Profile",
-  ),
+      { additionalProperties: true },
+    ),
+  },
+  "Profile",
 );
 
 export const ProfileWhereUnique = Type.Cyclic(
@@ -2632,10 +2642,10 @@ export const AccountRelationsInputUpdate = Type.Partial(
   ),
 );
 
-export const AccountWhere = Type.Partial(
-  Type.Cyclic(
-    {
-      Account: Type.Object(
+export const AccountWhere = Type.Cyclic(
+  {
+    Account: Type.Partial(
+      Type.Object(
         {
           AND: Type.Union([
             Type.Ref("Account"),
@@ -2678,9 +2688,10 @@ export const AccountWhere = Type.Partial(
         },
         { additionalProperties: false },
       ),
-    },
-    "Account",
-  ),
+      { additionalProperties: false },
+    ),
+  },
+  "Account",
 );
 
 export const AccountWhereUnique = Type.Cyclic(
@@ -3018,10 +3029,10 @@ export const ProfileRelationsInputUpdate = Type.Partial(
   ),
 );
 
-export const ProfileWhere = Type.Partial(
-  Type.Cyclic(
-    {
-      Profile: Type.Object(
+export const ProfileWhere = Type.Cyclic(
+  {
+    Profile: Type.Partial(
+      Type.Object(
         {
           AND: Type.Union([
             Type.Ref("Profile"),
@@ -3039,9 +3050,10 @@ export const ProfileWhere = Type.Partial(
         },
         { additionalProperties: false },
       ),
-    },
-    "Profile",
-  ),
+      { additionalProperties: false },
+    ),
+  },
+  "Profile",
 );
 
 export const ProfileWhereUnique = Type.Cyclic(
