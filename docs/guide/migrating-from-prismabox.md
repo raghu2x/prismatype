@@ -88,7 +88,7 @@ Two behaviors are worth knowing about:
 | `--cwd <dir>` | Project root to migrate (defaults to the cwd) |
 
 The codemod does **not** install packages or regenerate. After it runs, install your
-dependencies, run `npx prisma generate`, and typecheck to catch anything it could not
+dependencies, delete the old output folder, run `npx prisma generate`, and typecheck to catch anything it could not
 resolve. The steps below document what it does (and what to do by hand if you skip it).
 
 ## Migration steps
@@ -145,6 +145,9 @@ generator prismatype {
   inputModel = true
 }
 ```
+
+Delete the old output folder before you regenerate: PrismaType refuses to overwrite files it
+did not generate.
 
 Keeping the same `output` path (here `./generated/schema`) means your app's import paths
 don't change. The configuration keys are otherwise identical, with two things to note:

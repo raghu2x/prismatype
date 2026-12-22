@@ -21,11 +21,12 @@ generator prismatype {
 
 See [Using the Schemas](/guide/usage#use-with-frameworks) for the framework context.
 
-## My hand-written files in the output folder disappeared
+## `Refusing to overwrite ...: it contains files prismatype did not generate`
 
-PrismaType **wipes and recreates** the output directory on every `prisma generate`. Point
-[`output`](/guide/configuration#output) at a folder that PrismaType fully owns, and keep
-your own code elsewhere.
+PrismaType **wipes and recreates** the output directory on every `prisma generate`, so it
+stops when the folder holds anything else. Point [`output`](/guide/configuration#output) at a
+folder that PrismaType fully owns, or move the listed files elsewhere. If they are leftovers
+of another generator, such as prismabox, delete the folder once.
 
 ## `ERR_MODULE_NOT_FOUND` / imports fail under nodenext
 

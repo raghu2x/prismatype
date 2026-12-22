@@ -1,4 +1,3 @@
-import { access, mkdir, rm } from "node:fs/promises";
 import { generatorHandler } from "@prisma/generator-helper";
 import { getConfig, setConfig } from "./config";
 import { buildCompositeSchemas } from "./generators/compositeField";
@@ -15,6 +14,7 @@ import {
 } from "./generators/relations";
 import { processSelect } from "./generators/select";
 import { processWhere, processWhereUnique } from "./generators/where";
+import { prepareOutput } from "./output";
 import { write } from "./writer";
 
 generatorHandler({
@@ -33,12 +33,7 @@ generatorHandler({
 
     const config = getConfig();
 
-    try {
-      await access(config.output);
-      await rm(config.output, { recursive: true });
-    } catch {}
-
-    await mkdir(config.output, { recursive: true });
+    await prepareOutput(config.output);
 
     const { models, enums, types } = options.dmmf.datamodel;
 
