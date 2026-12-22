@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Doc comments containing `${...}` or backslashes are now emitted literally as the
   `description` instead of being evaluated when the generated file is imported.
 - `WhereUnique` now includes the key of a compound `@@id([...])`.
+- Custom names of compound keys (`@@unique([...], name: "...")` and `@@id([...], name: "...")`)
+  are now used in `WhereUnique` and `connect` / `disconnect`.
 
 ## [1.2.1] - 2026-08-12
 
