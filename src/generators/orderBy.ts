@@ -28,9 +28,9 @@ export function stringifyOrderBy(data: DMMF.Model) {
       const annotations = extractAnnotations(field.documentation);
       if (annotations.isHidden) return undefined;
 
-      // Relation fields are intentionally omitted; only scalar fields are
-      // orderable in the generated schema.
-      if (isPrimitivePrismaFieldType(field.type)) {
+      // Relation fields are intentionally omitted; only scalar and enum fields
+      // are orderable in the generated schema.
+      if (isPrimitivePrismaFieldType(field.type) || field.kind === "enum") {
         return `${field.name}: ${makeEnum(["asc", "desc"])}`;
       }
 

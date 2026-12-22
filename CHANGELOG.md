@@ -49,6 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   value. Unique fields in `WhereUnique` still reject it, as in Prisma.
 - Conditions nested in `AND` / `OR` / `NOT` of a `WhereUnique` schema no longer need a
   unique key of their own.
+- `OrderBy` now includes enum fields.
 
 ## [1.2.1] - 2026-08-12
 
