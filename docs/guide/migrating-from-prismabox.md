@@ -159,6 +159,8 @@ don't change. The configuration keys are otherwise identical, with a few things 
   `./prisma/prismabox`). If you didn't set `output` before and relied on the default,
   either add an explicit `output` or update your import paths to the new default.
 
+- **`allowRecursion`** is now called
+  [`logicalOperators`](/guide/configuration#logicaloperators).
 - **`ignore*OnInputModel`** became one list, [`inputModelOmit`](/guide/configuration#inputmodelomit).
   It omits the same fields by default; leave a value out where you had `false`.
 

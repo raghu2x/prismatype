@@ -113,13 +113,13 @@ and a codec between the two with `"transformer"`.
 With `true` or `"transformer"`, `BigInt` and `Decimal` are emitted as a plain integer and
 number.
 
-### `allowRecursion`
+### `logicalOperators` <Badge type="tip" text="+v2.0.0" />
 
 - **Type:** `boolean`
 - **Default:** `true`
 
-Whether to allow recursion in the generated schemas. Disabling it reduces generated code
-size.
+Whether the `Where` and `WhereUnique` schemas accept nested `AND`, `OR` and `NOT` conditions.
+Disabling it reduces generated code size.
 
 ### `additionalFieldsPlain`
 

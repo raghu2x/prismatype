@@ -58,9 +58,10 @@ const configSchema = Type.Object(
      */
     nullableName: Type.String({ default: "__nullable__" }),
     /**
-     * Whether to allow recursion in the generated schemes (enabling reduces code size)
+     * Whether where schemas accept the nested `AND`, `OR` and `NOT` operators.
+     * Disabling it reduces the size of the generated code.
      */
-    allowRecursion: Type.Boolean({ default: true }),
+    logicalOperators: Type.Boolean({ default: true }),
     /**
 		 * Additional fields to add to the generated schemes (must be valid strings in the context of usage)
 	 * @example 
@@ -125,6 +126,7 @@ const REPLACED_OPTIONS: Record<string, string> = {
   ignoreCreatedAtOnInputModel: 'inputModelOmit (leave out "createdAt" to keep the field)',
   ignoreUpdatedAtOnInputModel: 'inputModelOmit (leave out "updatedAt" to keep the field)',
   ignoreForeignOnInputModel: 'inputModelOmit (leave out "foreignKeys" to keep the fields)',
+  allowRecursion: "logicalOperators",
 };
 
 /** A misspelled option would otherwise be ignored without anyone noticing. */

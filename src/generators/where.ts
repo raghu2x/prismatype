@@ -71,7 +71,7 @@ function stringifyWhereObject(
 export function stringifyWhere(data: DMMF.Model, processedEnums: ProcessedModel[]) {
   if (extractAnnotations(data.documentation).isHidden) return undefined;
 
-  if (getConfig().allowRecursion) {
+  if (getConfig().logicalOperators) {
     return `${getConfig().typeboxImportVariableName}.Cyclic({${data.name}: ${stringifyWhereObject(
       data,
       processedEnums,
@@ -196,7 +196,7 @@ export function stringifyWhereUnique(data: DMMF.Model, processedEnums: Processed
       "",
     );
 
-  if (getConfig().allowRecursion) {
+  if (getConfig().logicalOperators) {
     // Nested conditions are ordinary filters: only the top level needs a unique key.
     const whereName = `${data.name}Where`;
     return `${typebox}.Cyclic({${data.name}: ${buildSchema([AND_OR_NOT(whereName)])},${whereName}: ${stringifyWhereObject(

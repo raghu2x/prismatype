@@ -150,6 +150,7 @@ export function migrateSchema(content: string): SchemaMigration {
   let blockCount = 0;
   let pinnedOutput = 0;
   let replacedOptions = 0;
+  let renamedRecursion = 0;
 
   result = result.replaceAll(generatorBlock, (whole, blockName: string, body: string) => {
     if (!/^\s*provider\s*=\s*"prismabox"/m.test(body)) {
@@ -182,6 +183,11 @@ export function migrateSchema(content: string): SchemaMigration {
       }
     }
 
+    nextBody = nextBody.replace(/^(\s*)allowRecursion(?=\s*=)/m, (_, indent: string) => {
+      renamedRecursion++;
+      return `${indent}logicalOperators`;
+    });
+
     const inputModelOptions = migrateInputModelOptions(nextBody);
     nextBody = inputModelOptions.body;
     replacedOptions += inputModelOptions.count;
@@ -200,6 +206,7 @@ export function migrateSchema(content: string): SchemaMigration {
     pinnedOutput,
   );
 
+  pushChange(changes, "allowRecursion -> logicalOperators", renamedRecursion);
   pushChange(changes, "ignore*OnInputModel -> inputModelOmit", replacedOptions);
 
   const annotations = migrateAnnotations(result);

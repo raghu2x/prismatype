@@ -39,7 +39,7 @@ describe("stringifyWhere", () => {
   });
 
   test("without recursion emits a plain partial object", () => {
-    resetConfig({ allowRecursion: false });
+    resetConfig({ logicalOperators: false });
     const m = model("User", [field({ name: "id", type: "Int" })]);
     const out = stringifyWhere(m, noEnums);
     expect(out).not.toContain("Type.Cyclic(");
@@ -140,7 +140,7 @@ describe("stringifyWhereUnique", () => {
   });
 
   test("without recursion emits a plain intersection", () => {
-    resetConfig({ allowRecursion: false });
+    resetConfig({ logicalOperators: false });
     const m = model("User", [field({ name: "id", type: "Int", isId: true })]);
     const out = stringifyWhereUnique(m, noEnums);
     expect(out).not.toContain("Type.Cyclic(");
