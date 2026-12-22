@@ -65,36 +65,30 @@ Enables generation of create/update input models. See
 
 ## Input model options
 
-These only take effect when [`inputModel`](#inputmodel) is enabled. All default to `true`.
+### `inputModelOmit` <Badge type="tip" text="+v2.0.0" />
 
-### `ignoreIdOnInputModel`
+- **Type:** `("id" | "createdAt" | "updatedAt" | "foreignKeys")[]`
+- **Default:** `["id", "createdAt", "updatedAt", "foreignKeys"]`
 
-- **Type:** `boolean`
-- **Default:** `true`
+Which kinds of fields to leave out of the input models. Only takes effect when
+[`inputModel`](#inputmodel) is enabled.
 
-Omits the `@id` field from input models.
+- `"id"`: the `@id` field.
+- `"createdAt"`: a `createdAt DateTime @default(now())` field.
+- `"updatedAt"`: an `updatedAt DateTime @updatedAt` field.
+- `"foreignKeys"`: the fields listed in a relation's `@relation(fields: [...])`, since
+  relations are handled through connect/disconnect instead.
 
-### `ignoreCreatedAtOnInputModel`
+Listing your own values replaces the default. For example, to accept an `id` on create but
+keep omitting the rest:
 
-- **Type:** `boolean`
-- **Default:** `true`
-
-Omits a `createdAt DateTime @default(now())` field from input models.
-
-### `ignoreUpdatedAtOnInputModel`
-
-- **Type:** `boolean`
-- **Default:** `true`
-
-Omits an `updatedAt DateTime @updatedAt` field from input models.
-
-### `ignoreForeignOnInputModel`
-
-- **Type:** `boolean`
-- **Default:** `true`
-
-Omits foreign-key fields (those listed in a relation's `@relation(fields: [...])`) from
-input models, since relations are handled through connect/disconnect instead.
+```prisma
+generator prismatype {
+  provider       = "prismatype"
+  inputModel     = true
+  inputModelOmit = ["createdAt", "updatedAt", "foreignKeys"]
+}
+```
 
 ## Advanced options
 

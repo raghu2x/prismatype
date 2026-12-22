@@ -23,6 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   app share one copy. Add it to your own dependencies if it isn't there yet.
 - **Breaking:** the supported Node.js version is now declared in `package.json` as 22.12 or
   newer.
+- **Breaking:** `inputModelOmit` replaces `ignoreIdOnInputModel`, `ignoreCreatedAtOnInputModel`,
+  `ignoreUpdatedAtOnInputModel` and `ignoreForeignOnInputModel`. It lists what to omit, by
+  default `["id", "createdAt", "updatedAt", "foreignKeys"]`. The old names stop
+  `prisma generate` with a message naming the replacement, and `prismatype migrate` converts
+  them when coming from prismabox.
 
 ### Fixed
 

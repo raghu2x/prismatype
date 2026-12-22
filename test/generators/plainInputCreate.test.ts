@@ -64,7 +64,7 @@ describe("processPlainInputCreate", () => {
     expect(out).not.toContain("internal:");
   });
 
-  test("omits the id field by default (ignoreIdOnInputModel)", () => {
+  test("omits the id field by default (inputModelOmit)", () => {
     const m = model("User", [
       field({ name: "id", type: "Int", isId: true }),
       field({ name: "name" }),
@@ -74,8 +74,8 @@ describe("processPlainInputCreate", () => {
     expect(out).toContain("name:");
   });
 
-  test("keeps the id field when ignoreIdOnInputModel is disabled", () => {
-    resetConfig({ ignoreIdOnInputModel: false });
+  test("keeps the id field when inputModelOmit leaves it out", () => {
+    resetConfig({ inputModelOmit: ["createdAt", "updatedAt", "foreignKeys"] });
     const m = model("User", [
       field({ name: "id", type: "Int", isId: true }),
       field({ name: "name" }),
@@ -84,7 +84,7 @@ describe("processPlainInputCreate", () => {
     expect(out).toContain("id:");
   });
 
-  describe("ignoreForeignOnInputModel", () => {
+  describe("inputModelOmit: foreignKeys", () => {
     const post = model("Post", [
       field({ name: "authorRef", type: "Int" }),
       field({
@@ -110,8 +110,8 @@ describe("processPlainInputCreate", () => {
       expect(out).toContain("externalId:");
     });
 
-    test("keeps foreign keys when disabled", () => {
-      resetConfig({ ignoreForeignOnInputModel: false });
+    test("keeps foreign keys when not listed", () => {
+      resetConfig({ inputModelOmit: [] });
       const out = processPlainInputCreate([post], noEnums)[0]?.stringRepresentation ?? "";
       expect(out).toContain("authorRef:");
     });

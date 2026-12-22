@@ -54,7 +54,7 @@ npx prismatype migrate             # apply
 
 It handles the mechanical, prismabox-specific parts of the migration:
 
-- **`schema.prisma`**: renames the generator block and its `provider`, and rewrites
+- **`schema.prisma`**: renames the generator block, its `provider` and renamed options, and rewrites
   every `@prismabox.*` annotation to `@prismatype.*`.
 - **Imports of the generated output**: per-enum imports collapse to the shared
   `enums` file, model imports move under `models/`, and `barrel` becomes `model`.
@@ -150,7 +150,7 @@ Delete the old output folder before you regenerate: PrismaType refuses to overwr
 did not generate.
 
 Keeping the same `output` path (here `./generated/schema`) means your app's import paths
-don't change. The configuration keys are otherwise identical, with two things to note:
+don't change. The configuration keys are otherwise identical, with a few things to note:
 
 - **`typeboxImportDependencyName`** now defaults to `typebox` (it was `@sinclair/typebox`
   in prismabox). If you relied on the default, you don't need to set anything. If you
@@ -159,7 +159,10 @@ don't change. The configuration keys are otherwise identical, with two things to
   `./prisma/prismabox`). If you didn't set `output` before and relied on the default,
   either add an explicit `output` or update your import paths to the new default.
 
-Every option prismabox supported is still supported and behaves the same way. See the
+- **`ignore*OnInputModel`** became one list, [`inputModelOmit`](/guide/configuration#inputmodelomit).
+  It omits the same fields by default; leave a value out where you had `false`.
+
+Every other option prismabox supported is still supported and behaves the same way. See the
 [Configuration](/guide/configuration) page for the full list.
 
 ### 3. Rename annotations
@@ -300,7 +303,7 @@ To reassure you nothing subtle shifted, these behave exactly as they did in pris
   `Where`, `WhereUnique`, `Select`, `Include`, `OrderBy`, and the input models).
 - Input-model conventions: the `createdAt DateTime @default(now())`
   and `updatedAt DateTime @updatedAt` detection, and `input.hide` annotations.
-- The `ignore*OnInputModel` options and their defaults.
+- The fields omitted from input models by default.
 - The `__nullable__` wrapper for fields that allow `null` in addition to `undefined`.
 
 ## Getting help

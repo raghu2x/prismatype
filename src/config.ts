@@ -46,21 +46,13 @@ const configSchema = Type.Object(
      */
     inputModel: Type.Boolean({ default: false }),
     /**
-     * Prevents the ID field from being generated in the input model
+     * Which kinds of fields to leave out of the input models: the `@id` field,
+     * a `createdAt` field with a default, `@updatedAt` fields, and the foreign
+     * keys listed in `@relation(fields: [...])`
      */
-    ignoreIdOnInputModel: Type.Boolean({ default: true }),
-    /**
-     * Prevents the createdAt field from being generated in the input model
-     */
-    ignoreCreatedAtOnInputModel: Type.Boolean({ default: true }),
-    /**
-     * Prevents the updatedAt field from being generated in the input model
-     */
-    ignoreUpdatedAtOnInputModel: Type.Boolean({ default: true }),
-    /**
-     * Prevents the foreignId field from being generated in the input model
-     */
-    ignoreForeignOnInputModel: Type.Boolean({ default: true }),
+    inputModelOmit: Type.Array(Type.Enum(["id", "createdAt", "updatedAt", "foreignKeys"]), {
+      default: ["id", "createdAt", "updatedAt", "foreignKeys"],
+    }),
     /**
      * How the nullable union should be named
      */
@@ -127,11 +119,28 @@ const configSchema = Type.Object(
 // oxlint-disable-next-line typescript/no-explicit-any -- we want to set the default value
 let config: Static<typeof configSchema> = {} as unknown as any;
 
+/** Options of version 1, with what replaces them. */
+const REPLACED_OPTIONS: Record<string, string> = {
+  ignoreIdOnInputModel: 'inputModelOmit (leave out "id" to keep the field)',
+  ignoreCreatedAtOnInputModel: 'inputModelOmit (leave out "createdAt" to keep the field)',
+  ignoreUpdatedAtOnInputModel: 'inputModelOmit (leave out "updatedAt" to keep the field)',
+  ignoreForeignOnInputModel: 'inputModelOmit (leave out "foreignKeys" to keep the fields)',
+};
+
 /** A misspelled option would otherwise be ignored without anyone noticing. */
 function assertKnownOptions(input: object) {
   const known = Object.keys(configSchema.properties);
   const unknown = Object.keys(input).filter((key) => !known.includes(key));
   if (unknown.length === 0) return;
+
+  const replaced = unknown.filter((key) => Object.hasOwn(REPLACED_OPTIONS, key));
+  if (replaced.length > 0) {
+    throw new Error(
+      `These prismatype options were replaced in version 2:\n${replaced
+        .map((key) => `  ${key} -> ${REPLACED_OPTIONS[key]}`)
+        .join("\n")}`,
+    );
+  }
 
   throw new Error(
     `Unknown prismatype option${unknown.length > 1 ? "s" : ""}: ${unknown.join(", ")}.\n` +
