@@ -14,15 +14,15 @@ compile-time types with `Static` — from a single source of truth.
 ## Requirements
 
 - **Prisma** 7 or newer
-- **Node.js** 22 or newer
-- **TypeBox** 1.x or newer (the unscoped `typebox` package, or a package that re-exports the 1.x API)
+- **Node.js** 22.12 or newer
+- **TypeBox** 1.1 or newer (the unscoped `typebox` package, or a package that re-exports the 1.x API)
 
 ## Install
 
 ```bash
-npm i -D prismatype
-pnpm i -D prismatype
-bun add -D prismatype
+npm i -D prismatype && npm i typebox
+pnpm i -D prismatype && pnpm i typebox
+bun add -D prismatype && bun add typebox
 ```
 
 Add the generator to your `schema.prisma`:

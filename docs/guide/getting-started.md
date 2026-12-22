@@ -10,25 +10,29 @@ data model, and PrismaType writes `.ts` files of TypeBox schemas to an output di
 Before installing, make sure your project meets these minimums:
 
 - **Prisma** 7 or newer
-- **Node.js** 22 or newer
-- **TypeBox** 1.x or newer (the unscoped `typebox` package, or a package that re-exports the 1.x API)
+- **Node.js** 22.12 or newer
+- **TypeBox** 1.1 or newer (the unscoped `typebox` package, or a package that re-exports the 1.x API)
 
 ## Install
 
-Add PrismaType as a dev dependency with your package manager of choice:
+Add PrismaType as a dev dependency, and TypeBox as a regular one because the generated code
+imports it at runtime:
 
 ::: code-group
 
 ```bash [npm]
 npm i -D prismatype
+npm i typebox
 ```
 
 ```bash [pnpm]
 pnpm i -D prismatype
+pnpm i typebox
 ```
 
 ```bash [bun]
 bun add -D prismatype
+bun add typebox
 ```
 
 :::

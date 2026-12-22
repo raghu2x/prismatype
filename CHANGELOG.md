@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking:** `prisma generate` refuses to run when the `output` folder contains files it
   did not generate, and leaves the folder untouched. It used to delete the whole folder, so a
   mistyped `output` could remove your own code.
+- **Breaking:** `typebox` (1.1 or newer) is now a peer dependency, so the generator and your
+  app share one copy. Add it to your own dependencies if it isn't there yet.
+- **Breaking:** the supported Node.js version is now declared in `package.json` as 22.12 or
+  newer.
 
 ### Fixed
 

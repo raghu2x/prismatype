@@ -7,15 +7,18 @@
       "dependencies": {
         "@prisma/generator-helper": "^7.10.1",
         "oxfmt": "^0.84.0",
-        "typebox": "^1.4.12",
       },
       "devDependencies": {
         "@prisma/client": "7.10.1",
         "@types/bun": "latest",
         "oxlint": "^1.99.0",
         "prisma": "7.10.1",
+        "typebox": "^1.4.12",
         "typescript": "^7.1.2",
         "vitepress": "^2.0.0-alpha.18",
+      },
+      "peerDependencies": {
+        "typebox": "^1.1.0",
       },
     },
   },
