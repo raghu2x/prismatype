@@ -33,6 +33,8 @@ export function stringifyOrderBy(data: DMMF.Model) {
       if (isPrimitivePrismaFieldType(field.type)) {
         return `${field.name}: ${makeEnum(["asc", "desc"])}`;
       }
+
+      return undefined;
     })
     .filter((x) => x) as string[];
 
