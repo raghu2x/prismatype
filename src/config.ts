@@ -127,9 +127,22 @@ const configSchema = Type.Object(
 // oxlint-disable-next-line typescript/no-explicit-any -- we want to set the default value
 let config: Static<typeof configSchema> = {} as unknown as any;
 
-export function setConfig(input: unknown) {
+/** A misspelled option would otherwise be ignored without anyone noticing. */
+function assertKnownOptions(input: object) {
+  const known = Object.keys(configSchema.properties);
+  const unknown = Object.keys(input).filter((key) => !known.includes(key));
+  if (unknown.length === 0) return;
+
+  throw new Error(
+    `Unknown prismatype option${unknown.length > 1 ? "s" : ""}: ${unknown.join(", ")}.\n` +
+      `Available options: ${known.join(", ")}.`,
+  );
+}
+
+export function setConfig(input: object) {
+  assertKnownOptions(input);
+
   try {
-    Value.Clean(configSchema, input);
     Value.Default(configSchema, input);
     config = Value.Decode(configSchema, Value.Convert(configSchema, input));
     Object.freeze(config);

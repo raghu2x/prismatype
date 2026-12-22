@@ -2,7 +2,8 @@
 
 All options are set inside the `generator prismatype { ... }` block in your
 `schema.prisma`. Values are strings, booleans, or arrays as noted below; Prisma passes
-them to PrismaType, which coerces them to their declared types.
+them to PrismaType, which coerces them to their declared types. An option that isn't listed
+here stops `prisma generate` with an error, so typos don't go unnoticed.
 
 ```prisma
 generator prismatype {
