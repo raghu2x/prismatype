@@ -41,6 +41,9 @@ export function stringifyPlain(
     return undefined;
   }
 
+  // Prisma lists the scalar fields backing a relation on the relation field.
+  const foreignKeyNames = new Set(data.fields.flatMap((f) => f.relationFromFields ?? []));
+
   const fields = data.fields
     .map((field) => {
       const annotations = extractAnnotations(field.documentation);
@@ -84,9 +87,7 @@ export function stringifyPlain(
       if (
         getConfig().ignoreForeignOnInputModel &&
         (isInputModelCreate || isInputModelUpdate) &&
-        (field.name.toLowerCase().endsWith("id") ||
-          field.name.toLowerCase().endsWith("foreign") ||
-          field.name.toLowerCase().endsWith("foreignkey"))
+        foreignKeyNames.has(field.name)
       ) {
         return undefined;
       }

@@ -91,8 +91,8 @@ Omits an `updatedAt DateTime @updatedAt` field from input models.
 - **Type:** `boolean`
 - **Default:** `true`
 
-Omits foreign-key fields (those ending in `Id`) from input models, since relations are
-handled through connect/disconnect instead.
+Omits foreign-key fields (those listed in a relation's `@relation(fields: [...])`) from
+input models, since relations are handled through connect/disconnect instead.
 
 ## Advanced options
 

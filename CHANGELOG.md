@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `WhereUnique` schemas no longer reject every input. The unique keys, remaining fields
   and logical operators were spread over intersected objects that each disallowed the
   others' properties; they now share one object.
+- `ignoreForeignOnInputModel` now omits the actual foreign keys, as declared by
+  `@relation(fields: [...])`, instead of every field whose name ends in `id`, `foreign` or
+  `foreignKey`. Fields such as `paid`, `valid` and `externalId` are **no longer dropped from
+  input models**, so required ones become required in `InputCreate`.
 
 ## [1.2.1] - 2026-08-12
 

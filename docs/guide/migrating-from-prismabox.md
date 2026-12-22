@@ -295,7 +295,7 @@ To reassure you nothing subtle shifted, these behave exactly as they did in pris
 
 - The set of generated exports per model (`Plain`, `Relations`, the composite `Model`,
   `Where`, `WhereUnique`, `Select`, `Include`, `OrderBy`, and the input models).
-- Input-model conventions: foreign IDs ending in `Id`, the `createdAt DateTime @default(now())`
+- Input-model conventions: the `createdAt DateTime @default(now())`
   and `updatedAt DateTime @updatedAt` detection, and `input.hide` annotations.
 - The `ignore*OnInputModel` options and their defaults.
 - The `__nullable__` wrapper for fields that allow `null` in addition to `undefined`.

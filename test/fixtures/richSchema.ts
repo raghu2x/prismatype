@@ -86,7 +86,13 @@ export const richModels: DMMF.Model[] = [
       field({ name: "id", type: "Int", isId: true, hasDefaultValue: true }),
       field({ name: "headline", type: "String" }),
       field({ name: "accountId", type: "Int" }),
-      field({ name: "account", type: "Account", kind: "object" }),
+      field({
+        name: "account",
+        type: "Account",
+        kind: "object",
+        relationFromFields: ["accountId"],
+        relationToFields: ["id"],
+      }),
       // Self-relation: a profile can have a parent profile.
       field({ name: "parentId", type: "Int", isRequired: false }),
       field({
@@ -94,6 +100,8 @@ export const richModels: DMMF.Model[] = [
         type: "Profile",
         kind: "object",
         isRequired: false,
+        relationFromFields: ["parentId"],
+        relationToFields: ["id"],
       }),
       field({ name: "children", type: "Profile", kind: "object", isList: true }),
     ],
