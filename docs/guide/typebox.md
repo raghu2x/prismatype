@@ -18,5 +18,4 @@ addition to `undefined`. This is distinct from `Type.Optional`, which only allow
 `undefined`.
 
 The generated `__nullable__` helper file is written into your output directory alongside
-the model files. You can rename it with the
-[`nullableName`](/guide/configuration#nullablename) option.
+the model files.

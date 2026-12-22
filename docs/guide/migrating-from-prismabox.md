@@ -161,6 +161,7 @@ don't change. The configuration keys are otherwise identical, with a few things 
 
 - **`allowRecursion`** is now called
   [`logicalOperators`](/guide/configuration#logicaloperators).
+- **`nullableName`** and **`transformDateName`** no longer exist; delete them.
 - **`ignore*OnInputModel`** became one list, [`inputModelOmit`](/guide/configuration#inputmodelomit).
   It omits the same fields by default; leave a value out where you had `false`.
 

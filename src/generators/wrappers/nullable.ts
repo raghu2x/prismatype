@@ -1,20 +1,18 @@
-import { getConfig } from "../../config";
+import { getConfig, NULLABLE_NAME } from "../../config";
 
 export function nullableType() {
   return `import { ${
     getConfig().typeboxImportVariableName
   }, type TSchema } from "${getConfig().typeboxImportDependencyName}"
-export const ${getConfig().nullableName} = <T extends TSchema>(schema: T) => ${
+export const ${NULLABLE_NAME} = <T extends TSchema>(schema: T) => ${
     getConfig().typeboxImportVariableName
   }.Union([${getConfig().typeboxImportVariableName}.Null(), schema])\n`;
 }
 
 export function nullableImport(pathPrefix = "./") {
-  return `import { ${getConfig().nullableName} } from "${pathPrefix}${
-    getConfig().nullableName
-  }${getConfig().importFileExtension}"\n`;
+  return `import { ${NULLABLE_NAME} } from "${pathPrefix}${NULLABLE_NAME}${getConfig().importFileExtension}"\n`;
 }
 
 export function wrapWithNullable(input: string) {
-  return `${getConfig().nullableName}(${input})`;
+  return `${NULLABLE_NAME}(${input})`;
 }

@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
@@ -38,13 +38,23 @@ describe("prepareOutput", () => {
 
     resetConfig({
       output: dir,
-      nullableName: "maybe",
-      transformDateName: "toDate",
       importFileExtension: ".js",
       exportedTypePrefix: "Db",
     });
     await runPipeline();
     resetConfig({ output: dir });
+    await prepareOutput(dir);
+    expect(await readdir(dir)).toEqual([]);
+  });
+
+  test("recognises version 1 output with a renamed helper", async () => {
+    await runPipeline();
+    await rename(join(dir, "__nullable__.ts"), join(dir, "maybe.ts"));
+    for (const file of await readdir(join(dir, "models"))) {
+      const path = join(dir, "models", file);
+      await writeFile(path, (await readFile(path, "utf8")).replaceAll("__nullable__", "maybe"));
+    }
+
     await prepareOutput(dir);
     expect(await readdir(dir)).toEqual([]);
   });

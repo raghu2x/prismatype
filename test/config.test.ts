@@ -11,8 +11,6 @@ describe("config", () => {
     expect(c.typeboxImportDependencyName).toBe("typebox");
     expect(c.additionalProperties).toBe(false);
     expect(c.inputModel).toBe(false);
-    expect(c.nullableName).toBe("__nullable__");
-    expect(c.transformDateName).toBe("__transformDate__");
   });
 
   test("coerces string booleans from the generator block", () => {
@@ -43,6 +41,12 @@ describe("config", () => {
   test("names the replacement of options from version 1", () => {
     expect(() => setConfig({ output: "./out", ignoreIdOnInputModel: "false" })).toThrow(
       "ignoreIdOnInputModel -> inputModelOmit",
+    );
+  });
+
+  test("tells how to deal with removed options", () => {
+    expect(() => setConfig({ output: "./out", nullableName: "x" })).toThrow(
+      "nullableName -> removed, delete this line",
     );
   });
 
