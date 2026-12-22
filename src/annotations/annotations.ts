@@ -106,7 +106,7 @@ export function extractAnnotations(input: DMMF.Model["fields"][number]["document
 
         annotations.push({
           type: "OPTIONS",
-          value: line.substring(annotationKey.keys[0].length + 1, line.length - 1),
+          value: line.slice(annotationKey.keys[0].length + 1, -1),
         });
       } else if (annotationKey.type === "TYPE_OVERWRITE") {
         if (!line.startsWith(`${annotationKey.keys[0]}=`)) {
