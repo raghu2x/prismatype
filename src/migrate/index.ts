@@ -355,8 +355,10 @@ export function formatReport(edits: FileEdit[], cwd: string, dryRun: boolean): s
     ? "\nRe-run without --dry-run to write these changes."
     : "\nNext steps:\n" +
       "  1. Install the new dependencies (npm i / pnpm i / bun install)\n" +
-      "  2. Run `npx prisma generate`\n" +
-      "  3. Typecheck your project to catch any imports the codemod could not resolve";
+      "  2. Delete the old generated output folder; PrismaType refuses to overwrite files\n" +
+      "     it did not generate\n" +
+      "  3. Run `npx prisma generate`\n" +
+      "  4. Typecheck your project to catch any imports the codemod could not resolve";
 
   return `${header}\n${lines.join("\n")}\n${footer}`;
 }

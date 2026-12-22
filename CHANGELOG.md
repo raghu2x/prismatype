@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   out, put `/// @prismatype.hide` on the field itself.
 - **Breaking:** an unknown option in the generator block now stops `prisma generate` with an
   error naming it. Misspelled options used to be ignored silently.
+- **Breaking:** `prisma generate` refuses to run when the `output` folder contains files it
+  did not generate, and leaves the folder untouched. It used to delete the whole folder, so a
+  mistyped `output` could remove your own code.
 
 ### Fixed
 

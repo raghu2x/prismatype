@@ -1,0 +1,74 @@
+import { existsSync } from "node:fs";
+import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { prepareOutput } from "../src/output";
+import { runPipeline, runPipelineOn } from "./fixtures/pipeline";
+import { resetConfig } from "./helpers";
+
+describe("prepareOutput", () => {
+  let root: string;
+  let dir: string;
+
+  beforeEach(async () => {
+    root = await mkdtemp(join(tmpdir(), "prismatype-output-"));
+    dir = join(root, "out");
+    resetConfig({ output: dir });
+  });
+
+  afterEach(() => rm(root, { recursive: true, force: true }));
+
+  test("creates a missing folder and accepts an empty one", async () => {
+    await prepareOutput(dir);
+    await prepareOutput(dir);
+    expect(await readdir(dir)).toEqual([]);
+  });
+
+  test("empties the output of an earlier run", async () => {
+    await runPipeline();
+    await writeFile(join(dir, ".DS_Store"), "");
+    await prepareOutput(dir);
+    expect(await readdir(dir)).toEqual([]);
+  });
+
+  test("recognises earlier output without models or with other settings", async () => {
+    await runPipelineOn([], []);
+    await prepareOutput(dir);
+
+    resetConfig({
+      output: dir,
+      nullableName: "maybe",
+      transformDateName: "toDate",
+      importFileExtension: ".js",
+      exportedTypePrefix: "Db",
+    });
+    await runPipeline();
+    resetConfig({ output: dir });
+    await prepareOutput(dir);
+    expect(await readdir(dir)).toEqual([]);
+  });
+
+  test("refuses to delete anything else", async () => {
+    for (const path of ["notes.md", "models/helper.ts", "lib/db.ts", "models/deep/x.ts"]) {
+      await runPipeline();
+      const file = join(dir, path);
+      await mkdir(join(file, ".."), { recursive: true });
+      await writeFile(file, "mine");
+
+      await expect(prepareOutput(dir)).rejects.toThrow("Refusing to overwrite");
+      expect(existsSync(file)).toBe(true);
+      expect(existsSync(join(dir, "model.ts"))).toBe(true);
+      await rm(dir, { recursive: true });
+    }
+  });
+
+  test("does not mistake hand-written code with the same file names for output", async () => {
+    await mkdir(join(dir, "models"), { recursive: true });
+    await writeFile(join(dir, "model.ts"), 'export * from "./models/User";\n');
+    await writeFile(join(dir, "models/User.ts"), "export class User {}\n");
+
+    await expect(prepareOutput(dir)).rejects.toThrow("models/User.ts");
+    expect(existsSync(join(dir, "models/User.ts"))).toBe(true);
+  });
+});

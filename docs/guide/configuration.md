@@ -24,7 +24,8 @@ Directory the generated files are written to.
 
 ::: danger
 This directory is **wiped and recreated on every generate**. Point it at a folder that
-PrismaType fully owns.
+PrismaType fully owns. If it contains anything PrismaType did not generate, `prisma generate`
+stops with an error and leaves the folder untouched.
 :::
 
 ### `typeboxImportVariableName`
