@@ -34,8 +34,12 @@ export function stringifyInclude(
       const annotations = extractAnnotations(field.documentation);
       if (annotations.isHidden) return undefined;
 
-      if (isPrimitivePrismaFieldType(field.type) || isCompositeTypeField(field, compositeTypeNames))
+      if (
+        isPrimitivePrismaFieldType(field.type) ||
+        isCompositeTypeField(field, compositeTypeNames)
+      ) {
         return undefined;
+      }
 
       return `${field.name}: ${getConfig().typeboxImportVariableName}.Boolean()`;
     })

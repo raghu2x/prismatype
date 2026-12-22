@@ -172,8 +172,9 @@ export function stringifyRelationsInputCreate(
     modelAnnotations.isHidden ||
     modelAnnotations.isHiddenInput ||
     modelAnnotations.isHiddenInputCreate
-  )
+  ) {
     return undefined;
+  }
 
   const fields = data.fields
     .map((field) => {
@@ -252,8 +253,9 @@ export function stringifyRelationsInputUpdate(
     modelAnnotations.isHidden ||
     modelAnnotations.isHiddenInput ||
     modelAnnotations.isHiddenInputUpdate
-  )
+  ) {
     return undefined;
+  }
 
   const fields = data.fields
     .map((field) => {
