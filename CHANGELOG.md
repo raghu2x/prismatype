@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+See [Upgrading to v2](docs/guide/upgrading-to-v2.md) for how to update an existing project.
+
 ### Changed
 
 - **Breaking:** `@prismatype.hide` no longer has any effect on enums, and `prisma generate`
@@ -31,6 +33,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking:** `allowRecursion` is now called `logicalOperators`, because it controls whether
   where schemas accept `AND`, `OR` and `NOT`. The old name stops `prisma generate` with a
   message naming the new one, and `prismatype migrate` converts it.
+- **Breaking:** input models omit the actual foreign keys, as declared by
+  `@relation(fields: [...])`, instead of every field whose name ends in `id`, `foreign` or
+  `foreignKey`. Fields such as `paid`, `valid` and `externalId` are no longer dropped, so
+  required ones become required in `InputCreate`.
+- **Breaking:** `Where`, `Select`, `Include`, `OrderBy` and the relation update inputs reject
+  unknown keys, including inside `AND` / `OR` / `NOT`, unless `additionalProperties` is
+  enabled. Typos such as `{ emial: "..." }` used to pass validation.
+- **Breaking:** `Include` no longer lists enum fields; Prisma only allows relations there.
+- **Breaking:** `BigInt` and `Decimal` fields accept the values Prisma Client returns (`bigint`
+  and `Decimal`) in addition to numbers, which widens their static types. With `useJsonTypes`
+  set, they are still emitted as a plain integer and number.
+- **Breaking:** `useJsonTypes` now applies to `Bytes`: `true` emits a base64 string and
+  `"transformer"` a codec between base64 and `Uint8Array`. Previously `Bytes` always required a
+  `Uint8Array`, which JSON data cannot contain.
 - The package is now marked as an ES module (`"type": "module"`). The CLI already was one; this
   no longer relies on Node.js detecting it.
 
@@ -39,13 +55,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `WhereUnique` schemas no longer reject every input. The unique keys, remaining fields
   and logical operators were spread over intersected objects that each disallowed the
   others' properties; they now share one object.
-- `ignoreForeignOnInputModel` now omits the actual foreign keys, as declared by
-  `@relation(fields: [...])`, instead of every field whose name ends in `id`, `foreign` or
-  `foreignKey`. Fields such as `paid`, `valid` and `externalId` are **no longer dropped from
-  input models**, so required ones become required in `InputCreate`.
-- `BigInt` and `Decimal` fields now accept the values Prisma Client returns (`bigint` and
-  `Decimal`) in addition to numbers. The static types widen accordingly. With `useJsonTypes`
-  set, they are still emitted as a plain integer and number.
 - `prisma generate` no longer fails for a relation to a model that has a `@unique` field but
   no `@id`; such records are connected by the unique field.
 - Hiding a field that is part of a compound `@@unique` no longer generates invalid
@@ -55,23 +64,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `WhereUnique` now includes the key of a compound `@@id([...])`.
 - Custom names of compound keys (`@@unique([...], name: "...")` and `@@id([...], name: "...")`)
   are now used in `WhereUnique` and `connect` / `disconnect`.
-- `Where` schemas now reject unknown keys, including inside `AND` / `OR` / `NOT`, unless
-  `additionalProperties` is enabled. Previously a mistyped filter passed validation.
-- `Select`, `Include`, `OrderBy` and the relation update inputs now reject unknown keys too,
-  so a typo such as `{ posts: { conect: [...] } }` no longer passes validation.
 - `prisma generate` no longer fails for a relation to a model identified by an enum,
   `DateTime`, `Decimal`, `Float`, `Boolean` or `Bytes` field.
 - `@prismatype.typeOverwrite`, `@prismatype.options` and descriptions now work on enum
   fields, where they were silently ignored.
-- `Include` no longer lists enum fields; Prisma only allows relations there.
 - `Where` and `WhereUnique` accept `null` for optional fields, to find records without a
   value. Unique fields in `WhereUnique` still reject it, as in Prisma.
 - Conditions nested in `AND` / `OR` / `NOT` of a `WhereUnique` schema no longer need a
   unique key of their own.
 - `OrderBy` now includes enum fields.
-- `useJsonTypes` now applies to `Bytes`: `true` emits a base64 string and `"transformer"` a
-  codec between base64 and `Uint8Array`. Previously `Bytes` always required a `Uint8Array`,
-  which JSON data cannot contain.
 
 ## [1.2.1] - 2026-08-12
 
