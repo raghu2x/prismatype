@@ -4,7 +4,6 @@ import { generateTypeboxOptions } from "../annotations/options";
 import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
 import { isCompositeTypeField } from "./compositeField";
-import { isPrimitivePrismaFieldType } from "./primitiveField";
 import { wrapWithPartial } from "./wrappers/partial";
 
 export function processInclude(
@@ -34,10 +33,7 @@ export function stringifyInclude(
       const annotations = extractAnnotations(field.documentation);
       if (annotations.isHidden) return undefined;
 
-      if (
-        isPrimitivePrismaFieldType(field.type) ||
-        isCompositeTypeField(field, compositeTypeNames)
-      ) {
+      if (field.kind !== "object" || isCompositeTypeField(field, compositeTypeNames)) {
         return undefined;
       }
 
