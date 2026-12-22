@@ -15,7 +15,12 @@ describe("stringifyOrderBy", () => {
     expect(out).toContain("name: Type.Enum(['asc','desc']");
   });
 
-  test("omits relation fields (only scalars are orderable)", () => {
+  test("includes enum fields", () => {
+    const m = model("User", [field({ name: "role", type: "Role", kind: "enum" })]);
+    expect(stringifyOrderBy(m)).toContain("role: Type.Enum(['asc','desc']");
+  });
+
+  test("omits relation fields (only scalars and enums are orderable)", () => {
     const m = model("Post", [
       field({ name: "id", type: "Int" }),
       field({ name: "author", type: "User", kind: "object" }),
