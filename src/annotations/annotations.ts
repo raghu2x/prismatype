@@ -125,7 +125,9 @@ export function extractAnnotations(input: DMMF.Model["fields"][number]["document
     }
   }
 
-  description = description.trim().replaceAll("`", "\\`");
+  // The description is emitted inside a template literal, so escape everything
+  // that is special there: backslashes, backticks and `${`.
+  description = description.trim().replaceAll(/\\|`|\$\{/g, "\\$&");
   return {
     annotations,
     description: description.length > 0 ? description : undefined,

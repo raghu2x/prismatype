@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `@prismatype.hide` and `inputModel` is enabled; the field is left out.
 - Hiding a field that is part of a compound `@@unique` no longer generates invalid
   TypeScript; the compound key is left out of `WhereUnique`.
+- Doc comments containing `${...}` or backslashes are now emitted literally as the
+  `description` instead of being evaluated when the generated file is imported.
 
 ## [1.2.1] - 2026-08-12
 
