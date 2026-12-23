@@ -44,14 +44,13 @@ export type Collections = {
   orderBy: ProcessedModel[];
 };
 
-function convertModelToStandalone(input: Pick<ProcessedModel, "name" | "stringRepresentation">) {
-  return `export const ${getConfig().exportedTypePrefix}${input.name} = ${input.stringRepresentation}\n`;
+function stringifyExport(name: string, schema: string) {
+  return `export const ${getConfig().exportedTypePrefix}${name} = ${schema}\n`;
 }
 
-function typepoxImportStatement() {
-  return `import { ${getConfig().typeboxImportVariableName} } from "${
-    getConfig().typeboxImportDependencyName
-  }"\n`;
+function typeboxImportStatement() {
+  const { typeboxImportVariableName, typeboxImportDependencyName } = getConfig();
+  return `import { ${typeboxImportVariableName} } from "${typeboxImportDependencyName}"\n`;
 }
 
 function enumImportStatement(content: string, processedEnums: ProcessedModel[]) {
@@ -62,17 +61,6 @@ function enumImportStatement(content: string, processedEnums: ProcessedModel[]) 
   return `import { ${usedEnums.join(", ")} } from "../${ENUMS_FILE_NAME}${
     getConfig().importFileExtension
   }"\n`;
-}
-
-function stringifyEnumsFile(processedEnums: ProcessedModel[]) {
-  return processedEnums
-    .map((e) =>
-      convertModelToStandalone({
-        name: e.name,
-        stringRepresentation: e.stringRepresentation,
-      }),
-    )
-    .join("\n");
 }
 
 /** An export named like the TypeBox import would generate code that does not compile. */
@@ -89,131 +77,85 @@ function assertNoNameClash(exported: ProcessedModel[]) {
   );
 }
 
+/** The generated schemas in the order they appear in a file, with the suffix of their name. */
+const SCHEMA_SUFFIXES = [
+  ["plain", "Plain"],
+  ["relations", "Relations"],
+  ["plainInputCreate", "PlainInputCreate"],
+  ["plainInputUpdate", "PlainInputUpdate"],
+  ["relationsInputCreate", "RelationsInputCreate"],
+  ["relationsInputUpdate", "RelationsInputUpdate"],
+  ["where", "Where"],
+  ["whereUnique", "WhereUnique"],
+  ["select", "Select"],
+  ["include", "Include"],
+  ["orderBy", "OrderBy"],
+] as const satisfies [keyof Collections, string][];
+
+/** The schemas that combine the plain fields of a model with its relations. */
+const COMPOSITES = [
+  { suffix: "", plain: "plain", relations: "relations" },
+  { suffix: "InputCreate", plain: "plainInputCreate", relations: "relationsInputCreate" },
+  { suffix: "InputUpdate", plain: "plainInputUpdate", relations: "relationsInputUpdate" },
+] as const;
+
 export function mapAllModelsForWrite(collections: Collections): AssembledFiles {
-  const {
-    enums: processedEnums,
-    plain: processedPlain,
-    relations: processedRelations,
-    plainInputCreate: processedPlainInputCreate,
-    plainInputUpdate: processedPlainInputUpdate,
-    relationsInputCreate: processedRelationsInputCreate,
-    relationsInputUpdate: processedRelationsInputUpdate,
-    where: processedWhere,
-    whereUnique: processedWhereUnique,
-    select: processedSelect,
-    include: processedInclude,
-    orderBy: processedOrderBy,
-  } = collections;
+  const { enums } = collections;
+  assertNoNameClash([...enums, ...collections.plain]);
 
-  assertNoNameClash([...processedEnums, ...processedPlain]);
+  /** model name -> the exports of its file */
+  const exportsPerModel = new Map<string, string[]>();
 
-  const modelsPerName = new Map<ProcessedModel["name"], ProcessedModel["stringRepresentation"]>();
-
-  const process = (models: ProcessedModel[], suffix: string) => {
-    for (const processedModel of models) {
-      const standalone = convertModelToStandalone({
-        ...processedModel,
-        name: `${processedModel.name}${suffix}`,
-      });
-      const current = modelsPerName.get(processedModel.name);
-      if (current) {
-        modelsPerName.set(processedModel.name, `${current}\n${standalone}`);
-      } else {
-        modelsPerName.set(processedModel.name, standalone);
-      }
-    }
-  };
-
-  process(processedPlain, "Plain");
-  process(processedRelations, "Relations");
-  process(processedPlainInputCreate, "PlainInputCreate");
-  process(processedPlainInputUpdate, "PlainInputUpdate");
-  process(processedRelationsInputCreate, "RelationsInputCreate");
-  process(processedRelationsInputUpdate, "RelationsInputUpdate");
-  process(processedWhere, "Where");
-  process(processedWhereUnique, "WhereUnique");
-  process(processedSelect, "Select");
-  process(processedInclude, "Include");
-  process(processedOrderBy, "OrderBy");
-
-  for (const [key, value] of modelsPerName) {
-    const plain = processedPlain.find((e) => e.name === key);
-    const relations = processedRelations.find((e) => e.name === key);
-    let composite: string;
-    if (plain && relations) {
-      composite = makeComposite([`${key}Plain`, `${key}Relations`], plain.additionalProperties);
-    } else if (plain) {
-      composite = `${key}Plain`;
-    } else if (relations) {
-      composite = `${key}Relations`;
-    } else {
-      continue;
-    }
-
-    modelsPerName.set(
-      key,
-      `${value}\n${convertModelToStandalone({
-        name: key,
-        stringRepresentation: composite,
-      })}`,
-    );
-  }
-
-  for (const [key, value] of modelsPerName) {
-    const create = processedRelationsInputCreate.find((e) => e.name === key);
-
-    if (create) {
-      const composite = makeComposite(
-        [`${key}PlainInputCreate`, `${key}RelationsInputCreate`],
-        processedPlainInputCreate.find((e) => e.name === key)?.additionalProperties,
-      );
-      modelsPerName.set(
-        key,
-        `${value}\n${convertModelToStandalone({
-          name: `${key}InputCreate`,
-          stringRepresentation: composite,
-        })}`,
-      );
+  for (const [collection, suffix] of SCHEMA_SUFFIXES) {
+    for (const { name, stringRepresentation } of collections[collection]) {
+      const exports = exportsPerModel.get(name) ?? [];
+      exports.push(stringifyExport(`${name}${suffix}`, stringRepresentation));
+      exportsPerModel.set(name, exports);
     }
   }
 
-  for (const [key, value] of modelsPerName) {
-    const update = processedRelationsInputUpdate.find((e) => e.name === key);
+  for (const composite of COMPOSITES) {
+    for (const [name, exports] of exportsPerModel) {
+      const plain = collections[composite.plain].find((e) => e.name === name);
+      const relations = collections[composite.relations].find((e) => e.name === name);
+      const parts = [
+        ...(plain ? [`${name}Plain${composite.suffix}`] : []),
+        ...(relations ? [`${name}Relations${composite.suffix}`] : []),
+      ];
+      const [onlyPart] = parts;
+      if (onlyPart === undefined) continue;
 
-    if (update) {
-      const composite = makeComposite(
-        [`${key}PlainInputUpdate`, `${key}RelationsInputUpdate`],
-        processedPlainInputUpdate.find((e) => e.name === key)?.additionalProperties,
-      );
-      modelsPerName.set(
-        key,
-        `${value}\n${convertModelToStandalone({
-          name: `${key}InputUpdate`,
-          stringRepresentation: composite,
-        })}`,
-      );
+      const schema =
+        parts.length > 1
+          ? makeComposite(parts, plain?.additionalProperties)
+          : `${getConfig().exportedTypePrefix}${onlyPart}`;
+      exports.push(stringifyExport(`${name}${composite.suffix}`, schema));
     }
   }
 
   // Model files live in `models/`, so their imports of the root-level helper
   // and enums files must reach up one directory with `../`.
-  for (const [key, value] of modelsPerName) {
-    modelsPerName.set(
-      key,
-      `${typepoxImportStatement()}\n${transformDateImportStatement("../")}\n${nullableImport(
-        "../",
-      )}\n${enumImportStatement(value, processedEnums)}\n${value}`,
-    );
+  const models = new Map(
+    Array.from(exportsPerModel, ([name, exports]) => {
+      const content = exports.join("\n");
+      const imports = [
+        typeboxImportStatement(),
+        transformDateImportStatement("../"),
+        nullableImport("../"),
+        enumImportStatement(content, enums),
+      ];
+      return [name, [...imports, content].join("\n")] as const;
+    }),
+  );
+
+  const root = new Map([
+    [NULLABLE_NAME, nullableType()],
+    [TRANSFORM_DATE_NAME, transformDateType()],
+  ]);
+  if (enums.length > 0) {
+    const exports = enums.map((e) => stringifyExport(e.name, e.stringRepresentation));
+    root.set(ENUMS_FILE_NAME, [typeboxImportStatement(), ...exports].join("\n"));
   }
 
-  const root = new Map<string, string>();
-
-  if (processedEnums.length > 0) {
-    root.set(ENUMS_FILE_NAME, `${typepoxImportStatement()}\n${stringifyEnumsFile(processedEnums)}`);
-  }
-
-  root.set(NULLABLE_NAME, nullableType());
-  root.set(TRANSFORM_DATE_NAME, transformDateType());
-
-  return { models: modelsPerName, root };
+  return { models, root };
 }
