@@ -3,7 +3,7 @@ import { getConfig } from "../../config";
 
 export function makeIntersection(
   inputModels: string[],
-  options = generateTypeboxOptions({ excludeAdditionalProperties: true }),
+  options = generateTypeboxOptions({ emitAdditionalProperties: true }),
 ) {
   return `${getConfig().typeboxImportVariableName}.Intersect([${inputModels.join(
     ",",

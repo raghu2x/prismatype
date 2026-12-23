@@ -8,8 +8,8 @@ describe("generateTypeboxOptions", () => {
 
   test("returns empty string when there is nothing to emit", () => {
     // additionalProperties defaults to false, so exclusion is on by default;
-    // pass excludeAdditionalProperties: false to suppress that too.
-    expect(generateTypeboxOptions({ excludeAdditionalProperties: false })).toBe("");
+    // pass emitAdditionalProperties: false to suppress that too.
+    expect(generateTypeboxOptions({ emitAdditionalProperties: false })).toBe("");
   });
 
   test("emits additionalProperties by default (config additionalProperties=false)", () => {
@@ -17,18 +17,18 @@ describe("generateTypeboxOptions", () => {
   });
 
   test("does not emit additionalProperties when explicitly excluded", () => {
-    expect(generateTypeboxOptions({ excludeAdditionalProperties: false })).toBe("");
+    expect(generateTypeboxOptions({ emitAdditionalProperties: false })).toBe("");
   });
 
   test("passes through user options from annotations", () => {
     const input = extractAnnotations("@prismatype.options{ minLength: 3 }");
-    const out = generateTypeboxOptions({ input, excludeAdditionalProperties: false });
+    const out = generateTypeboxOptions({ input, emitAdditionalProperties: false });
     expect(out).toBe("{ minLength: 3 }");
   });
 
   test("emits description", () => {
     const input = extractAnnotations("a comment");
-    const out = generateTypeboxOptions({ input, excludeAdditionalProperties: false });
+    const out = generateTypeboxOptions({ input, emitAdditionalProperties: false });
     expect(out).toBe("{description: `a comment`}");
   });
 
