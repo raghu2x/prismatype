@@ -9,8 +9,9 @@ export const ${NULLABLE_NAME} = <T extends TSchema>(schema: T) => ${
   }.Union([${getConfig().typeboxImportVariableName}.Null(), schema])\n`;
 }
 
-export function nullableImport(pathPrefix = "./") {
-  return `import { ${NULLABLE_NAME} } from "${pathPrefix}${NULLABLE_NAME}${getConfig().importFileExtension}"\n`;
+/** Model files import the helper from the folder above them. */
+export function nullableImport() {
+  return `import { ${NULLABLE_NAME} } from "../${NULLABLE_NAME}${getConfig().importFileExtension}"\n`;
 }
 
 export function wrapWithNullable(input: string) {

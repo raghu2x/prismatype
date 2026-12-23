@@ -44,16 +44,16 @@ describe("transformDateType", () => {
 describe("transformDateImportStatement", () => {
   beforeEach(() => resetConfig());
 
-  test("imports the codec from a sibling file of the same name", () => {
+  test("imports the codec from the file of the same name in the output root", () => {
     expect(transformDateImportStatement()).toBe(
-      'import { __transformDate__ } from "./__transformDate__"\n',
+      'import { __transformDate__ } from "../__transformDate__"\n',
     );
   });
 
   test("appends the configured importFileExtension", () => {
     resetConfig({ importFileExtension: ".js" });
     expect(transformDateImportStatement()).toBe(
-      'import { __transformDate__ } from "./__transformDate__.js"\n',
+      'import { __transformDate__ } from "../__transformDate__.js"\n',
     );
   });
 });

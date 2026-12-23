@@ -42,7 +42,7 @@ describe("wrappers", () => {
   });
 
   test("makeUnion joins members", () => {
-    expect(makeUnion(["A", "B"])).toContain("Type.Union([A,B]");
+    expect(makeUnion(["A", "B"], "")).toContain("Type.Union([A,B]");
   });
 
   test("makeIntersection joins members", () => {

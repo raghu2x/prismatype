@@ -38,13 +38,13 @@ const IGNORED_DIRS = new Set([
 
 const SOURCE_EXTENSIONS = [".ts", ".tsx", ".js", ".jsx", ".mts", ".cts", ".mjs", ".cjs"];
 
-export type FileEdit = {
+type FileEdit = {
   /** Absolute path of the edited file. */
   path: string;
   changes: Change[];
 };
 
-export type MigrateOptions = {
+type MigrateOptions = {
   /** Project root to migrate. */
   cwd: string;
   /** Skip the clean-working-tree check. */
@@ -298,7 +298,7 @@ export async function migrateProject(options: MigrateOptions): Promise<FileEdit[
 
     if (result.changes.length > 0) {
       if (!dryRun) {
-        await writeSchema(path, result.content);
+        await writeFile(path, result.content);
       }
       edits.push({ path, changes: result.changes });
     }
@@ -373,14 +373,6 @@ export async function migrateProject(options: MigrateOptions): Promise<FileEdit[
   }
 
   return edits;
-}
-
-/**
- * Writes a .prisma file as UTF-8 without a BOM. Prisma's schema parser rejects
- * a BOM, and some Windows toolchains add one by default.
- */
-async function writeSchema(path: string, content: string) {
-  await writeFile(path, content, { encoding: "utf8" });
 }
 
 /** Formats the result of a run for the terminal. */

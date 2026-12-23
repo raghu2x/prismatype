@@ -113,24 +113,21 @@ export function stringifyWhereUnique(data: DMMF.Model, processedEnums: Processed
   // sees the properties of its own object, so spreading the keys over several
   // intersected objects would make each of them reject the others' keys.
   const buildSchema = (logicalOperators: string[]) =>
-    makeIntersection(
-      [
-        wrapWithPartial(
-          makeObject(
-            [...logicalOperators, ...allFields, ...compoundKeys],
-            generateTypeboxOptions({ emitAdditionalProperties: true, input: modelAnnotations }),
-          ),
-          modelAnnotations,
+    makeIntersection([
+      wrapWithPartial(
+        makeObject(
+          [...logicalOperators, ...allFields, ...compoundKeys],
+          generateTypeboxOptions({ emitAdditionalProperties: true, input: modelAnnotations }),
         ),
-        // At least one unique key is required. These objects stay open for the
-        // same reason: the object above already rejects unknown keys.
-        makeUnion(
-          [...uniqueFields, ...compoundKeys].map((key) => makeObject([key], "")),
-          "",
-        ),
-      ],
-      "",
-    );
+        modelAnnotations,
+      ),
+      // At least one unique key is required. These objects stay open for the
+      // same reason: the object above already rejects unknown keys.
+      makeUnion(
+        [...uniqueFields, ...compoundKeys].map((key) => makeObject([key], "")),
+        "",
+      ),
+    ]);
 
   if (getConfig().logicalOperators) {
     // Nested conditions are ordinary filters: only the top level needs a unique key.
