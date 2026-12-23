@@ -1,5 +1,5 @@
 import type { DMMF } from "@prisma/generator-helper";
-import { extractAnnotations } from "../annotations/annotations";
+import { extractAnnotations, isHiddenIn } from "../annotations/annotations";
 import { generateTypeboxOptions } from "../annotations/options";
 import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
@@ -140,22 +140,14 @@ export function stringifyRelationsInputCreate(
   compositeTypeNames: ReadonlySet<string> = new Set(),
 ) {
   const modelAnnotations = extractAnnotations(data.documentation);
-  if (
-    modelAnnotations.isHidden ||
-    modelAnnotations.isHiddenInput ||
-    modelAnnotations.isHiddenInputCreate
-  ) {
-    return undefined;
-  }
+  if (isHiddenIn(modelAnnotations, "create")) return undefined;
 
   const fields = data.fields
     .map((field) => {
       const annotations = extractAnnotations(field.documentation);
 
       if (
-        annotations.isHidden ||
-        annotations.isHiddenInput ||
-        annotations.isHiddenInputCreate ||
+        isHiddenIn(annotations, "create") ||
         field.kind !== "object" ||
         isCompositeTypeField(field, compositeTypeNames)
       ) {
@@ -208,22 +200,14 @@ export function stringifyRelationsInputUpdate(
   compositeTypeNames: ReadonlySet<string> = new Set(),
 ) {
   const modelAnnotations = extractAnnotations(data.documentation);
-  if (
-    modelAnnotations.isHidden ||
-    modelAnnotations.isHiddenInput ||
-    modelAnnotations.isHiddenInputUpdate
-  ) {
-    return undefined;
-  }
+  if (isHiddenIn(modelAnnotations, "update")) return undefined;
 
   const fields = data.fields
     .map((field) => {
       const annotations = extractAnnotations(field.documentation);
 
       if (
-        annotations.isHidden ||
-        annotations.isHiddenInput ||
-        annotations.isHiddenInputUpdate ||
+        isHiddenIn(annotations, "update") ||
         field.kind !== "object" ||
         isCompositeTypeField(field, compositeTypeNames)
       ) {

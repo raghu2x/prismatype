@@ -1,5 +1,10 @@
 import type { DMMF } from "@prisma/generator-helper";
-import { extractAnnotations, isTypeOverwriteVariant } from "../annotations/annotations";
+import {
+  extractAnnotations,
+  isHiddenIn,
+  isTypeOverwriteVariant,
+  type SchemaMode,
+} from "../annotations/annotations";
 import { generateTypeboxOptions } from "../annotations/options";
 import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
@@ -12,86 +17,41 @@ import { wrapWithOptional } from "./wrappers/optional";
 export function processPlain(
   models: readonly DMMF.Model[],
   processedEnums: ProcessedModel[],
+  mode: SchemaMode = "output",
   compositeSchemas: Map<string, string> = new Map(),
 ): ProcessedModel[] {
-  return processModels(models, (m) =>
-    stringifyPlain(m, processedEnums, false, false, compositeSchemas),
+  return processModels(models, (m) => stringifyPlain(m, processedEnums, mode, compositeSchemas));
+}
+
+/** Whether `inputModelOmit` leaves the field out of an input model. */
+function isOmittedFromInput(field: DMMF.Field, data: DMMF.Model, mode: "create" | "update") {
+  const omit = getConfig().inputModelOmit;
+  return (
+    // Without a default, Prisma needs the id to create a record.
+    (omit.includes("id") && field.isId && (mode === "update" || field.hasDefaultValue)) ||
+    (omit.includes("createdAt") && field.name === "createdAt" && field.hasDefaultValue) ||
+    (omit.includes("updatedAt") && field.isUpdatedAt === true) ||
+    // Prisma lists the scalar fields backing a relation on the relation field.
+    (omit.includes("foreignKeys") &&
+      data.fields.some((f) => f.relationFromFields?.includes(field.name)))
   );
 }
 
+/** Builds the scalar, enum and composite fields of a model, without its relations. */
 export function stringifyPlain(
   data: DMMF.Model,
   processedEnums: ProcessedModel[],
-  isInputModelCreate = false,
-  isInputModelUpdate = false,
+  mode: SchemaMode = "output",
   compositeSchemas: Map<string, string> = new Map(),
 ) {
   const modelAnnotations = extractAnnotations(data.documentation);
-
-  if (
-    modelAnnotations.isHidden ||
-    ((isInputModelCreate || isInputModelUpdate) && modelAnnotations.isHiddenInput) ||
-    (isInputModelCreate && modelAnnotations.isHiddenInputCreate) ||
-    (isInputModelUpdate && modelAnnotations.isHiddenInputUpdate)
-  ) {
-    return undefined;
-  }
-
-  // Prisma lists the scalar fields backing a relation on the relation field.
-  const foreignKeyNames = new Set(data.fields.flatMap((f) => f.relationFromFields ?? []));
+  if (isHiddenIn(modelAnnotations, mode)) return undefined;
 
   const fields = data.fields
     .map((field) => {
       const annotations = extractAnnotations(field.documentation);
-      if (
-        annotations.isHidden ||
-        ((isInputModelCreate || isInputModelUpdate) && annotations.isHiddenInput) ||
-        (isInputModelCreate && annotations.isHiddenInputCreate) ||
-        (isInputModelUpdate && annotations.isHiddenInputUpdate)
-      ) {
-        return undefined;
-      }
-
-      // ===============================
-      // INPUT MODEL FILTERS
-      // ===============================
-      // if we generate an input model we want to omit certain fields
-
-      if (
-        getConfig().inputModelOmit.includes("id") &&
-        field.isId &&
-        // Without a default, Prisma needs the id to create a record.
-        (isInputModelUpdate || (isInputModelCreate && field.hasDefaultValue))
-      ) {
-        return undefined;
-      }
-      if (
-        getConfig().inputModelOmit.includes("createdAt") &&
-        (isInputModelCreate || isInputModelUpdate) &&
-        field.name === "createdAt" &&
-        field.hasDefaultValue
-      ) {
-        return undefined;
-      }
-      if (
-        getConfig().inputModelOmit.includes("updatedAt") &&
-        (isInputModelCreate || isInputModelUpdate) &&
-        field.isUpdatedAt
-      ) {
-        return undefined;
-      }
-
-      if (
-        getConfig().inputModelOmit.includes("foreignKeys") &&
-        (isInputModelCreate || isInputModelUpdate) &&
-        foreignKeyNames.has(field.name)
-      ) {
-        return undefined;
-      }
-
-      // ===============================
-      // INPUT MODEL FILTERS END
-      // ===============================
+      if (isHiddenIn(annotations, mode)) return undefined;
+      if (mode !== "output" && isOmittedFromInput(field, data, mode)) return undefined;
 
       const compositeSchema =
         field.kind === "object" ? compositeSchemas.get(field.type) : undefined;
@@ -103,13 +63,7 @@ export function stringifyPlain(
       // else resolves to a scalar/enum. Both then flow through the same list /
       // nullability / optionality wrapping below.
       let stringifiedType =
-        compositeType ??
-        stringifyFieldType(
-          field,
-          annotations,
-          processedEnums,
-          isInputModelCreate || isInputModelUpdate,
-        );
+        compositeType ?? stringifyFieldType(field, annotations, processedEnums, mode !== "output");
 
       if (stringifiedType === undefined) {
         return undefined;
@@ -123,7 +77,7 @@ export function stringifyPlain(
         stringifiedType = wrapWithNullable(stringifiedType);
       }
 
-      if (isInputModelUpdate || (isInputModelCreate && isOptionalOnCreate(field))) {
+      if (mode === "update" || (mode === "create" && isOptionalOnCreate(field))) {
         stringifiedType = wrapWithOptional(stringifiedType);
       }
 
@@ -133,6 +87,6 @@ export function stringifyPlain(
 
   return `${getConfig().typeboxImportVariableName}.Object({${[
     ...fields,
-    !(isInputModelCreate || isInputModelUpdate) ? (getConfig().additionalFieldsPlain ?? []) : [],
+    ...(mode === "output" ? (getConfig().additionalFieldsPlain ?? []) : []),
   ].join(",")}},${generateTypeboxOptions({ input: modelAnnotations })})\n`;
 }

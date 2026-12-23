@@ -6,11 +6,9 @@ import { resetConfig } from "../helpers";
 
 const noEnums: ProcessedModel[] = [];
 
-// stringifyPlain(model, enums, isInputModelCreate, isInputModelUpdate, composites)
-const asCreate = (m: Parameters<typeof stringifyPlain>[0]) =>
-  stringifyPlain(m, noEnums, true, false);
-const asUpdate = (m: Parameters<typeof stringifyPlain>[0]) =>
-  stringifyPlain(m, noEnums, false, true);
+// stringifyPlain(model, enums, mode, composites)
+const asCreate = (m: Parameters<typeof stringifyPlain>[0]) => stringifyPlain(m, noEnums, "create");
+const asUpdate = (m: Parameters<typeof stringifyPlain>[0]) => stringifyPlain(m, noEnums, "update");
 const asPlain = (m: Parameters<typeof stringifyPlain>[0]) => stringifyPlain(m, noEnums);
 
 const varcharModel = () =>
