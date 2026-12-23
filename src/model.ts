@@ -17,7 +17,7 @@ export type ProcessedModel = {
  * (the shared enums file and the `__nullable__` / `__transformDate__` helpers)
  * lives at the output root next to `model.ts`.
  */
-export type AssembledFiles = {
+type AssembledFiles = {
   /** name (without extension) -> file contents, written under `models/`. */
   models: Map<string, string>;
   /** name (without extension) -> file contents, written at the output root. */
@@ -133,15 +133,13 @@ export function mapAllModelsForWrite(collections: Collections): AssembledFiles {
     }
   }
 
-  // Model files live in `models/`, so their imports of the root-level helper
-  // and enums files must reach up one directory with `../`.
   const models = new Map(
     Array.from(exportsPerModel, ([name, exports]) => {
       const content = exports.join("\n");
       const imports = [
         typeboxImportStatement(),
-        transformDateImportStatement("../"),
-        nullableImport("../"),
+        transformDateImportStatement(),
+        nullableImport(),
         enumImportStatement(content, enums),
       ];
       return [name, [...imports, content].join("\n")] as const;

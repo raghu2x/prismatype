@@ -1,6 +1,6 @@
 import type { DMMF } from "@prisma/generator-helper";
 
-export type CompoundKey = {
+type CompoundKey = {
   /** The key Prisma Client nests the fields under in a unique lookup. */
   name: string;
   fields: readonly string[];

@@ -27,82 +27,69 @@ export function stringifyPrimitiveType({
 }: {
   fieldType: PrimitivePrismaFieldType;
   options: string;
-}) {
-  if (fieldType === "Int") {
-    return `${getConfig().typeboxImportVariableName}.Integer(${options})`;
-  }
+}): string {
+  const { typeboxImportVariableName: typebox, useJsonTypes } = getConfig();
 
-  if (fieldType === "Float") {
-    return `${getConfig().typeboxImportVariableName}.Number(${options})`;
-  }
+  switch (fieldType) {
+    case "Int":
+      return `${typebox}.Integer(${options})`;
 
-  if (fieldType === "BigInt") {
-    const { typeboxImportVariableName: typebox, useJsonTypes } = getConfig();
-    // bigint has no JSON representation, so JSON output keeps the number form
-    if (useJsonTypes) return `${typebox}.Integer(${options})`;
+    case "Float":
+      return `${typebox}.Number(${options})`;
 
-    // Prisma returns a bigint and accepts a number as input
-    return makeUnion([`${typebox}.BigInt()`, `${typebox}.Integer()`], options);
-  }
+    case "String":
+      return `${typebox}.String(${options})`;
 
-  if (fieldType === "Decimal") {
-    const { typeboxImportVariableName: typebox, useJsonTypes } = getConfig();
-    if (useJsonTypes) return `${typebox}.Number(${options})`;
+    case "Boolean":
+      return `${typebox}.Boolean(${options})`;
 
-    // Prisma returns a decimal.js instance and accepts a number as input. The
-    // instance is matched by shape, like Prisma does, to avoid importing it.
-    return makeUnion(
-      [
-        `${typebox}.Number()`,
-        `${typebox}.Refine(${typebox}.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}), (value) => typeof value === "object" && value !== null && Array.isArray(value.d) && typeof value.toFixed === "function")`,
-      ],
-      options,
-    );
-  }
+    case "Json":
+      return `${typebox}.Any(${options})`;
 
-  if (fieldType === "String") {
-    return `${getConfig().typeboxImportVariableName}.String(${options})`;
-  }
+    case "BigInt":
+      // JSON has no bigint, so only the number form is left.
+      if (useJsonTypes) return `${typebox}.Integer(${options})`;
 
-  if (fieldType === "DateTime") {
-    const config = getConfig();
-    if (config.useJsonTypes === "transformer") {
-      return `${TRANSFORM_DATE_NAME}(${options})`;
-    }
+      // Prisma returns a bigint and accepts a number as input.
+      return makeUnion([`${typebox}.BigInt()`, `${typebox}.Integer()`], options);
 
-    if (config.useJsonTypes) {
-      const dateOptions = withDefaultOptions(options, { format: "'date-time'" });
-      return `${config.typeboxImportVariableName}.String(${dateOptions})`;
-    }
+    case "Decimal":
+      if (useJsonTypes) return `${typebox}.Number(${options})`;
 
-    // typebox >= 1.0 has no Type.Date, validate the JS Date instance via Refine
-    return `${config.typeboxImportVariableName}.Refine(${config.typeboxImportVariableName}.Unsafe<Date>(${options || "{}"}), (value) => value instanceof Date)`;
-  }
+      // Prisma returns a decimal.js instance and accepts a number as input. The
+      // instance is matched by shape, like Prisma does, to avoid importing it.
+      return makeUnion(
+        [
+          `${typebox}.Number()`,
+          `${typebox}.Refine(${typebox}.Unsafe<{ d: number[]; e: number; s: number; toFixed(): string }>({}), (value) => typeof value === "object" && value !== null && Array.isArray(value.d) && typeof value.toFixed === "function")`,
+        ],
+        options,
+      );
 
-  if (fieldType === "Json") {
-    return `${getConfig().typeboxImportVariableName}.Any(${options})`;
-  }
+    case "DateTime":
+      if (useJsonTypes === "transformer") return `${TRANSFORM_DATE_NAME}(${options})`;
+      if (useJsonTypes) {
+        return `${typebox}.String(${withDefaultOptions(options, { format: "'date-time'" })})`;
+      }
+      return stringifyInstanceType("Date", options);
 
-  if (fieldType === "Boolean") {
-    return `${getConfig().typeboxImportVariableName}.Boolean(${options})`;
-  }
+    case "Bytes": {
+      if (!useJsonTypes) return stringifyInstanceType("Uint8Array", options);
 
-  if (fieldType === "Bytes") {
-    const config = getConfig();
-    if (config.useJsonTypes) {
       const base64Options = withDefaultOptions(options, {
         contentEncoding: "'base64'",
         pattern: "'^[A-Za-z0-9+/]*={0,2}$'",
       });
-      const base64String = `${config.typeboxImportVariableName}.String(${base64Options})`;
-      if (config.useJsonTypes !== "transformer") return base64String;
+      const base64String = `${typebox}.String(${base64Options})`;
+      if (useJsonTypes !== "transformer") return base64String;
 
-      return `${config.typeboxImportVariableName}.Codec(${base64String}).Decode((value) => Uint8Array.from(atob(value), (char) => char.charCodeAt(0))).Encode((value) => btoa(Array.from(value, (byte) => String.fromCharCode(byte)).join("")))`;
+      return `${typebox}.Codec(${base64String}).Decode((value) => Uint8Array.from(atob(value), (char) => char.charCodeAt(0))).Encode((value) => btoa(Array.from(value, (byte) => String.fromCharCode(byte)).join("")))`;
     }
-
-    // typebox >= 1.0 has no Type.Uint8Array, validate the instance via Refine
-    return `${config.typeboxImportVariableName}.Refine(${config.typeboxImportVariableName}.Unsafe<Uint8Array>(${options || "{}"}), (value) => value instanceof Uint8Array)`;
   }
+}
 
-  throw new Error("Invalid type for primitive generation");
+/** TypeBox 1.x has no `Type.Date` or `Type.Uint8Array`, so check for an instance of the class. */
+function stringifyInstanceType(className: string, options: string) {
+  const typebox = getConfig().typeboxImportVariableName;
+  return `${typebox}.Refine(${typebox}.Unsafe<${className}>(${options || "{}"}), (value) => value instanceof ${className})`;
 }

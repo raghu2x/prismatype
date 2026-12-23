@@ -1,9 +1,5 @@
-import { generateTypeboxOptions } from "../../annotations/options";
 import { getConfig } from "../../config";
 
-export function makeUnion(
-  inputModels: string[],
-  options = generateTypeboxOptions({ emitAdditionalProperties: true }),
-) {
-  return `${getConfig().typeboxImportVariableName}.Union([${inputModels.join(",")}], ${options})\n`;
+export function makeUnion(members: string[], options: string) {
+  return `${getConfig().typeboxImportVariableName}.Union([${members.join(",")}], ${options})\n`;
 }

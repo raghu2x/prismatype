@@ -7,10 +7,10 @@ import { ENUMS_FILE_NAME, MODEL_BARREL_FILE_NAME, MODELS_DIR_NAME } from "../con
  */
 
 /** prismabox's default `output`. Like any output, Prisma resolves it from the schema's folder. */
-export const PRISMABOX_DEFAULT_OUTPUT = "./prismabox";
+const PRISMABOX_DEFAULT_OUTPUT = "./prismabox";
 
 /** The filename prismabox emits as its re-export barrel. */
-export const PRISMABOX_BARREL_FILE_NAME = "barrel";
+const PRISMABOX_BARREL_FILE_NAME = "barrel";
 
 export type Change = {
   /** One-line, human-readable summary of what was rewritten. */
@@ -19,7 +19,7 @@ export type Change = {
   count: number;
 };
 
-export type TransformResult = {
+type TransformResult = {
   /** The rewritten source. Identical to the input when `changes` is empty. */
   content: string;
   changes: Change[];
@@ -112,7 +112,7 @@ function migrateInputModelOptions(body: string): { body: string; count: number }
   return { body: result, count };
 }
 
-export type SchemaMigration = TransformResult & {
+type SchemaMigration = TransformResult & {
   /**
    * The output path the prismabox generator block resolved to (explicit value,
    * or prismabox's default when unset). `undefined` when no prismabox generator
