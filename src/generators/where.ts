@@ -57,7 +57,7 @@ function stringifyWhereObject(
     `${getConfig().typeboxImportVariableName}.Object({${[...logicalOperators, ...fields].join(
       ",",
     )}},${generateTypeboxOptions({
-      excludeAdditionalProperties: true,
+      emitAdditionalProperties: true,
       input: modelAnnotations,
     })})`,
     modelAnnotations,
@@ -115,7 +115,7 @@ export function stringifyWhereUnique(data: DMMF.Model, processedEnums: Processed
         getConfig().typeboxImportVariableName
       }.Object({${stringifiedFieldObjects.join(
         ",",
-      )}}, ${generateTypeboxOptions({ excludeAdditionalProperties: true })})`;
+      )}}, ${generateTypeboxOptions({ emitAdditionalProperties: true })})`;
 
       return `${compositeName}: ${compositeObject}`;
     })
@@ -171,7 +171,7 @@ export function stringifyWhereUnique(data: DMMF.Model, processedEnums: Processed
           `${typebox}.Object({${[...logicalOperators, ...allFields, ...uniqueCompositeFields].join(
             ",",
           )}},${generateTypeboxOptions({
-            excludeAdditionalProperties: true,
+            emitAdditionalProperties: true,
             input: modelAnnotations,
           })})`,
           modelAnnotations,

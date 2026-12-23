@@ -27,7 +27,7 @@ export function stringifyEnum(data: DMMF.DatamodelEnum) {
     data.values.map((v) => v.name),
     generateTypeboxOptions({
       input: annotations,
-      excludeAdditionalProperties: false,
+      emitAdditionalProperties: false,
     }),
   );
 }

@@ -50,11 +50,15 @@ export function getOwnAdditionalProperties(annotations: Annotations): string | u
 
 export function generateTypeboxOptions({
   input,
-  excludeAdditionalProperties = !getConfig().additionalProperties,
+  emitAdditionalProperties = !getConfig().additionalProperties,
   derivedOptions = {},
 }: {
   input?: Annotations;
-  excludeAdditionalProperties?: boolean;
+  /**
+   * Whether to add `additionalProperties` with the configured value. By default
+   * only when that is `false`, since `true` is what TypeBox does anyway.
+   */
+  emitAdditionalProperties?: boolean;
   /** Options derived by prismatype itself, e.g. a `maxLength` from a native column type. */
   derivedOptions?: Record<string, string>;
 } = {}): string {
@@ -67,7 +71,7 @@ export function generateTypeboxOptions({
     .map(([key, value]) => `${key}: ${value}`);
   options.push(...fromUser);
 
-  if (excludeAdditionalProperties && isFree("additionalProperties")) {
+  if (emitAdditionalProperties && isFree("additionalProperties")) {
     options.push(`additionalProperties: ${getConfig().additionalProperties}`);
   }
 

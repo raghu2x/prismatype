@@ -54,7 +54,7 @@ export function stringifyFieldType(
     return stringifyPrimitiveType({
       fieldType: field.type as PrimitivePrismaFieldType,
       options: generateTypeboxOptions({
-        excludeAdditionalProperties: false,
+        emitAdditionalProperties: false,
         input: annotations,
         derivedOptions: maxLength === undefined ? {} : { maxLength: `${maxLength}` },
       }),
@@ -63,7 +63,7 @@ export function stringifyFieldType(
 
   const enumName = enumNameToExportedName(field.type);
   const options = generateTypeboxOptions({
-    excludeAdditionalProperties: false,
+    emitAdditionalProperties: false,
     input: annotations,
   });
   // The enum is shared between fields, so field options need a copy of it.
