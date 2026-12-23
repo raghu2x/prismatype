@@ -1,14 +1,7 @@
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import type { DMMF } from "@prisma/generator-helper";
-import { getConfig } from "../../src/config";
-import { processEnums } from "../../src/generators/enum";
-import { processInclude } from "../../src/generators/include";
-import { processOrderBy } from "../../src/generators/orderBy";
-import { processPlain } from "../../src/generators/plain";
-import { processRelations, processRelationsInput } from "../../src/generators/relations";
-import { processSelect } from "../../src/generators/select";
-import { processWhere, processWhereUnique } from "../../src/generators/where";
+import { generateSchemas } from "../../src/generate";
 import { write } from "../../src/writer";
 import { datamodelEnum, field, model } from "./dmmf";
 
@@ -37,31 +30,12 @@ export const pipelineModels = [
 ];
 
 /**
- * Runs the generators over the given DMMF and writes them to the configured
- * output directory, mirroring the wiring in `src/index.ts` (minus the Prisma
- * generatorHandler shell). Whether input-model files are emitted follows
- * `config.inputModel`, exactly as `src/index.ts` decides it. Call after
- * pointing config.output at a temp dir.
+ * Runs the generators over the given DMMF, like Prisma does, and writes the
+ * result to the configured output directory. Point `config.output` at a temp
+ * dir first.
  */
 export async function runPipelineOn(models: DMMF.Model[], enums: DMMF.DatamodelEnum[]) {
-  const config = getConfig();
-  const processedEnums = processEnums(enums);
-  const processedPlain = processPlain(models, processedEnums);
-
-  await write({
-    enums: processedEnums,
-    plain: processedPlain,
-    relations: processRelations(models, processedPlain),
-    where: processWhere(models, processedEnums),
-    whereUnique: processWhereUnique(models, processedEnums),
-    plainInputCreate: config.inputModel ? processPlain(models, processedEnums, "create") : [],
-    plainInputUpdate: config.inputModel ? processPlain(models, processedEnums, "update") : [],
-    relationsInputCreate: config.inputModel ? processRelationsInput(models, "create") : [],
-    relationsInputUpdate: config.inputModel ? processRelationsInput(models, "update") : [],
-    select: processSelect(models),
-    include: processInclude(models),
-    orderBy: processOrderBy(models),
-  });
+  await write(generateSchemas({ models, enums, types: [] }));
 }
 
 /**
