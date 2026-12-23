@@ -147,16 +147,16 @@ describe("stringifyWhereUnique", () => {
     expect(out).toContain("Type.Intersect(");
   });
 
-  test("throws when a compound-unique field is a relation type", () => {
-    const m = model(
-      "Membership",
-      [
-        field({ name: "userId", type: "Int" }),
-        field({ name: "team", type: "Team", kind: "object" }),
-      ],
-      { uniqueFields: [["userId", "team"]] },
-    );
-    expect(() => stringifyWhereUnique(m, noEnums)).toThrow("Invalid type for unique composite");
+  test("leaves out a compound key with a field that Prisma does not describe", () => {
+    // An `Unsupported` column, or a field inside a composite type.
+    for (const missing of ["geo", "address.city"]) {
+      const m = model(
+        "Place",
+        [field({ name: "id", type: "Int", isId: true }), field({ name: "name", type: "String" })],
+        { uniqueFields: [["name", missing]] },
+      );
+      expect(stringifyWhereUnique(m, noEnums)).not.toContain("name_");
+    }
   });
 
   test("returns undefined for a hidden model", () => {
