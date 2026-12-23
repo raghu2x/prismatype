@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import type { Dirent } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
-import { basename, dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { version } from "../../package.json";
 import { type Change, migratePackageJson, migrateSchema, migrateSourceImports } from "./transforms";
 
@@ -210,6 +210,47 @@ export function readTsconfigAliases(
   return aliases;
 }
 
+type PathAlias = { prefix: string; suffix: string; targets: string[] };
+
+/** Reads the path aliases of a tsconfig, with their targets as absolute paths. */
+function readPathAliases(tsconfig: string, tsconfigDir: string): PathAlias[] {
+  const { baseUrl, paths = {} } = parseTsconfig(tsconfig) ?? {};
+  const base = resolve(tsconfigDir, baseUrl ?? ".");
+
+  return Object.entries(paths).flatMap(([alias, targets]) => {
+    if (!Array.isArray(targets)) return [];
+    const [prefix = "", suffix = ""] = alias.split("*");
+    return [{ prefix, suffix, targets: targets.map((target) => resolve(base, String(target))) }];
+  });
+}
+
+/**
+ * Decides whether an import in `file` leads into one of the output directories.
+ * The directory's name alone is not enough: with output `generated/schema`,
+ * `./schema/user` may well be the user's own code.
+ */
+function createOutputMatcher(outputDirs: ReadonlySet<string>, aliases: PathAlias[]) {
+  const isInOutput = (path: string) =>
+    Array.from(outputDirs).some((dir) => path.startsWith(`${dir}${sep}`));
+  // Last resort for imports that can't be resolved, e.g. through a workspace package.
+  const tails = Array.from(outputDirs, (dir) => `/${dir.split(sep).slice(-2).join("/")}/`);
+
+  return (file: string, specifier: string): boolean => {
+    if (specifier.startsWith(".")) return isInOutput(resolve(dirname(file), specifier));
+
+    const matching = aliases.filter(
+      ({ prefix, suffix }) => specifier.startsWith(prefix) && specifier.endsWith(suffix),
+    );
+    const isAliased = matching.some(({ prefix, suffix, targets }) => {
+      const rest = specifier.slice(prefix.length, specifier.length - suffix.length);
+      // A function, because `$` is special in a replacement string.
+      return targets.some((target) => isInOutput(resolve(target.replace("*", () => rest))));
+    });
+
+    return isAliased || tails.some((tail) => `/${specifier}`.includes(tail));
+  };
+}
+
 /**
  * Runs the migration and returns every edit it made (or would make under
  * `dryRun`). Throws when the working tree isn't safe and `force` is not set.
@@ -238,7 +279,7 @@ export async function migrateProject(options: MigrateOptions): Promise<FileEdit[
   // Migrate every schema, tracking the output dir(s) that generated files land
   // in so import rewriting knows what to anchor on.
   const outputBaseNames = new Set<string>();
-  const outputPaths = new Set<string>();
+  const outputDirs = new Set<string>();
   const enumNames = new Set<string>();
 
   for (const path of schemaPaths) {
@@ -251,10 +292,8 @@ export async function migrateProject(options: MigrateOptions): Promise<FileEdit[
 
     if (result.previousOutput) {
       outputBaseNames.add(basename(result.previousOutput));
-      // Resolve the output relative to the schema's directory (Prisma treats it
-      // that way), then make it relative to the project root so it can be
-      // compared against tsconfig alias targets.
-      outputPaths.add(relative(cwd, resolve(dirname(path), result.previousOutput)));
+      // Prisma resolves the output relative to the schema's directory.
+      outputDirs.add(resolve(dirname(path), result.previousOutput));
     }
 
     if (result.changes.length > 0) {
@@ -276,12 +315,18 @@ export async function migrateProject(options: MigrateOptions): Promise<FileEdit[
   // straight at an output directory (e.g. "@prismabox" -> generated/prismabox),
   // since such an alias replaces the directory name entirely in import paths.
   const anchors = new Set(outputBaseNames);
+  const pathAliases: PathAlias[] = [];
 
   for (const tsconfigPath of await collectFiles(cwd, (path) =>
     /(^|[\\/])tsconfig(\.[\w-]+)?\.json$/.test(path),
   )) {
     try {
       const tsconfig = await readFile(tsconfigPath, "utf8");
+      const tsconfigDir = dirname(tsconfigPath);
+      pathAliases.push(...readPathAliases(tsconfig, tsconfigDir));
+
+      const base = resolve(tsconfigDir, parseTsconfig(tsconfig)?.baseUrl ?? ".");
+      const outputPaths = new Set(Array.from(outputDirs, (dir) => relative(base, dir)));
       for (const alias of readTsconfigAliases(tsconfig, outputPaths)) {
         anchors.add(alias);
       }
@@ -294,9 +339,13 @@ export async function migrateProject(options: MigrateOptions): Promise<FileEdit[
     SOURCE_EXTENSIONS.some((extension) => path.endsWith(extension)),
   );
 
+  const isOutputImport = createOutputMatcher(outputDirs, pathAliases);
+
   for (const path of sourcePaths) {
     const original = await readFile(path, "utf8");
-    const result = migrateSourceImports(original, anchors, enumNames);
+    const result = migrateSourceImports(original, anchors, enumNames, (specifier) =>
+      isOutputImport(path, specifier),
+    );
     const content = result.content;
     const changes = result.changes;
 

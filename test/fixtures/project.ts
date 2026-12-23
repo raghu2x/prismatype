@@ -75,7 +75,7 @@ export const PRISMABOX_SCHEMA = `datasource db {
 
 generator prismabox {
   provider = "prismabox"
-  output   = "./generated/schema"
+  output   = "../generated/schema"
 }
 
 enum Role {
