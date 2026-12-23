@@ -1,25 +1,25 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { processPlainInputUpdate } from "../../src/generators/plainInputUpdate";
+import { processPlain } from "../../src/generators/plain";
 import type { ProcessedModel } from "../../src/model";
 import { field, model } from "../fixtures/dmmf";
 import { resetConfig } from "../helpers";
 
 const noEnums: ProcessedModel[] = [];
 
-describe("processPlainInputUpdate", () => {
+describe("processPlain, update mode", () => {
   beforeEach(() => resetConfig());
 
   test("returns one ProcessedModel per non-hidden model", () => {
     const models = [model("A", [field({ name: "name" })]), model("B", [field({ name: "name" })])];
-    const out = processPlainInputUpdate(models, noEnums);
+    const out = processPlain(models, noEnums, "update");
     expect(out.map((m) => m.name)).toEqual(["A", "B"]);
     expect(out[0]?.stringRepresentation).toContain("Type.Object({");
   });
 
   test("is pure: a second call yields an equal, fresh array", () => {
     const models = [model("A", [field({ name: "name" })])];
-    const first = processPlainInputUpdate(models, noEnums);
-    const second = processPlainInputUpdate(models, noEnums);
+    const first = processPlain(models, noEnums, "update");
+    const second = processPlain(models, noEnums, "update");
     expect(second).toEqual(first);
     expect(second).not.toBe(first);
   });
@@ -31,19 +31,19 @@ describe("processPlainInputUpdate", () => {
         documentation: "@prismatype.hidden",
       } as never),
     ];
-    const out = processPlainInputUpdate(models, noEnums);
+    const out = processPlain(models, noEnums, "update");
     expect(out.map((m) => m.name)).toEqual(["Visible"]);
   });
 
   test("makes an otherwise-required field optional (update patches partially)", () => {
     const m = model("User", [field({ name: "email", isRequired: true, hasDefaultValue: false })]);
-    const out = processPlainInputUpdate([m], noEnums)[0]?.stringRepresentation ?? "";
+    const out = processPlain([m], noEnums, "update")[0]?.stringRepresentation ?? "";
     expect(out).toContain("email: Type.Optional(");
   });
 
   test("makes an optional field optional and nullable", () => {
     const m = model("User", [field({ name: "bio", isRequired: false })]);
-    const out = processPlainInputUpdate([m], noEnums)[0]?.stringRepresentation ?? "";
+    const out = processPlain([m], noEnums, "update")[0]?.stringRepresentation ?? "";
     expect(out).toContain("bio: Type.Optional(__nullable__(");
   });
 
@@ -52,7 +52,7 @@ describe("processPlainInputUpdate", () => {
       field({ name: "name" }),
       field({ name: "internal", documentation: "@prismatype.update.input.hide" }),
     ]);
-    const out = processPlainInputUpdate([m], noEnums)[0]?.stringRepresentation ?? "";
+    const out = processPlain([m], noEnums, "update")[0]?.stringRepresentation ?? "";
     expect(out).toContain("name:");
     expect(out).not.toContain("internal:");
   });
@@ -62,7 +62,7 @@ describe("processPlainInputUpdate", () => {
       field({ name: "name" }),
       field({ name: "internal", documentation: "@prismatype.input.hide" }),
     ]);
-    const out = processPlainInputUpdate([m], noEnums)[0]?.stringRepresentation ?? "";
+    const out = processPlain([m], noEnums, "update")[0]?.stringRepresentation ?? "";
     expect(out).toContain("name:");
     expect(out).not.toContain("internal:");
   });
@@ -72,7 +72,7 @@ describe("processPlainInputUpdate", () => {
       field({ name: "updatedAt", type: "DateTime", isUpdatedAt: true }),
       field({ name: "name" }),
     ]);
-    const out = processPlainInputUpdate([m], noEnums)[0]?.stringRepresentation ?? "";
+    const out = processPlain([m], noEnums, "update")[0]?.stringRepresentation ?? "";
     expect(out).not.toContain("updatedAt:");
     expect(out).toContain("name:");
   });
@@ -80,7 +80,7 @@ describe("processPlainInputUpdate", () => {
   test("excludes additionalFieldsPlain (input models are not the plain model)", () => {
     resetConfig({ additionalFieldsPlain: ["extra: Type.String()"] });
     const m = model("User", [field({ name: "name" })]);
-    const out = processPlainInputUpdate([m], noEnums)[0]?.stringRepresentation ?? "";
+    const out = processPlain([m], noEnums, "update")[0]?.stringRepresentation ?? "";
     expect(out).not.toContain("extra:");
   });
 });

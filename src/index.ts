@@ -5,8 +5,6 @@ import { processEnums } from "./generators/enum";
 import { processInclude } from "./generators/include";
 import { processOrderBy } from "./generators/orderBy";
 import { processPlain } from "./generators/plain";
-import { processPlainInputCreate } from "./generators/plainInputCreate";
-import { processPlainInputUpdate } from "./generators/plainInputUpdate";
 import {
   processRelations,
   processRelationsInputCreate,
@@ -41,7 +39,7 @@ generatorHandler({
     const compositeSchemas = buildCompositeSchemas(types, processedEnums);
     const compositeTypeNames = new Set(types.map((t) => t.name));
 
-    const processedPlain = processPlain(models, processedEnums, compositeSchemas);
+    const processedPlain = processPlain(models, processedEnums, "output", compositeSchemas);
 
     await write({
       enums: processedEnums,
@@ -50,16 +48,18 @@ generatorHandler({
       where: processWhere(models, processedEnums),
       whereUnique: processWhereUnique(models, processedEnums),
       plainInputCreate: config.inputModel
-        ? processPlainInputCreate(
+        ? processPlain(
             models,
             processedEnums,
+            "create",
             buildCompositeSchemas(types, processedEnums, "create"),
           )
         : [],
       plainInputUpdate: config.inputModel
-        ? processPlainInputUpdate(
+        ? processPlain(
             models,
             processedEnums,
+            "update",
             buildCompositeSchemas(types, processedEnums, "update"),
           )
         : [],

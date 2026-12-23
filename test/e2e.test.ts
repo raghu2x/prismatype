@@ -140,7 +140,7 @@ describe("e2e: generated output validates against real typebox", () => {
     ]);
 
     const compositeSchemas = buildCompositeSchemas([address, photo], noEnums);
-    const schema = evalSchema(stringifyPlain(user, noEnums, false, false, compositeSchemas));
+    const schema = evalSchema(stringifyPlain(user, noEnums, "output", compositeSchemas));
 
     expect(
       Value.Check(schema, {

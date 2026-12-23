@@ -6,8 +6,6 @@ import { processEnums } from "../../src/generators/enum";
 import { processInclude } from "../../src/generators/include";
 import { processOrderBy } from "../../src/generators/orderBy";
 import { processPlain } from "../../src/generators/plain";
-import { processPlainInputCreate } from "../../src/generators/plainInputCreate";
-import { processPlainInputUpdate } from "../../src/generators/plainInputUpdate";
 import {
   processRelations,
   processRelationsInputCreate,
@@ -60,8 +58,8 @@ export async function runPipelineOn(models: DMMF.Model[], enums: DMMF.DatamodelE
     relations: processRelations(models, processedPlain),
     where: processWhere(models, processedEnums),
     whereUnique: processWhereUnique(models, processedEnums),
-    plainInputCreate: config.inputModel ? processPlainInputCreate(models, processedEnums) : [],
-    plainInputUpdate: config.inputModel ? processPlainInputUpdate(models, processedEnums) : [],
+    plainInputCreate: config.inputModel ? processPlain(models, processedEnums, "create") : [],
+    plainInputUpdate: config.inputModel ? processPlain(models, processedEnums, "update") : [],
     relationsInputCreate: config.inputModel ? processRelationsInputCreate(models) : [],
     relationsInputUpdate: config.inputModel ? processRelationsInputUpdate(models) : [],
     select: processSelect(models),

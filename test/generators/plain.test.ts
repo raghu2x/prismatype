@@ -50,14 +50,14 @@ describe("stringifyPlain", () => {
         field({ name: "id", type: "Int", isId: true, hasDefaultValue: true }),
         field({ name: "name" }),
       ]);
-      const out = stringifyPlain(m, noEnums, true, false);
+      const out = stringifyPlain(m, noEnums, "create");
       expect(out).not.toContain("id:");
       expect(out).toContain("name:");
     });
 
     test("omits updatedAt on create input", () => {
       const m = model("User", [field({ name: "updatedAt", type: "DateTime", isUpdatedAt: true })]);
-      const out = stringifyPlain(m, noEnums, true, false);
+      const out = stringifyPlain(m, noEnums, "create");
       expect(out).not.toContain("updatedAt:");
     });
 
@@ -73,14 +73,14 @@ describe("stringifyPlain", () => {
         }),
         field({ name: "title" }),
       ]);
-      const out = stringifyPlain(m, noEnums, true, false);
+      const out = stringifyPlain(m, noEnums, "create");
       expect(out).not.toContain("authorId:");
       expect(out).toContain("title:");
     });
 
     test("makes all fields optional on update input", () => {
       const m = model("User", [field({ name: "name" })]);
-      const out = stringifyPlain(m, noEnums, false, true);
+      const out = stringifyPlain(m, noEnums, "update");
       expect(out).toContain("name: Type.Optional(");
     });
 
@@ -88,7 +88,7 @@ describe("stringifyPlain", () => {
       const m = model("User", [
         field({ name: "status", type: "String", isRequired: true, hasDefaultValue: true }),
       ]);
-      const out = stringifyPlain(m, noEnums, true, false);
+      const out = stringifyPlain(m, noEnums, "create");
       expect(out).toContain("status: Type.Optional(");
     });
   });

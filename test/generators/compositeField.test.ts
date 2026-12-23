@@ -135,6 +135,6 @@ describe("composite types in input models", () => {
     const schemas = buildCompositeSchemas([address, venue], noEnums);
 
     expect(schemas.get("Venue")).toContain("place: Type.Any()");
-    expect(stringifyPlain(venue, noEnums, false, false, schemas)).toContain("place: Type.Any()");
+    expect(stringifyPlain(venue, noEnums, "output", schemas)).toContain("place: Type.Any()");
   });
 });
