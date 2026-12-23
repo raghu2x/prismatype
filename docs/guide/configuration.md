@@ -73,7 +73,8 @@ Enables generation of create/update input models. See
 Which kinds of fields to leave out of the input models. Only takes effect when
 [`inputModel`](#inputmodel) is enabled.
 
-- `"id"`: the `@id` field.
+- `"id"`: the `@id` field. `InputCreate` keeps it when it has no `@default(...)`, because Prisma
+  then needs a value for it.
 - `"createdAt"`: a `createdAt DateTime @default(now())` field.
 - `"updatedAt"`: an `updatedAt DateTime @updatedAt` field.
 - `"foreignKeys"`: the fields listed in a relation's `@relation(fields: [...])`, since

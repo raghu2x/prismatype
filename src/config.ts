@@ -59,7 +59,8 @@ const configSchema = Type.Object(
      */
     inputModel: Type.Boolean({ default: false }),
     /**
-     * Which kinds of fields to leave out of the input models: the `@id` field,
+     * Which kinds of fields to leave out of the input models: the `@id` field
+     * (kept in InputCreate when it has no default),
      * a `createdAt` field with a default, `@updatedAt` fields, and the foreign
      * keys listed in `@relation(fields: [...])`
      */

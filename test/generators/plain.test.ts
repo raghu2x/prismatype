@@ -47,7 +47,7 @@ describe("stringifyPlain", () => {
   describe("input model filters", () => {
     test("omits the id field on create input", () => {
       const m = model("User", [
-        field({ name: "id", type: "Int", isId: true }),
+        field({ name: "id", type: "Int", isId: true, hasDefaultValue: true }),
         field({ name: "name" }),
       ]);
       const out = stringifyPlain(m, noEnums, true, false);

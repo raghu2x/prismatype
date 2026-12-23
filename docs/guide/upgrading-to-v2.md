@@ -83,6 +83,8 @@ the folder.
 - **Input models check string lengths.** A `@db.VarChar(120)` column now adds `maxLength: 120`.
   Set [`deriveDbStringConstraints`](/guide/configuration#derivedbstringconstraints) to `false`
   to turn this off.
+- **`InputCreate` requires an `@id` without a default.** Prisma needs it to create the record.
+  Put `/// @prismatype.input.hide` on the field if your server sets it.
 - **`Include` has no enum fields**, as in Prisma.
 
 ### Different types
