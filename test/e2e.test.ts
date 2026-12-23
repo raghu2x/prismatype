@@ -6,7 +6,7 @@ import { buildCompositeSchemas } from "../src/generators/compositeField";
 import { stringifyInclude } from "../src/generators/include";
 import { stringifyOrderBy } from "../src/generators/orderBy";
 import { stringifyPlain } from "../src/generators/plain";
-import { stringifyRelationsInputUpdate } from "../src/generators/relations";
+import { stringifyRelationsInput } from "../src/generators/relations";
 import { stringifySelect } from "../src/generators/select";
 import { stringifyWhere, stringifyWhereUnique } from "../src/generators/where";
 import type { ProcessedModel } from "../src/model";
@@ -302,7 +302,7 @@ describe("e2e: unknown keys", () => {
   });
 
   test("relation updates reject them at every level", () => {
-    const schema = evalSchema(stringifyRelationsInputUpdate(user, [user, post]));
+    const schema = evalSchema(stringifyRelationsInput(user, [user, post], "update"));
     expect(Value.Check(schema, { posts: { connect: [{ id: 1 }] } })).toBe(true);
     expect(Value.Check(schema, { pinned: { disconnect: true } })).toBe(true);
     expect(Value.Check(schema, { typo: {} })).toBe(false);

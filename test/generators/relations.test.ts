@@ -1,15 +1,19 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import {
   processRelations,
-  processRelationsInputCreate,
-  processRelationsInputUpdate,
+  processRelationsInput,
   stringifyRelations,
-  stringifyRelationsInputCreate,
-  stringifyRelationsInputUpdate,
+  stringifyRelationsInput,
 } from "../../src/generators/relations";
 import type { ProcessedModel } from "../../src/model";
 import { field, model } from "../fixtures/dmmf";
 import { resetConfig } from "../helpers";
+
+type Models = Parameters<typeof stringifyRelationsInput>[1];
+const stringifyRelationsInputCreate = (data: Models[number], models: Models) =>
+  stringifyRelationsInput(data, models, "create");
+const stringifyRelationsInputUpdate = (data: Models[number], models: Models) =>
+  stringifyRelationsInput(data, models, "update");
 
 // The relation generator inlines the related model's plain representation.
 const plain: ProcessedModel[] = [{ name: "User", stringRepresentation: "Type.Object({})" }];
@@ -243,15 +247,15 @@ describe("stringifyRelationsInputUpdate", () => {
 describe("process wrappers for relation input models", () => {
   beforeEach(() => resetConfig());
 
-  test("processRelationsInputCreate returns entries", () => {
+  test("processRelationsInput returns create entries", () => {
     const user = model("User", [field({ name: "id", type: "Int", isId: true })]);
     const post = model("Post", [field({ name: "author", type: "User", kind: "object" })]);
-    expect(processRelationsInputCreate([user, post]).map((m) => m.name)).toContain("Post");
+    expect(processRelationsInput([user, post], "create").map((m) => m.name)).toContain("Post");
   });
 
-  test("processRelationsInputUpdate returns entries", () => {
+  test("processRelationsInput returns update entries", () => {
     const user = model("User", [field({ name: "id", type: "Int", isId: true })]);
     const post = model("Post", [field({ name: "author", type: "User", kind: "object" })]);
-    expect(processRelationsInputUpdate([user, post]).map((m) => m.name)).toContain("Post");
+    expect(processRelationsInput([user, post], "update").map((m) => m.name)).toContain("Post");
   });
 });

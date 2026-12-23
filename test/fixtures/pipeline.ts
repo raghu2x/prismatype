@@ -6,11 +6,7 @@ import { processEnums } from "../../src/generators/enum";
 import { processInclude } from "../../src/generators/include";
 import { processOrderBy } from "../../src/generators/orderBy";
 import { processPlain } from "../../src/generators/plain";
-import {
-  processRelations,
-  processRelationsInputCreate,
-  processRelationsInputUpdate,
-} from "../../src/generators/relations";
+import { processRelations, processRelationsInput } from "../../src/generators/relations";
 import { processSelect } from "../../src/generators/select";
 import { processWhere, processWhereUnique } from "../../src/generators/where";
 import { write } from "../../src/writer";
@@ -60,8 +56,8 @@ export async function runPipelineOn(models: DMMF.Model[], enums: DMMF.DatamodelE
     whereUnique: processWhereUnique(models, processedEnums),
     plainInputCreate: config.inputModel ? processPlain(models, processedEnums, "create") : [],
     plainInputUpdate: config.inputModel ? processPlain(models, processedEnums, "update") : [],
-    relationsInputCreate: config.inputModel ? processRelationsInputCreate(models) : [],
-    relationsInputUpdate: config.inputModel ? processRelationsInputUpdate(models) : [],
+    relationsInputCreate: config.inputModel ? processRelationsInput(models, "create") : [],
+    relationsInputUpdate: config.inputModel ? processRelationsInput(models, "update") : [],
     select: processSelect(models),
     include: processInclude(models),
     orderBy: processOrderBy(models),

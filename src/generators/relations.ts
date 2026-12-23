@@ -10,6 +10,7 @@ import { isPrimitivePrismaFieldType, stringifyPrimitiveType } from "./primitiveF
 import { processModels } from "./processModels";
 import { wrapWithArray } from "./wrappers/array";
 import { wrapWithNullable } from "./wrappers/nullable";
+import { wrapWithOptional } from "./wrappers/optional";
 import { wrapWithPartial } from "./wrappers/partial";
 
 export function processRelations(
@@ -127,137 +128,82 @@ function stringifyConnectUnique(
 		}, ${options})`;
 }
 
-export function processRelationsInputCreate(
+export function processRelationsInput(
   models: readonly DMMF.Model[],
+  mode: "create" | "update",
   compositeTypeNames: ReadonlySet<string> = new Set(),
 ): ProcessedModel[] {
-  return processModels(models, (m) => stringifyRelationsInputCreate(m, models, compositeTypeNames));
+  return processModels(models, (m) => stringifyRelationsInput(m, models, mode, compositeTypeNames));
 }
 
-export function stringifyRelationsInputCreate(
+/** Builds the `connect` / `disconnect` shapes for the relations of a model. */
+export function stringifyRelationsInput(
   data: DMMF.Model,
   allModels: readonly DMMF.Model[],
+  mode: "create" | "update",
   compositeTypeNames: ReadonlySet<string> = new Set(),
 ) {
   const modelAnnotations = extractAnnotations(data.documentation);
-  if (isHiddenIn(modelAnnotations, "create")) return undefined;
+  if (isHiddenIn(modelAnnotations, mode)) return undefined;
 
   const fields = data.fields
     .map((field) => {
       const annotations = extractAnnotations(field.documentation);
-
       if (
-        isHiddenIn(annotations, "create") ||
+        isHiddenIn(annotations, mode) ||
         field.kind !== "object" ||
         isCompositeTypeField(field, compositeTypeNames)
       ) {
         return undefined;
       }
 
-      let connectString = stringifyConnectUnique(
+      const uniqueKey = stringifyConnectUnique(
         field.type,
         allModels,
         generateTypeboxOptions({ input: annotations }),
       );
-
-      if (!connectString) {
+      if (!uniqueKey) {
         throw new Error(
           `Unsupported ID type: ${field.type} on model ${data.name} in relation ${field.name}`,
         );
       }
 
-      if (field.isList) {
-        connectString = wrapWithArray(connectString);
-      }
-
-      let stringifiedType = `${getConfig().typeboxImportVariableName}.Object({
-				connect: ${connectString},
-			}, ${generateTypeboxOptions()})`;
-
-      if (!field.isRequired || field.isList) {
-        stringifiedType = `${getConfig().typeboxImportVariableName}.Optional(${stringifiedType})`;
-      }
-
+      const connect = field.isList ? wrapWithArray(uniqueKey) : uniqueKey;
+      const stringifiedType =
+        mode === "create"
+          ? stringifyCreateRelation(field, connect)
+          : stringifyUpdateRelation(field, connect, annotations);
       return `${field.name}: ${stringifiedType}`;
     })
     .filter((x) => x) as string[];
 
-  return `${getConfig().typeboxImportVariableName}.Object({${fields.join(
+  const object = `${getConfig().typeboxImportVariableName}.Object({${fields.join(
     ",",
-  )}},${generateTypeboxOptions({ input: modelAnnotations })})\n`;
+  )}},${generateTypeboxOptions({ input: modelAnnotations })})`;
+  return mode === "create" ? object : wrapWithPartial(object, modelAnnotations);
 }
 
-export function processRelationsInputUpdate(
-  models: readonly DMMF.Model[],
-  compositeTypeNames: ReadonlySet<string> = new Set(),
-): ProcessedModel[] {
-  return processModels(models, (m) => stringifyRelationsInputUpdate(m, models, compositeTypeNames));
+function stringifyCreateRelation(field: DMMF.Field, connect: string) {
+  const object = `${getConfig().typeboxImportVariableName}.Object({ connect: ${connect} }, ${generateTypeboxOptions()})`;
+  return !field.isRequired || field.isList ? wrapWithOptional(object) : object;
 }
 
-export function stringifyRelationsInputUpdate(
-  data: DMMF.Model,
-  allModels: readonly DMMF.Model[],
-  compositeTypeNames: ReadonlySet<string> = new Set(),
+function stringifyUpdateRelation(
+  field: DMMF.Field,
+  connect: string,
+  annotations: ReturnType<typeof extractAnnotations>,
 ) {
-  const modelAnnotations = extractAnnotations(data.documentation);
-  if (isHiddenIn(modelAnnotations, "update")) return undefined;
+  const typebox = getConfig().typeboxImportVariableName;
+  const options = generateTypeboxOptions({ input: annotations });
 
-  const fields = data.fields
-    .map((field) => {
-      const annotations = extractAnnotations(field.documentation);
+  // A required relation can only be replaced, not disconnected.
+  if (field.isRequired && !field.isList) {
+    return `${typebox}.Object({ connect: ${connect} }, ${options})`;
+  }
 
-      if (
-        isHiddenIn(annotations, "update") ||
-        field.kind !== "object" ||
-        isCompositeTypeField(field, compositeTypeNames)
-      ) {
-        return undefined;
-      }
-
-      const connectUnique = stringifyConnectUnique(
-        field.type,
-        allModels,
-        generateTypeboxOptions({ input: annotations }),
-      );
-
-      if (!connectUnique) {
-        throw new Error(
-          `Unsupported ID type: ${field.type} on model ${data.name} in relation ${field.name}`,
-        );
-      }
-
-      let stringifiedType: string;
-
-      if (field.isList) {
-        stringifiedType = wrapWithPartial(
-          `${getConfig().typeboxImportVariableName}.Object({
-						connect: ${wrapWithArray(connectUnique)},
-						disconnect: ${wrapWithArray(connectUnique)}
-					}, ${generateTypeboxOptions({ input: annotations })})`,
-          annotations,
-        );
-      } else if (field.isRequired) {
-        stringifiedType = `${getConfig().typeboxImportVariableName}.Object({
-						connect: ${connectUnique}
-					}, ${generateTypeboxOptions({ input: annotations })})`;
-      } else {
-        stringifiedType = wrapWithPartial(
-          `${getConfig().typeboxImportVariableName}.Object({
-						connect: ${connectUnique},
-						disconnect: ${getConfig().typeboxImportVariableName}.Boolean()
-					}, ${generateTypeboxOptions({ input: annotations })})`,
-          annotations,
-        );
-      }
-
-      return `${field.name}: ${stringifiedType}`;
-    })
-    .filter((x) => x) as string[];
-
+  const disconnect = field.isList ? connect : `${typebox}.Boolean()`;
   return wrapWithPartial(
-    `${getConfig().typeboxImportVariableName}.Object({${fields.join(
-      ",",
-    )}},${generateTypeboxOptions({ input: modelAnnotations })})`,
-    modelAnnotations,
+    `${typebox}.Object({ connect: ${connect}, disconnect: ${disconnect} }, ${options})`,
+    annotations,
   );
 }

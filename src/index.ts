@@ -5,11 +5,7 @@ import { processEnums } from "./generators/enum";
 import { processInclude } from "./generators/include";
 import { processOrderBy } from "./generators/orderBy";
 import { processPlain } from "./generators/plain";
-import {
-  processRelations,
-  processRelationsInputCreate,
-  processRelationsInputUpdate,
-} from "./generators/relations";
+import { processRelations, processRelationsInput } from "./generators/relations";
 import { processSelect } from "./generators/select";
 import { processWhere, processWhereUnique } from "./generators/where";
 import { write } from "./writer";
@@ -64,10 +60,10 @@ generatorHandler({
           )
         : [],
       relationsInputCreate: config.inputModel
-        ? processRelationsInputCreate(models, compositeTypeNames)
+        ? processRelationsInput(models, "create", compositeTypeNames)
         : [],
       relationsInputUpdate: config.inputModel
-        ? processRelationsInputUpdate(models, compositeTypeNames)
+        ? processRelationsInput(models, "update", compositeTypeNames)
         : [],
       select: processSelect(models),
       include: processInclude(models, compositeTypeNames),
