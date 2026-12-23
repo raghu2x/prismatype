@@ -119,8 +119,6 @@ export type SchemaMigration = TransformResult & {
    * block was found. Import rewriting keys off this.
    */
   previousOutput: string | undefined;
-  /** The output path after migration. Equal to `previousOutput` when it was explicit. */
-  nextOutput: string | undefined;
 };
 
 /**
@@ -128,7 +126,7 @@ export type SchemaMigration = TransformResult & {
  *
  * - renames the `generator prismabox { ... }` block and its `provider` to prismatype
  * - pins the previously-implicit `output` so import paths don't silently move
- *   (prismabox defaults to `./prisma/prismabox`, PrismaType to `./prisma/prismatype`)
+ *   (prismabox defaults to `./prisma/prismabox`, PrismaType to `./prismatype`)
  * - replaces options PrismaType has renamed
  * - rewrites `@prismabox.*` annotations
  *
@@ -139,7 +137,6 @@ export type SchemaMigration = TransformResult & {
 export function migrateSchema(content: string): SchemaMigration {
   const changes: Change[] = [];
   let previousOutput: string | undefined;
-  let nextOutput: string | undefined;
   let result = content;
 
   // Match `generator <name> { <body> }` where the body declares prismabox as its
@@ -162,12 +159,11 @@ export function migrateSchema(content: string): SchemaMigration {
 
     blockCount++;
     previousOutput = readOutputOption(body) ?? PRISMABOX_DEFAULT_OUTPUT;
-    nextOutput = previousOutput;
 
     let nextBody = body.replace(/(^\s*provider\s*=\s*)"prismabox"/m, '$1"prismatype"');
 
     // prismabox defaulted `output` to ./prisma/prismabox and PrismaType defaults
-    // to ./prisma/prismatype. If the block never set `output`, writing the old
+    // to ./prismatype. If the block never set `output`, writing the old
     // default in keeps the generated files exactly where the app already imports
     // them from, turning a silent relocation into a no-op.
     if (readOutputOption(body) === undefined) {
@@ -222,7 +218,7 @@ export function migrateSchema(content: string): SchemaMigration {
   result = annotations.content;
   changes.push(...annotations.changes);
 
-  return { content: result, changes, previousOutput, nextOutput };
+  return { content: result, changes, previousOutput };
 }
 
 /**

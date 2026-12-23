@@ -64,7 +64,7 @@ export function stringifyPrimitiveType({
     return `${getConfig().typeboxImportVariableName}.String(${options})`;
   }
 
-  if (["DateTime"].includes(fieldType)) {
+  if (fieldType === "DateTime") {
     const config = getConfig();
     if (config.useJsonTypes === "transformer") {
       return `${TRANSFORM_DATE_NAME}(${options})`;

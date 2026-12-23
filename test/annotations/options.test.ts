@@ -7,7 +7,7 @@ describe("generateTypeboxOptions", () => {
   beforeEach(() => resetConfig());
 
   test("returns empty string when there is nothing to emit", () => {
-    // additionalProperties defaults to false, so exclusion is on by default;
+    // additionalProperties defaults to false, so it is emitted by default;
     // pass emitAdditionalProperties: false to suppress that too.
     expect(generateTypeboxOptions({ emitAdditionalProperties: false })).toBe("");
   });
@@ -16,7 +16,7 @@ describe("generateTypeboxOptions", () => {
     expect(generateTypeboxOptions()).toBe("{additionalProperties: false}");
   });
 
-  test("does not emit additionalProperties when explicitly excluded", () => {
+  test("does not emit additionalProperties when turned off", () => {
     expect(generateTypeboxOptions({ emitAdditionalProperties: false })).toBe("");
   });
 
@@ -41,7 +41,7 @@ describe("generateTypeboxOptions", () => {
 
   test("respects additionalProperties: true config", () => {
     resetConfig({ additionalProperties: true });
-    // When additionalProperties is true, exclusion defaults to false -> nothing emitted.
+    // When additionalProperties is true, nothing is emitted by default.
     expect(generateTypeboxOptions()).toBe("");
   });
 });
