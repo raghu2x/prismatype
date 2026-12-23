@@ -67,4 +67,5 @@ description.
 ## Generated names clash with other symbols
 
 Set [`exportedTypePrefix`](/guide/configuration#exportedtypeprefix) to prefix every exported
-schema.
+schema. This is required when your Prisma schema has an enum or model called `Type`, which
+is also the name of the TypeBox import.

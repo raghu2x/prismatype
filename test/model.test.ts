@@ -98,3 +98,15 @@ describe("mapAllModelsForWrite", () => {
     expect(file).toContain("export const UserInputUpdate =");
   });
 });
+
+test("rejects an enum or model named like the TypeBox import", () => {
+  const named = [{ name: "Type", stringRepresentation: "Type.Enum(['A'])" }];
+  resetConfig();
+  expect(() => mapAllModelsForWrite(emptyCollections({ enums: named }))).toThrow(
+    "Set `exportedTypePrefix`",
+  );
+  expect(() => mapAllModelsForWrite(emptyCollections({ plain: named }))).toThrow('"Type"');
+
+  resetConfig({ exportedTypePrefix: "Db" });
+  expect(() => mapAllModelsForWrite(emptyCollections({ enums: named }))).not.toThrow();
+});
