@@ -48,7 +48,7 @@ export function isCompositeTypeField(
  * can hide fields from them and fields that Prisma fills in become optional.
  */
 export function buildCompositeSchemas(
-  types: DMMF.Model[] | Readonly<DMMF.Model[]>,
+  types: readonly DMMF.Model[],
   processedEnums: ProcessedModel[],
   mode: SchemaMode = "output",
 ): Map<string, string> {

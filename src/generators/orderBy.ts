@@ -5,17 +5,11 @@ import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
 import { isPrimitivePrismaFieldType } from "./primitiveField";
 import { makeEnum } from "./wrappers/enum";
+import { processModels } from "./processModels";
 import { wrapWithPartial } from "./wrappers/partial";
 
-export function processOrderBy(models: DMMF.Model[] | Readonly<DMMF.Model[]>): ProcessedModel[] {
-  const processedOrderBy: ProcessedModel[] = [];
-  for (const m of models) {
-    const o = stringifyOrderBy(m);
-    if (o) {
-      processedOrderBy.push({ name: m.name, stringRepresentation: o });
-    }
-  }
-  return processedOrderBy;
+export function processOrderBy(models: readonly DMMF.Model[]): ProcessedModel[] {
+  return processModels(models, (m) => stringifyOrderBy(m));
 }
 
 export function stringifyOrderBy(data: DMMF.Model) {

@@ -5,9 +5,7 @@ import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
 import { makeEnum } from "./wrappers/enum";
 
-export function processEnums(
-  enums: DMMF.DatamodelEnum[] | Readonly<DMMF.DatamodelEnum[]>,
-): ProcessedModel[] {
+export function processEnums(enums: readonly DMMF.DatamodelEnum[]): ProcessedModel[] {
   const processedEnums: ProcessedModel[] = [];
   for (const e of enums) {
     // Hiding an enum would also drop every field that uses it, leaving schemas

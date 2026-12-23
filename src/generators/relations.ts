@@ -7,23 +7,17 @@ import { isCompositeTypeField } from "./compositeField";
 import { getCompoundKeys } from "./compoundKey";
 import { enumNameToExportedName } from "./enum";
 import { isPrimitivePrismaFieldType, stringifyPrimitiveType } from "./primitiveField";
+import { processModels } from "./processModels";
 import { wrapWithArray } from "./wrappers/array";
 import { wrapWithNullable } from "./wrappers/nullable";
 import { wrapWithPartial } from "./wrappers/partial";
 
 export function processRelations(
-  models: DMMF.Model[] | Readonly<DMMF.Model[]>,
+  models: readonly DMMF.Model[],
   processedPlain: ProcessedModel[],
   compositeTypeNames: ReadonlySet<string> = new Set(),
 ): ProcessedModel[] {
-  const processedRelations: ProcessedModel[] = [];
-  for (const m of models) {
-    const o = stringifyRelations(m, processedPlain, compositeTypeNames);
-    if (o) {
-      processedRelations.push({ name: m.name, stringRepresentation: o });
-    }
-  }
-  return processedRelations;
+  return processModels(models, (m) => stringifyRelations(m, processedPlain, compositeTypeNames));
 }
 
 export function stringifyRelations(
@@ -90,7 +84,7 @@ function stringifyKeyType(field: DMMF.Field, options: string): string | undefine
  */
 function stringifyConnectUnique(
   fieldType: string,
-  allModels: DMMF.Model[] | Readonly<DMMF.Model[]>,
+  allModels: readonly DMMF.Model[],
   options: string,
 ): string | undefined {
   const relatedModel = allModels.find((m) => m.name === fieldType);
@@ -134,25 +128,15 @@ function stringifyConnectUnique(
 }
 
 export function processRelationsInputCreate(
-  models: DMMF.Model[] | Readonly<DMMF.Model[]>,
+  models: readonly DMMF.Model[],
   compositeTypeNames: ReadonlySet<string> = new Set(),
 ): ProcessedModel[] {
-  const processedRelationsInputCreate: ProcessedModel[] = [];
-  for (const m of models) {
-    const o = stringifyRelationsInputCreate(m, models, compositeTypeNames);
-    if (o) {
-      processedRelationsInputCreate.push({
-        name: m.name,
-        stringRepresentation: o,
-      });
-    }
-  }
-  return processedRelationsInputCreate;
+  return processModels(models, (m) => stringifyRelationsInputCreate(m, models, compositeTypeNames));
 }
 
 export function stringifyRelationsInputCreate(
   data: DMMF.Model,
-  allModels: DMMF.Model[] | Readonly<DMMF.Model[]>,
+  allModels: readonly DMMF.Model[],
   compositeTypeNames: ReadonlySet<string> = new Set(),
 ) {
   const modelAnnotations = extractAnnotations(data.documentation);
@@ -212,25 +196,15 @@ export function stringifyRelationsInputCreate(
 }
 
 export function processRelationsInputUpdate(
-  models: DMMF.Model[] | Readonly<DMMF.Model[]>,
+  models: readonly DMMF.Model[],
   compositeTypeNames: ReadonlySet<string> = new Set(),
 ): ProcessedModel[] {
-  const processedRelationsInputUpdate: ProcessedModel[] = [];
-  for (const m of models) {
-    const o = stringifyRelationsInputUpdate(m, models, compositeTypeNames);
-    if (o) {
-      processedRelationsInputUpdate.push({
-        name: m.name,
-        stringRepresentation: o,
-      });
-    }
-  }
-  return processedRelationsInputUpdate;
+  return processModels(models, (m) => stringifyRelationsInputUpdate(m, models, compositeTypeNames));
 }
 
 export function stringifyRelationsInputUpdate(
   data: DMMF.Model,
-  allModels: DMMF.Model[] | Readonly<DMMF.Model[]>,
+  allModels: readonly DMMF.Model[],
   compositeTypeNames: ReadonlySet<string> = new Set(),
 ) {
   const modelAnnotations = extractAnnotations(data.documentation);

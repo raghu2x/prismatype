@@ -3,17 +3,11 @@ import { extractAnnotations } from "../annotations/annotations";
 import { generateTypeboxOptions } from "../annotations/options";
 import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
+import { processModels } from "./processModels";
 import { wrapWithPartial } from "./wrappers/partial";
 
-export function processSelect(models: DMMF.Model[] | Readonly<DMMF.Model[]>): ProcessedModel[] {
-  const processedSelect: ProcessedModel[] = [];
-  for (const m of models) {
-    const o = stringifySelect(m);
-    if (o) {
-      processedSelect.push({ name: m.name, stringRepresentation: o });
-    }
-  }
-  return processedSelect;
+export function processSelect(models: readonly DMMF.Model[]): ProcessedModel[] {
+  return processModels(models, (m) => stringifySelect(m));
 }
 
 export function stringifySelect(data: DMMF.Model) {

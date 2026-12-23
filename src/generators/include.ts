@@ -4,20 +4,14 @@ import { generateTypeboxOptions } from "../annotations/options";
 import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
 import { isCompositeTypeField } from "./compositeField";
+import { processModels } from "./processModels";
 import { wrapWithPartial } from "./wrappers/partial";
 
 export function processInclude(
-  models: DMMF.Model[] | Readonly<DMMF.Model[]>,
+  models: readonly DMMF.Model[],
   compositeTypeNames: ReadonlySet<string> = new Set(),
 ): ProcessedModel[] {
-  const processedInclude: ProcessedModel[] = [];
-  for (const m of models) {
-    const o = stringifyInclude(m, compositeTypeNames);
-    if (o) {
-      processedInclude.push({ name: m.name, stringRepresentation: o });
-    }
-  }
-  return processedInclude;
+  return processModels(models, (m) => stringifyInclude(m, compositeTypeNames));
 }
 
 export function stringifyInclude(
