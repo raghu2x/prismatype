@@ -75,3 +75,12 @@ describe("processEnums", () => {
     }
   });
 });
+
+test("getUsedEnumImports finds names with a $ in the prefix", () => {
+  resetConfig({ exportedTypePrefix: "$" });
+  const enums = [
+    { name: "Role", stringRepresentation: "" },
+    { name: "Status", stringRepresentation: "" },
+  ];
+  expect(getUsedEnumImports("Type.Object({ role: $Role })", enums)).toEqual(["$Role"]);
+});

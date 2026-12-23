@@ -48,7 +48,8 @@ export function enumNameToExportedName(name: string) {
  * string, so the correct named imports can be added to its file.
  */
 export function getUsedEnumImports(content: string, processedEnums: ProcessedModel[]) {
+  const usedNames = new Set(content.match(/[\w$]+/g));
   return processedEnums
     .map((e) => enumNameToExportedName(e.name))
-    .filter((exportedName) => new RegExp(`\\b${exportedName}\\b`).test(content));
+    .filter((exportedName) => usedNames.has(exportedName));
 }

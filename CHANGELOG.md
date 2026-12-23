@@ -94,6 +94,7 @@ See [Upgrading to v2](docs/guide/upgrading-to-v2.md) for how to update an existi
 - `@prismatype.options` can now set keys PrismaType sets itself, such as `additionalProperties`
   on a model, or `format` on a `DateTime` with `useJsonTypes`. This generated code that does not
   compile.
+- Enums are imported again when `exportedTypePrefix` contains a `$`.
 
 ## [1.2.1] - 2026-08-12
 
