@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { getConfig, MODEL_BARREL_FILE_NAME, MODELS_DIR_NAME } from "./config";
+import { GENERATED_HEADER, getConfig, MODEL_BARREL_FILE_NAME, MODELS_DIR_NAME } from "./config";
 import { format } from "./format";
 import { type Collections, mapAllModelsForWrite } from "./model";
 import { prepareOutput } from "./output";
@@ -34,7 +34,10 @@ export async function write(collections: Collections) {
       ),
       ...Array.from(root, ([name, content]) => [`${name}.ts`, content] as const),
       [`${MODEL_BARREL_FILE_NAME}.ts`, generateModelBarrelFile([...models.keys()])] as const,
-    ].map(async ([path, content]) => ({ path, content: await format(content) })),
+    ].map(async ([path, content]) => ({
+      path,
+      content: `${GENERATED_HEADER}\n\n${await format(content)}`,
+    })),
   );
 
   await prepareOutput(output);
