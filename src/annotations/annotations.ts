@@ -76,6 +76,26 @@ const annotationKeys: { type: Annotation["type"]; keys: string[] }[] = [
   },
 ];
 
+/**
+ * An annotation that is misspelled or not at the start of its line would
+ * otherwise end up in the description, leaving a field visible that was meant
+ * to be hidden.
+ */
+function assertNoStrayAnnotation(line: string, type: Annotation["type"] | undefined) {
+  // The value of these two is code, which may contain anything.
+  if (type === "OPTIONS" || type === "TYPE_OVERWRITE") return;
+
+  const rest = type ? line.slice(1) : line;
+  if (!rest.includes("@prismatype.")) return;
+
+  const known = annotationKeys.flatMap(({ keys }) => keys).join(", ");
+  throw new Error(
+    line.startsWith("@prismatype.") && !type
+      ? `Unknown annotation in "/// ${line}".\nAvailable annotations: ${known}.`
+      : `Each annotation needs its own /// line: "/// ${line}".`,
+  );
+}
+
 export function extractAnnotations(input: DMMF.Model["fields"][number]["documentation"]): {
   annotations: Annotation[];
   description: string | undefined;
@@ -93,7 +113,10 @@ export function extractAnnotations(input: DMMF.Model["fields"][number]["document
     .split("\n")
     .map((l) => l.trim())
     .filter((l) => l.length > 0)) {
-    const annotationKey = annotationKeys.find((key) => key.keys.some((k) => line.startsWith(k)));
+    const annotationKey = annotationKeys.find((key) =>
+      key.keys.some((k) => line.startsWith(k) && !/^\.?\w/.test(line.slice(k.length))),
+    );
+    assertNoStrayAnnotation(line, annotationKey?.type);
 
     if (annotationKey) {
       if (annotationKey.type === "OPTIONS") {

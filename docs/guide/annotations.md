@@ -17,6 +17,8 @@ Each `hide` directive also has a `hidden` alias (e.g. `@prismatype.input.hidden`
 
 ::: warning One annotation per line
 You **cannot** use multiple annotations on one line; each must be on its own `///` line.
+A misspelled annotation, or one that shares its line with other text, stops `prisma generate`
+with an error.
 :::
 
 ::: warning Enums can't be hidden
@@ -49,7 +51,7 @@ In this example:
 
 ## Descriptions
 
-Any line in a `///` comment that isn't a recognized annotation becomes the schema's
+Any line in a `///` comment that isn't an annotation becomes the schema's
 `description` option. This is why the comment above `userId` shows up as its description.
 
 ## Type overwrites

@@ -91,3 +91,27 @@ describe("annotation type guards", () => {
     });
   }
 });
+
+describe("misplaced annotations", () => {
+  test("rejects misspelled annotations", () => {
+    for (const line of ["@prismatype.hdie", "@prismatype.hiden", "@prismatype.input.create.hide"]) {
+      expect(() => extractAnnotations(line)).toThrow(`Unknown annotation in "/// ${line}"`);
+    }
+  });
+
+  test("rejects annotations that share a line", () => {
+    for (const line of [
+      "password hash @prismatype.hide",
+      "@prismatype.input.hide @prismatype.options{minLength: 1}",
+    ]) {
+      expect(() => extractAnnotations(line)).toThrow("needs its own /// line");
+    }
+  });
+
+  test("allows text after a hide annotation and anything in code", () => {
+    expect(extractAnnotations("@prismatype.hide: internal").isHidden).toBe(true);
+    expect(() =>
+      extractAnnotations('@prismatype.options{description: "see @prismatype.hide"}'),
+    ).not.toThrow();
+  });
+});
