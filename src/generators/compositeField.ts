@@ -8,16 +8,9 @@ import { makeObject } from "./wrappers/object";
 import { wrapWithOptional } from "./wrappers/optional";
 
 /**
- * MongoDB composite types (`type` blocks) are exposed through
- * `datamodel.types`. Structurally a composite type is just a `DMMF.Model` with
- * no id and no relations, and a model references one through a `kind: "object"`
- * field whose `type` is the composite's name and which carries no
- * `relationName` (a real relation always has one).
- *
- * prismatype inlines composite types at their use sites (rather than emitting a
- * separate importable schema), mirroring how the relations generator inlines a
- * related model's plain schema. This module builds the inlined `Type.Object`
- * string for each composite type and resolves a model field to it.
+ * MongoDB composite types (`type` blocks) arrive in `datamodel.types`, shaped
+ * like models without an id or relations. They get no schema of their own: this
+ * module builds the object that is inlined into each field using them.
  */
 
 /** True when a field references a composite type rather than a model relation. */
@@ -39,12 +32,9 @@ export function isRelationField(
 /**
  * Builds a `name -> inlined Type.Object(...)` map for every composite type.
  *
- * Composite types may nest other composite types, so this resolves them
- * together: a field whose type is another composite is inlined by looking it up
- * in the map being built. Types are processed so that a dependency is available
- * before the composite that uses it; any still-unresolved reference (e.g. a
- * cycle) is skipped, matching how the relations generator drops fields it can't
- * resolve.
+ * Composite types can contain each other, so each is built once the ones it uses
+ * are. Those that refer to each other in a cycle can't be inlined and are left
+ * out, as is a field that refers to its own type.
  *
  * The input models need schemas of their own (see `mode`), because annotations
  * can hide fields from them and fields that Prisma fills in become optional.
@@ -57,9 +47,8 @@ export function buildCompositeSchemas(
   const compositeTypeNames = new Set(types.map((t) => t.name));
   const schemas = new Map<string, string>();
 
-  // Resolve iteratively: each pass emits every composite whose composite-type
-  // dependencies are already resolved. Repeat until a pass makes no progress,
-  // which leaves genuinely cyclic composites unresolved (and thus skipped).
+  // Each pass builds the types that are ready. A pass without progress means
+  // that only cycles are left.
   let remaining = [...types];
   while (remaining.length > 0) {
     const stillUnresolved: DMMF.Model[] = [];

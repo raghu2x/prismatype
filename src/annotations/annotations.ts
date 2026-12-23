@@ -25,12 +25,7 @@ const annotationKeys: { type: Annotation["type"]; keys: string[] }[] = [
   },
   {
     type: "HIDDEN_INPUT",
-    keys: [
-      // we need to use input.hide instead of hide.input because the latter is a substring of input.hidden
-      // and will falsely match
-      "@prismatype.input.hide",
-      "@prismatype.input.hidden",
-    ],
+    keys: ["@prismatype.input.hide", "@prismatype.input.hidden"],
   },
   {
     type: "HIDDEN",
@@ -107,7 +102,7 @@ export function extractAnnotations(input: DMMF.Field["documentation"]): Annotati
         });
       } else if (annotationKey.type === "TYPE_OVERWRITE") {
         if (!line.startsWith(`${annotationKey.keys[0]}=`)) {
-          throw new Error("Invalid syntax, expected = after prismatype.type");
+          throw new Error("Invalid syntax, expected = after prismatype.typeOverwrite");
         }
 
         annotations.push({

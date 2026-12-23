@@ -9,6 +9,6 @@ export function makeComposite(inputModels: string[], additionalProperties?: stri
     ? `{additionalProperties: ${additionalProperties}}`
     : generateTypeboxOptions();
 
-  // typebox >= 1.0 has no Type.Composite, Evaluate(Intersect) produces the same flattened object
+  // TypeBox 1.x has no `Type.Composite`; this produces the same flattened object.
   return `${config.typeboxImportVariableName}.Evaluate(${config.typeboxImportVariableName}.Intersect([${models}]), ${options})\n`;
 }

@@ -16,9 +16,8 @@ import { type Change, migratePackageJson, migrateSchema, migrateSourceImports } 
  */
 
 /**
- * Version range written into package.json for prismatype: the version doing the
- * migration, since the options it writes are the ones that version knows.
- * TypeBox is left to the user, so nothing else is added.
+ * Version range written into package.json: the version doing the migration,
+ * since the options it writes are the ones that version knows.
  */
 const ADDED_VERSIONS = { prismatype: `^${version}` };
 

@@ -8,9 +8,9 @@ import { resetConfig } from "./helpers";
 
 /**
  * Full-output snapshot tests. For a given config, these run the whole pipeline
- * over the maximal `richSchema` fixture and snapshot *every* generated file —
- * models, the shared enums file, the `__nullable__` / `__transformDate__`
- * helpers and the barrel — by reading the entire output directory rather than a
+ * over the maximal `richSchema` fixture and snapshot *every* generated file
+ * (models, the shared enums file, the `__nullable__` / `__transformDate__`
+ * helpers and the barrel) by reading the entire output directory rather than a
  * hand-picked list. That means a new emitted file, a dropped file, or any diff
  * inside a file that a targeted assertion would miss all show up here.
  *
