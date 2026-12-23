@@ -54,6 +54,9 @@ See [Upgrading to v2](docs/guide/upgrading-to-v2.md) for how to update an existi
 - **Breaking:** `deriveDbStringConstraints` is now on by default, so input models reject strings
   longer than their `@db.VarChar(n)` or `@db.Char(n)` column. Set it to `false` for the old
   behaviour.
+- **Breaking:** a misspelled `@prismatype.` annotation, or one that is not at the start of its
+  own `///` line, now stops `prisma generate` with an error. It used to become part of the
+  description, so a field meant to be hidden stayed visible.
 
 ### Fixed
 

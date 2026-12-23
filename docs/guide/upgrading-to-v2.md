@@ -58,7 +58,8 @@ generator prismatype {
 ```
 
 Any option PrismaType doesn't know now stops `prisma generate` with an error, so a misspelled
-option that was ignored before may show up here.
+option that was ignored before may show up here. The same goes for misspelled
+[annotations](/guide/annotations), and for ones that share a line with other text.
 
 ## 3. Regenerate
 

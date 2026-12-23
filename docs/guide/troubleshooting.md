@@ -58,12 +58,11 @@ so a composite field appears inside the model's `Plain` schema rather than as an
 importable `Address`-style export. This is intentional; there is no separate file to
 import.
 
-## An annotation is being ignored
+## `Unknown annotation` / `Each annotation needs its own /// line`
 
-Each annotation must be on its **own** `///` line; you cannot combine multiple annotations
-on one line. Also confirm the directive spelling against the
-[Annotations](/guide/annotations) reference. Any `///` line that isn't a recognized
-annotation is treated as the field's `description` instead.
+Check the spelling against the [Annotations](/guide/annotations) reference, and put each
+annotation at the start of its **own** `///` line, apart from other annotations and from the
+description.
 
 ## Generated names clash with other symbols
 
