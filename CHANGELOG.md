@@ -5,7 +5,7 @@ All notable changes to PrismaType are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.0.0] - 2026-12-23
 
 See [Upgrading to v2](docs/guide/upgrading-to-v2.md) for how to update an existing project.
 
@@ -240,6 +240,8 @@ validation (`Value.Check`) and compile-time types (`Static`).
   `allowRecursion`, `useJsonTypes`, `additionalProperties`, and a configurable
   TypeBox import variable name. All options are validated with a TypeBox schema.
 
+[2.0.0]: https://github.com/raghu2x/prismatype/releases/tag/v2.0.0
+[1.2.2]: https://github.com/raghu2x/prismatype/releases/tag/v1.2.2
 [1.2.1]: https://github.com/raghu2x/prismatype/releases/tag/v1.2.1
 [1.2.0]: https://github.com/raghu2x/prismatype/releases/tag/v1.2.0
 [1.1.0]: https://github.com/raghu2x/prismatype/releases/tag/v1.1.0
