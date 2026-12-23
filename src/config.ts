@@ -158,18 +158,42 @@ function assertKnownOptions(input: object) {
   );
 }
 
+/** Says which values an option accepts. */
+function describeValues(option: string): string {
+  switch (option) {
+    case "inputModelOmit":
+      return 'a list of "id", "createdAt", "updatedAt" and "foreignKeys"';
+    case "additionalFieldsPlain":
+      return "a list of strings";
+    case "useJsonTypes":
+      return 'true, false or "transformer"';
+    case "additionalProperties":
+    case "deriveDbStringConstraints":
+    case "inputModel":
+    case "logicalOperators":
+      return "true or false";
+    default:
+      return "a string";
+  }
+}
+
 export function setConfig(input: object) {
   assertKnownOptions(input);
 
-  try {
-    Value.Default(configSchema, input);
-    config = Value.Decode(configSchema, Value.Convert(configSchema, input));
-    Object.freeze(config);
-  } catch (error) {
-    console.error(Value.Errors(configSchema, input)[0]);
-    throw error;
+  const values = Value.Convert(configSchema, Value.Default(configSchema, input));
+  const [error] = Value.Errors(configSchema, values);
+  if (error) {
+    // Points into the value, e.g. "/inputModelOmit/0".
+    const option = error.instancePath.split("/")[1] ?? "";
+    const value = JSON.stringify((values as Record<string, unknown>)[option]);
+    throw new Error(
+      `Invalid value for prismatype option "${option}": ${value}.\nExpected ${describeValues(option)}.`,
+    );
   }
+
+  config = Object.freeze(Value.Decode(configSchema, values));
 }
+
 export function getConfig() {
   return config;
 }
