@@ -1,10 +1,9 @@
-import { exists, rm } from "node:fs/promises";
+import { rm } from "node:fs/promises";
 
-if (await exists("./dist")) {
-  await rm("./dist", { force: true, recursive: true });
-}
+await rm("./dist", { force: true, recursive: true });
 
-const output = await Bun.build({
+// Throws when the build fails.
+await Bun.build({
   entrypoints: ["./src/cli.ts"],
   outdir: "./dist",
   target: "node",
@@ -14,8 +13,4 @@ const output = await Bun.build({
   external: ["oxfmt", "typebox"],
 });
 
-if (!output.success) {
-  console.error(output.logs);
-} else {
-  console.info("Built successfully!");
-}
+console.info("Built successfully!");
