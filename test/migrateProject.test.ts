@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { join } from "node:path";
+import { version } from "../package.json";
 import { formatReport, migrateProject, runMigrateCli } from "../src/migrate/index";
 import { createTempProject, PRISMABOX_SCHEMA, type TempProject } from "./fixtures/project";
 
@@ -346,4 +347,15 @@ describe("runMigrateCli", () => {
     expect(await runMigrateCli(["--cwd", project.dir])).toBe(1);
     expect(await project.read("prisma/schema.prisma")).toBe(PRISMABOX_SCHEMA);
   });
+});
+
+test("adds the running version of prismatype", async () => {
+  project = await createTempProject({
+    "prisma/schema.prisma": PRISMABOX_SCHEMA,
+    "package.json": '{ "devDependencies": { "prismabox": "1.0.0" } }',
+  });
+  await migrateProject({ cwd: project.dir, force: true, dryRun: false });
+
+  const manifest = JSON.parse(await project.read("package.json"));
+  expect(manifest.devDependencies).toEqual({ prismatype: `^${version}` });
 });
