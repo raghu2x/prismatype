@@ -23,6 +23,11 @@ export function processPlain(
   return processedPlain;
 }
 
+/** Whether Prisma fills in the field itself when it is left out on create. */
+function isOptionalOnCreate(field: DMMF.Field) {
+  return !field.isRequired || field.hasDefaultValue || field.isList || field.isUpdatedAt === true;
+}
+
 export function stringifyPlain(
   data: DMMF.Model,
   processedEnums: ProcessedModel[],
@@ -117,23 +122,12 @@ export function stringifyPlain(
         stringifiedType = wrapWithArray(stringifiedType);
       }
 
-      let madeOptional = false;
-
       if (!field.isRequired) {
         stringifiedType = wrapWithNullable(stringifiedType);
       }
 
-      if (
-        isInputModelUpdate ||
-        (isInputModelCreate && !field.isRequired && !field.hasDefaultValue)
-      ) {
+      if (isInputModelUpdate || (isInputModelCreate && isOptionalOnCreate(field))) {
         stringifiedType = wrapWithOptional(stringifiedType);
-        madeOptional = true;
-      }
-
-      if (!madeOptional && field.hasDefaultValue && (isInputModelCreate || isInputModelUpdate)) {
-        stringifiedType = wrapWithOptional(stringifiedType);
-        madeOptional = true;
       }
 
       return `${field.name}: ${stringifiedType}`;

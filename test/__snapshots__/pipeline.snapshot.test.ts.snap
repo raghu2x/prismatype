@@ -667,7 +667,7 @@ export const AccountPlainInputCreate = Type.Object(
     avatar: Type.Refine(Type.Unsafe<Uint8Array>({}), (value) => value instanceof Uint8Array),
     role: Role,
     status: Type.Optional(__nullable__(Status)),
-    tags: Type.Array(Type.String(), { additionalProperties: false }),
+    tags: Type.Optional(Type.Array(Type.String(), { additionalProperties: false })),
     bio: Type.Optional(__nullable__(Type.String())),
     nickname: Type.Optional(
       __nullable__(Type.String({ maxLength: 32, description: \`The display name.\` })),
@@ -2983,7 +2983,7 @@ export const AccountPlainInputCreate = Type.Object(
     avatar: Type.Refine(Type.Unsafe<Uint8Array>({}), (value) => value instanceof Uint8Array),
     role: Role,
     status: Type.Optional(__nullable__(Status)),
-    tags: Type.Array(Type.String(), { additionalProperties: false }),
+    tags: Type.Optional(Type.Array(Type.String(), { additionalProperties: false })),
     bio: Type.Optional(__nullable__(Type.String())),
     nickname: Type.Optional(
       __nullable__(Type.String({ maxLength: 32, description: \`The display name.\` })),

@@ -85,6 +85,17 @@ describe("processPlainInputCreate", () => {
     expect(out).toContain("id:");
   });
 
+  test("lists and @updatedAt fields are optional, as in Prisma", () => {
+    resetConfig({ inputModel: true, inputModelOmit: [] });
+    const post = model("Post", [
+      field({ name: "tags", type: "String", isList: true }),
+      field({ name: "updatedAt", type: "DateTime", isUpdatedAt: true }),
+    ]);
+    const out = stringifyPlain(post, [], true, false);
+    expect(out).toContain("tags: Type.Optional(");
+    expect(out).toContain("updatedAt: Type.Optional(");
+  });
+
   test("keeps an id without a default, which Prisma needs, but only on create", () => {
     resetConfig({ inputModel: true });
     const country = model("Country", [field({ name: "code", type: "String", isId: true })]);
