@@ -144,7 +144,7 @@ export function stringifyWhereUnique(data: DMMF.Model, processedEnums: Processed
 
 function AND_OR_NOT(reference: string) {
   const self = `${getConfig().typeboxImportVariableName}.Ref("${reference}")`;
-  return `AND: ${getConfig().typeboxImportVariableName}.Union([${self}, ${wrapWithArray(self)}]),
-	NOT: ${getConfig().typeboxImportVariableName}.Union([${self}, ${wrapWithArray(self)}]),
-	OR: ${wrapWithArray(self)}`;
+  const list = wrapWithArray(self);
+  const oneOrMore = `${getConfig().typeboxImportVariableName}.Union([${self}, ${list}])`;
+  return `AND: ${oneOrMore},NOT: ${oneOrMore},OR: ${list}`;
 }

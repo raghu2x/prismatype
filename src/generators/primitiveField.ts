@@ -17,8 +17,7 @@ const PrimitiveFields = [
 export type PrimitivePrismaFieldType = (typeof PrimitiveFields)[number];
 
 export function isPrimitivePrismaFieldType(str: string): str is PrimitivePrismaFieldType {
-  // oxlint-disable-next-line typescript/no-explicit-any -- we want to check if the string is a valid primitive field
-  return PrimitiveFields.includes(str as any);
+  return (PrimitiveFields as readonly string[]).includes(str);
 }
 
 export function stringifyPrimitiveType({

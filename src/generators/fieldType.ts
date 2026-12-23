@@ -15,19 +15,12 @@ export function isOptionalOnCreate(field: DMMF.Field) {
 /**
  * Maps a single Prisma field to its base TypeBox type string.
  *
- * This is the shared core reused by the plain, where and where-unique
- * generators. It resolves, in order:
- *   1. a `@prismatype.typeOverwrite=` annotation (used verbatim),
- *   2. a primitive scalar via `stringifyPrimitiveType`,
- *   3. an enum reference via its exported name.
+ * It is the type set with `@prismatype.typeOverwrite`, or else that of the
+ * scalar or enum. Returns `undefined` for relations and composite types.
+ * Callers take care of lists, `null`, optional and hidden fields.
  *
- * Returns `undefined` for relation fields (anything that is neither a
- * primitive nor a known enum). Callers own list wrapping, nullability,
- * optionality and hidden-field filtering.
- *
- * `isInput` marks calls originating from the input models (InputCreate /
- * InputUpdate). Only those calls derive DB-native constraints (e.g. a
- * `maxLength` from `@db.VarChar(n)`) when `deriveDbStringConstraints` is on.
+ * `isInput` is set for the input models. Only those get a `maxLength` from the
+ * native type of the column (see `deriveDbStringConstraints`).
  */
 export function stringifyFieldType(
   field: DMMF.Field,
@@ -42,8 +35,6 @@ export function stringifyFieldType(
   if (overwrittenType) return overwrittenType;
 
   if (isPrimitivePrismaFieldType(field.type)) {
-    // Derive DB-native constraints only for input models, only when enabled,
-    // and never for overwritten types (handled by the early return above).
     const maxLength =
       isInput && getConfig().deriveDbStringConstraints ? deriveNativeMaxLength(field) : undefined;
 

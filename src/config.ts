@@ -41,28 +41,27 @@ const configSchema = Type.Object(
      */
     output: Type.String(),
     /**
-     * The name of the variable to import the Type from typebox
+     * The name under which TypeBox is imported
      */
     typeboxImportVariableName: Type.String({ default: "Type" }),
     /**
-     * The name of the dependency to import the Type from. Defaults to the
-     * unscoped "typebox" package (TypeBox >= 1.0). Change this to import from a
-     * re-export (e.g. "elysia") that exposes the same TypeBox 1.x API.
+     * The package TypeBox is imported from. Can be one that re-exports the
+     * TypeBox 1.x API, e.g. "elysia".
      */
     typeboxImportDependencyName: Type.String({ default: "typebox" }),
     /**
-     * Whether to allow additional properties in the generated schemas
+     * Whether the generated object schemas accept keys they don't declare
      */
     additionalProperties: Type.Boolean({ default: false }),
     /**
-     * Whether to generate the input models
+     * Whether to generate the InputCreate and InputUpdate schemas
      */
     inputModel: Type.Boolean({ default: false }),
     /**
      * Which kinds of fields to leave out of the input models: the `@id` field
-     * (kept in InputCreate when it has no default),
-     * a `createdAt` field with a default, `@updatedAt` fields, and the foreign
-     * keys listed in `@relation(fields: [...])`
+     * (kept in InputCreate when it has no default), a `createdAt` field with a
+     * default, `@updatedAt` fields, and the foreign keys listed in
+     * `@relation(fields: [...])`
      */
     inputModelOmit: Type.Array(Type.Enum(["id", "createdAt", "updatedAt", "foreignKeys"]), {
       default: ["id", "createdAt", "updatedAt", "foreignKeys"],
@@ -86,11 +85,12 @@ const configSchema = Type.Object(
       default: false,
     }),
     /**
-     * What file extension, if any, to add to src file imports. Set to ".js" to support nodenext module resolution
+     * File extension to add to imports between generated files. Set to ".js"
+     * to support nodenext module resolution.
      */
     importFileExtension: Type.String({ default: "" }),
     /**
-     * The prefix to add to exported types
+     * Prefix of the name of every exported schema
      */
     exportedTypePrefix: Type.String({ default: "" }),
     /**

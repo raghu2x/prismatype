@@ -63,8 +63,8 @@ export function readRootOutput(dir: string, name: string) {
  * Reads every generated file in the output directory into a name->contents
  * map, sorted by filename for stable snapshots. Recurses into the `models/`
  * subdirectory so per-model files show up as `models/<Name>.ts`. Reading the
- * whole tree (rather than a hand-picked list) guarantees no emitted file —
- * model, enum, helper or the model barrel — is silently left out of a snapshot.
+ * whole tree (rather than a hand-picked list) guarantees no emitted file
+ * (model, enum, helper or the model barrel) is silently left out of a snapshot.
  */
 export async function readAllOutputs(dir: string): Promise<Record<string, string>> {
   const out: Record<string, string> = {};

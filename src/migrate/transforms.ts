@@ -242,11 +242,8 @@ export function migrateImportSpecifier(
 ): string | undefined {
   const anchors = typeof outputAnchors === "string" ? [outputAnchors] : Array.from(outputAnchors);
 
-  // Try every known anchor and keep the longest match. A tsconfig alias that
-  // points straight at the output dir (e.g. "@prismabox" -> generated/prismabox)
-  // has no leading segment, so `(?:^|/)` must be able to match at position 0;
-  // preferring the longest prefix keeps "@generated/prismabox" from being
-  // matched on the shorter bare "prismabox" anchor alone.
+  // An alias of the output directory itself (e.g. "@prismabox") has nothing in
+  // front of it, hence the `^` in `(?:^|/)`.
   let prefix: string | undefined;
   let rest: string | undefined;
 
@@ -464,9 +461,7 @@ export function mergeDuplicateImports(content: string): TransformResult {
  * on (and at which version) is the user's call, so the codemod neither removes
  * `@sinclair/typebox` nor installs `typebox`.
  *
- * Operates on the raw text so key order, indentation, and any comments-free
- * formatting the user has are preserved as much as JSON round-tripping allows.
- * Returns the new manifest text plus the list of changes.
+ * Keeps the order of the fields and the indentation.
  */
 export function migratePackageJson(
   content: string,

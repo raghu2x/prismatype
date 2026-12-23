@@ -8,15 +8,15 @@ import { datamodelEnum, field, model } from "./dmmf";
  * behaviour tests, this one trades readability for coverage:
  *
  *  - every Prisma scalar (Int, BigInt, Float, Decimal, String, Boolean,
- *    DateTime, Json, Bytes) so `primitiveField.ts` is fully exercised — and,
+ *    DateTime, Json, Bytes) so `primitiveField.ts` is fully exercised, and,
  *    combined with the `useJsonTypes` config variants, so DateTime's three
  *    branches (Refine / formatted string / __transformDate__ codec) are all
  *    snapshotted;
  *  - a list scalar and a nullable scalar (array + __nullable__ wrappers);
  *  - `@default`/`@updatedAt`/id/foreign-key fields so the input-model
- *    ignore-* filtering is visible;
- *  - the three annotation kinds that change output — `@prismatype.hide`,
- *    `@prismatype.options{...}`, `@prismatype.typeOverwrite=` — plus a plain
+ *    `inputModelOmit` filtering is visible;
+ *  - the three annotation kinds that change output (`@prismatype.hide`,
+ *    `@prismatype.options{...}`, `@prismatype.typeOverwrite=`), plus a plain
  *    `///` description;
  *  - length-bearing native column types (`@db.VarChar(n)`, `@db.Char(n)`) so
  *    the input-only `deriveDbStringConstraints` snapshot pins the derived
