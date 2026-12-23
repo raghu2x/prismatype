@@ -113,6 +113,12 @@ See [Upgrading to v2](docs/guide/upgrading-to-v2.md) for how to update an existi
   `output`. It pinned `./prisma/prismabox`, which Prisma resolves from the schema's folder, so the
   files moved to `prisma/prisma/prismabox` and imports of the old folder were not updated.
 
+## [1.2.2] - 2026-08-28
+
+### Changed
+
+- Updated dependencies. The generated schemas and the options are the same as in 1.2.1.
+
 ## [1.2.1] - 2026-08-12
 
 ### Fixed

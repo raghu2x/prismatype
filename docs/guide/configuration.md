@@ -20,7 +20,7 @@ generator prismatype {
 - **Type:** `string`
 - **Default:** `./prismatype`
 
-Directory the generated files are written to.
+Directory the generated files are written to, relative to the folder of your schema.
 
 ::: danger
 This directory is **wiped and recreated on every generate**. Point it at a folder that
@@ -42,8 +42,8 @@ different name.
 - **Type:** `string`
 - **Default:** `"typebox"`
 
-The package the TypeBox import comes from. Defaults to the unscoped `typebox` package
-(TypeBox >= 1.0). Point this at a package that re-exports the TypeBox 1.x API (e.g.
+The package the TypeBox import comes from. Defaults to the unscoped `typebox` package.
+Point this at a package that re-exports the TypeBox 1.x API (e.g.
 `"elysia"`) if you don't want to import from `typebox` directly. See
 [Using the Schemas](/guide/usage#use-with-frameworks).
 
@@ -103,10 +103,11 @@ with tooling that only supports JSON primitives:
 
 - `false`: off; native types are used. `BigInt` accepts a `bigint` or an integer, and
   `Decimal` accepts a Prisma `Decimal` or a number.
-- `true`: such types are emitted as a formatted `string` (e.g. `Date` becomes a
-  `string`).
-- `"transformer"`: uses TypeBox codecs (`__transformDate__`) to accept native JS `Date`
-  values but transform them to strings on processing.
+- `true`: such types are emitted as a formatted `string` (a `DateTime` becomes a `string`
+  with `format: "date-time"`).
+- `"transformer"`: uses TypeBox codecs (`__transformDate__`), which validate the string.
+  `Value.Decode` turns it into a JS `Date`, and `Value.Encode` turns a `Date` back into a
+  string.
 
 `Bytes` follows the same option: a `Uint8Array` by default, a base64 `string` with `true`,
 and a codec between the two with `"transformer"`.
@@ -127,8 +128,8 @@ Disabling it reduces generated code size.
 - **Type:** `string[]`
 - **Default:** _none_
 
-Extra fields to inject into the plain generated schemas. Each entry must be a valid field
-string in the context where it is used.
+Extra fields to add to the `Plain` schema of every model, and so to the full model schema. The
+input models don't get them. Each entry is the TypeScript source of a field.
 
 ```prisma
 generator prismatype {

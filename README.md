@@ -9,7 +9,7 @@ Generate versatile [TypeBox](https://github.com/sinclairzx81/typebox) schemas fr
 [Prisma](https://github.com/prisma) schema, as part of `prisma generate`.
 
 The output is plain TypeBox, so you validate at runtime with `Value.Check` and derive
-compile-time types with `Static` — from a single source of truth.
+compile-time types with `Static`, from a single source of truth.
 
 ## Requirements
 
@@ -46,7 +46,10 @@ directory, plus a shared `enums.ts`, a `model.ts` re-export, and the `__nullable
 `__transformDate__` helpers at the output root.
 
 > ⚠️ The output directory is **wiped and recreated on every generate**. Point `output` at
-> a folder that PrismaType fully owns — don't keep hand-written files there.
+> a folder that PrismaType fully owns. If it contains
+> anything else, `prisma generate` stops with an error and leaves it untouched.
+
+Upgrading from version 1? See [Upgrading to v2](https://prismatype.netlify.app/guide/upgrading-to-v2).
 
 ## Documentation
 
