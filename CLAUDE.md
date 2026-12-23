@@ -37,9 +37,8 @@ Manual verification is still useful for whole-schema output: change code, `bun r
 `generatorHandler.onGenerate` is the entry point. Per generate run it:
 
 1. `setConfig()` from the generator block (merged with the resolved `output` path)
-2. `prepareOutput()` (`src/output.ts`) wipes and recreates the output directory, refusing if it holds files prismatype did not generate
-3. calls each `process*` generator, collecting their returned `ProcessedModel[]` arrays into a single `Collections` object (input-model generators are only run when `inputModel` is set; otherwise their entries default to `[]`)
-4. `write(collections)` flushes everything to disk
+2. calls each `process*` generator, collecting their returned `ProcessedModel[]` arrays into a single `Collections` object (input-model generators are only run when `inputModel` is set; otherwise their entries default to `[]`)
+3. `write(collections)` assembles and formats every file, then lets `prepareOutput()` (`src/output.ts`) wipe the output directory (refusing if it holds files prismatype did not generate), then writes. Emptying the directory last keeps the previous output when generation fails
 
 ### Two-phase generator pattern (important)
 

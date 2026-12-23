@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { getConfig, MODEL_BARREL_FILE_NAME, MODELS_DIR_NAME } from "./config";
 import { format } from "./format";
 import { type Collections, mapAllModelsForWrite } from "./model";
+import { prepareOutput } from "./output";
 
 /**
  * Builds the root-level `model.ts` barrel that re-exports every generated model
@@ -17,25 +18,26 @@ function generateModelBarrelFile(modelNames: string[]) {
     .join("\n");
 }
 
+/**
+ * Writes the generated files. Everything is assembled and formatted before the
+ * output directory is emptied, so a failure leaves the previous output intact.
+ */
 export async function write(collections: Collections) {
   const { models, root } = mapAllModelsForWrite(collections);
   const output = getConfig().output;
-  const modelsDir = join(output, MODELS_DIR_NAME);
 
-  await mkdir(modelsDir, { recursive: true });
+  const files = await Promise.all(
+    [
+      ...Array.from(
+        models,
+        ([name, content]) => [`${MODELS_DIR_NAME}/${name}.ts`, content] as const,
+      ),
+      ...Array.from(root, ([name, content]) => [`${name}.ts`, content] as const),
+      [`${MODEL_BARREL_FILE_NAME}.ts`, generateModelBarrelFile([...models.keys()])] as const,
+    ].map(async ([path, content]) => ({ path, content: await format(content) })),
+  );
 
-  const modelEntries = Array.from(models.entries());
-  const rootEntries = Array.from(root.entries());
-
-  return Promise.all([
-    ...modelEntries.map(async ([name, content]) => {
-      return writeFile(join(modelsDir, `${name}.ts`), await format(content));
-    }),
-    ...rootEntries.map(async ([name, content]) => {
-      return writeFile(join(output, `${name}.ts`), await format(content));
-    }),
-    format(generateModelBarrelFile(modelEntries.map(([name]) => name))).then((content) =>
-      writeFile(join(output, `${MODEL_BARREL_FILE_NAME}.ts`), content),
-    ),
-  ]);
+  await prepareOutput(output);
+  await mkdir(join(output, MODELS_DIR_NAME), { recursive: true });
+  await Promise.all(files.map(({ path, content }) => writeFile(join(output, path), content)));
 }

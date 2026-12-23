@@ -78,6 +78,8 @@ See [Upgrading to v2](docs/guide/upgrading-to-v2.md) for how to update an existi
 - Conditions nested in `AND` / `OR` / `NOT` of a `WhereUnique` schema no longer need a
   unique key of their own.
 - `OrderBy` now includes enum fields.
+- A failed `prisma generate` no longer deletes the existing output; the folder is only emptied
+  once everything has been generated.
 
 ## [1.2.1] - 2026-08-12
 

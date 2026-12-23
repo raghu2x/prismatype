@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { prepareOutput } from "../src/output";
+import { field, model } from "./fixtures/dmmf";
 import { runPipeline, runPipelineOn } from "./fixtures/pipeline";
 import { resetConfig } from "./helpers";
 
@@ -57,6 +58,21 @@ describe("prepareOutput", () => {
 
     await prepareOutput(dir);
     expect(await readdir(dir)).toEqual([]);
+  });
+
+  test("keeps the earlier output when generating fails", async () => {
+    await runPipeline();
+    const broken = model("Post", [
+      field({ name: "id", type: "Int", documentation: "@prismatype.options(x)" }),
+    ]);
+    await expect(runPipelineOn([broken], [])).rejects.toThrow("Invalid syntax");
+    expect(existsSync(join(dir, "models/User.ts"))).toBe(true);
+  });
+
+  test("replaces the earlier output, dropping removed models", async () => {
+    await runPipeline();
+    await runPipelineOn([model("Tag", [field({ name: "id", type: "Int", isId: true })])], []);
+    expect(await readdir(join(dir, "models"))).toEqual(["Tag.ts"]);
   });
 
   test("refuses to delete anything else", async () => {
