@@ -1,11 +1,17 @@
 import type { DMMF } from "@prisma/generator-helper";
-import { extractAnnotations } from "../annotations/annotations";
+import {
+  extractAnnotations,
+  isHiddenIn,
+  isTypeOverwriteVariant,
+  type SchemaMode,
+} from "../annotations/annotations";
 import { generateTypeboxOptions } from "../annotations/options";
 import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
-import { stringifyFieldType } from "./fieldType";
+import { isOptionalOnCreate, stringifyFieldType } from "./fieldType";
 import { wrapWithArray } from "./wrappers/array";
 import { wrapWithNullable } from "./wrappers/nullable";
+import { wrapWithOptional } from "./wrappers/optional";
 
 /**
  * MongoDB composite types (`type` blocks) are exposed through
@@ -37,10 +43,14 @@ export function isCompositeTypeField(
  * before the composite that uses it; any still-unresolved reference (e.g. a
  * cycle) is skipped, matching how the relations generator drops fields it can't
  * resolve.
+ *
+ * The input models need schemas of their own (see `mode`), because annotations
+ * can hide fields from them and fields that Prisma fills in become optional.
  */
 export function buildCompositeSchemas(
   types: DMMF.Model[] | Readonly<DMMF.Model[]>,
   processedEnums: ProcessedModel[],
+  mode: SchemaMode = "output",
 ): Map<string, string> {
   const compositeTypeNames = new Set(types.map((t) => t.name));
   const schemas = new Map<string, string>();
@@ -68,7 +78,7 @@ export function buildCompositeSchemas(
 
       schemas.set(
         type.name,
-        stringifyCompositeType(type, processedEnums, compositeTypeNames, schemas),
+        stringifyCompositeType(type, processedEnums, compositeTypeNames, schemas, mode),
       );
       progressed = true;
     }
@@ -86,17 +96,19 @@ function stringifyCompositeType(
   processedEnums: ProcessedModel[],
   compositeTypeNames: ReadonlySet<string>,
   resolvedSchemas: Map<string, string>,
+  mode: SchemaMode,
 ): string {
   const annotations = extractAnnotations(data.documentation);
 
   const fields = data.fields
     .map((field) => {
       const fieldAnnotations = extractAnnotations(field.documentation);
-      if (fieldAnnotations.isHidden) return undefined;
+      if (isHiddenIn(fieldAnnotations, mode)) return undefined;
 
       let stringifiedType = isCompositeTypeField(field, compositeTypeNames)
-        ? resolvedSchemas.get(field.type)
-        : stringifyFieldType(field, fieldAnnotations, processedEnums);
+        ? (fieldAnnotations.annotations.find(isTypeOverwriteVariant)?.value ??
+          resolvedSchemas.get(field.type))
+        : stringifyFieldType(field, fieldAnnotations, processedEnums, mode !== "output");
 
       if (stringifiedType === undefined) return undefined;
 
@@ -106,6 +118,11 @@ function stringifyCompositeType(
 
       if (!field.isRequired) {
         stringifiedType = wrapWithNullable(stringifiedType);
+      }
+
+      // Prisma sets a composite as a whole, so on update it needs what create needs.
+      if (mode !== "output" && isOptionalOnCreate(field)) {
+        stringifiedType = wrapWithOptional(stringifiedType);
       }
 
       return `${field.name}: ${stringifiedType}`;

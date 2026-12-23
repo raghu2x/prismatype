@@ -1,9 +1,9 @@
 import type { DMMF } from "@prisma/generator-helper";
-import { extractAnnotations } from "../annotations/annotations";
+import { extractAnnotations, isTypeOverwriteVariant } from "../annotations/annotations";
 import { generateTypeboxOptions, getOwnAdditionalProperties } from "../annotations/options";
 import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
-import { stringifyFieldType } from "./fieldType";
+import { isOptionalOnCreate, stringifyFieldType } from "./fieldType";
 import { wrapWithArray } from "./wrappers/array";
 import { wrapWithNullable } from "./wrappers/nullable";
 import { wrapWithOptional } from "./wrappers/optional";
@@ -31,11 +31,6 @@ export function toProcessedModel(data: DMMF.Model, stringRepresentation: string)
     stringRepresentation,
     ...(additionalProperties && { additionalProperties }),
   };
-}
-
-/** Whether Prisma fills in the field itself when it is left out on create. */
-function isOptionalOnCreate(field: DMMF.Field) {
-  return !field.isRequired || field.hasDefaultValue || field.isList || field.isUpdatedAt === true;
 }
 
 export function stringifyPlain(
@@ -112,11 +107,17 @@ export function stringifyPlain(
       // INPUT MODEL FILTERS END
       // ===============================
 
+      const compositeSchema =
+        field.kind === "object" ? compositeSchemas.get(field.type) : undefined;
+      const compositeType =
+        compositeSchema &&
+        (annotations.annotations.find(isTypeOverwriteVariant)?.value ?? compositeSchema);
+
       // A MongoDB composite-type field inlines the composite's object; anything
       // else resolves to a scalar/enum. Both then flow through the same list /
       // nullability / optionality wrapping below.
       let stringifiedType =
-        (field.kind === "object" ? compositeSchemas.get(field.type) : undefined) ??
+        compositeType ??
         stringifyFieldType(
           field,
           annotations,

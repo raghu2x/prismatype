@@ -161,6 +161,22 @@ export function extractAnnotations(input: DMMF.Model["fields"][number]["document
   };
 }
 
+/** Which schema a field is generated for: the plain model or one of its input models. */
+export type SchemaMode = "output" | "create" | "update";
+
+/** Whether an annotation hides the model or field from the schema of `mode`. */
+export function isHiddenIn(
+  annotations: ReturnType<typeof extractAnnotations>,
+  mode: SchemaMode,
+): boolean {
+  return (
+    annotations.isHidden ||
+    (mode !== "output" && annotations.isHiddenInput) ||
+    (mode === "create" && annotations.isHiddenInputCreate) ||
+    (mode === "update" && annotations.isHiddenInputUpdate)
+  );
+}
+
 export function isHidden(annotations: Annotation[]): boolean {
   return annotations.some((a) => a.type === "HIDDEN");
 }
