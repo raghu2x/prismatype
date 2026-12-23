@@ -305,6 +305,14 @@ describe("readTsconfigAliases", () => {
     expect(readTsconfigAliases(tsconfig, outputs).has("@prismabox")).toBe(true);
   });
 
+  test("is not confused by globs that look like comments", () => {
+    const tsconfig = `{
+  "compilerOptions": { "paths": { "@db/*": ["./generated/prismabox/*"], "@/*": ["./src/*"], } },
+  "include": ["src/**/*.ts", "**/*.d.ts"], /* note */ // "end"
+}`;
+    expect([...readTsconfigAliases(tsconfig, outputs)]).toEqual(["@db"]);
+  });
+
   test("returns nothing for an unparseable or path-less tsconfig", () => {
     expect(readTsconfigAliases("{ not json", outputs).size).toBe(0);
     expect(readTsconfigAliases('{"compilerOptions":{}}', outputs).size).toBe(0);

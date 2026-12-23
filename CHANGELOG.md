@@ -97,6 +97,8 @@ See [Upgrading to v2](docs/guide/upgrading-to-v2.md) for how to update an existi
 - Enums are imported again when `exportedTypePrefix` contains a `$`.
 - An enum or model named `Type` now stops `prisma generate` with an error that explains the fix,
   instead of generating code that does not compile.
+- `prismatype migrate` finds path aliases again when the tsconfig contains globs such as
+  `src/**/*.ts`.
 
 ## [1.2.1] - 2026-08-12
 

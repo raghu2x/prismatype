@@ -138,6 +138,25 @@ function normalise(value: string): string {
     .replace(/\/$/, "");
 }
 
+type CompilerOptions = { baseUrl?: string; paths?: Record<string, string[]> };
+
+/**
+ * Parses the `compilerOptions` of a tsconfig, which may contain comments and
+ * trailing commas. Strings are matched first and kept, because path patterns
+ * such as `"@/*"` contain what looks like comment markers.
+ */
+function parseTsconfig(tsconfig: string): CompilerOptions | undefined {
+  const json = tsconfig
+    .replaceAll(/("(?:\\.|[^"\\])*")|\/\*[\s\S]*?\*\/|\/\/.*$/gm, "$1")
+    .replaceAll(/("(?:\\.|[^"\\])*")|,(?=\s*[}\]])/g, "$1");
+
+  try {
+    return (JSON.parse(json) as { compilerOptions?: CompilerOptions }).compilerOptions;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Collects tsconfig path aliases that resolve into one of the generated output
  * directories, so imports written through an alias are rewritten too.
@@ -155,9 +174,6 @@ function normalise(value: string): string {
  * alias is the output root itself, so matching on the output directory's name
  * alone never sees it. Registering `@prismabox` as an additional anchor fixes
  * that.
- *
- * JSON with comments (tsconfig allows them) is tolerated by stripping comments
- * before parsing.
  */
 export function readTsconfigAliases(
   tsconfig: string,
@@ -165,21 +181,7 @@ export function readTsconfigAliases(
 ): Set<string> {
   const aliases = new Set<string>();
 
-  // Strip line and block comments, plus trailing commas, so JSON.parse accepts
-  // a typical tsconfig.
-  const stripped = tsconfig
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:"'\\])\/\/.*$/gm, "$1")
-    .replaceAll(/,(\s*[}\]])/g, "$1");
-
-  let parsed: { compilerOptions?: { paths?: Record<string, string[]> } };
-  try {
-    parsed = JSON.parse(stripped);
-  } catch {
-    return aliases;
-  }
-
-  const paths = parsed.compilerOptions?.paths;
+  const paths = parseTsconfig(tsconfig)?.paths;
   if (!paths) {
     return aliases;
   }
