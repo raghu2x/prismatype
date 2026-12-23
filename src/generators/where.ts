@@ -91,24 +91,20 @@ export function stringifyWhereUnique(data: DMMF.Model, processedEnums: Processed
 
   const uniqueCompositeFields = getCompoundKeys(data)
     .map(({ name: compositeName, fields }) => {
-      const fieldObjects = fields.map(
-        // oxlint-disable-next-line typescript/no-non-null-assertion -- this must exist
-        (f) => data.fields.find((field) => field.name === f)!,
-      );
+      const fieldObjects = fields.map((f) => data.fields.find((field) => field.name === f));
 
       const stringifiedFieldObjects = fieldObjects.map((f) => {
+        // Prisma does not pass on `Unsupported` fields, nor those inside a composite type.
+        if (!f) return undefined;
+
         const annotations = extractAnnotations(f.documentation);
         if (annotations.isHidden) return undefined;
 
         const stringifiedType = stringifyFieldType(f, annotations, processedEnums);
-        if (stringifiedType === undefined) {
-          throw new Error("Invalid type for unique composite generation");
-        }
-
-        return `${f.name}: ${stringifiedType}`;
+        return stringifiedType && `${f.name}: ${stringifiedType}`;
       });
 
-      // Prisma needs every member of the key, so it is unusable once one is hidden.
+      // Prisma needs every member of the key, so it is unusable once one is missing.
       if (stringifiedFieldObjects.includes(undefined)) return undefined;
 
       const compositeObject = `${

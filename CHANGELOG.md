@@ -107,6 +107,8 @@ See [Upgrading to v2](docs/guide/upgrading-to-v2.md) for how to update an existi
 - MongoDB composite types follow annotations everywhere: `@prismatype.typeOverwrite` works on
   fields that use one, and input models honour `input.hide` on their fields and no longer require
   fields that have a default.
+- `prisma generate` no longer crashes when a compound `@@unique` contains an `Unsupported(...)` field
+  or a field of a MongoDB composite type; the key is left out of `WhereUnique`.
 
 ## [1.2.1] - 2026-08-12
 
