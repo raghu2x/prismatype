@@ -120,7 +120,7 @@ model Post {
   });
 
   test("pins the previously-default output so import paths do not move", () => {
-    // prismabox defaults to ./prisma/prismabox, PrismaType to ./prisma/prismatype.
+    // prismabox defaults to ./prismabox, PrismaType to ./prismatype.
     // Without pinning, generated files would silently relocate.
     const input = `generator prismabox {
   provider = "prismabox"
@@ -128,8 +128,8 @@ model Post {
 
     const result = migrateSchema(input);
 
-    expect(result.content).toContain('output   = "./prisma/prismabox"');
-    expect(result.previousOutput).toBe("./prisma/prismabox");
+    expect(result.content).toContain('output   = "./prismabox"');
+    expect(result.previousOutput).toBe("./prismabox");
   });
 
   test("aligns the injected output line with the block's existing = column", () => {
@@ -141,7 +141,7 @@ model Post {
     const result = migrateSchema(input);
 
     // "provider   =" pads to column 13, so "output" must pad to match.
-    expect(result.content).toContain('  output     = "./prisma/prismabox"');
+    expect(result.content).toContain('  output     = "./prismabox"');
   });
 
   test("keeps a custom generator block name", () => {
