@@ -53,6 +53,25 @@ model Post {
 }`);
   });
 
+  test("handles braces inside option values and comments", () => {
+    const { content } = migrateSchema(`generator prismabox {
+  provider = "prismabox"
+  output = "./out"
+  // keep { this } and "that
+  ignoreIdOnInputModel = false
+  additionalFieldsPlain = ["x: Type.Object({})"]
+  allowRecursion = false
+}`);
+    expect(content).toBe(`generator prismatype {
+  provider = "prismatype"
+  output = "./out"
+  // keep { this } and "that
+  additionalFieldsPlain = ["x: Type.Object({})"]
+  logicalOperators = false
+  inputModelOmit = ["createdAt", "updatedAt", "foreignKeys"]
+}`);
+  });
+
   test("removes the options that rename helpers", () => {
     const { content } = migrateSchema(`generator prismabox {
   provider = "prismabox"
