@@ -19,6 +19,25 @@ export function processWhere(
   return processModels(models, (m) => stringifyWhere(m, processedEnums));
 }
 
+/** Lists `name: type` for each field that can be filtered on. */
+function stringifyFilterFields(
+  fields: readonly DMMF.Field[],
+  processedEnums: ProcessedModel[],
+  isNullable: (field: DMMF.Field) => boolean,
+): string[] {
+  return fields.flatMap((field) => {
+    const annotations = extractAnnotations(field.documentation);
+    if (annotations.isHidden) return [];
+
+    let stringifiedType = stringifyFieldType(field, annotations, processedEnums);
+    if (stringifiedType === undefined) return [];
+
+    if (field.isList) stringifiedType = wrapWithArray(stringifiedType);
+    if (isNullable(field)) stringifiedType = wrapWithNullable(stringifiedType);
+    return [`${field.name}: ${stringifiedType}`];
+  });
+}
+
 /**
  * Builds the filter object of a model. When `selfReference` is given, it also
  * gets the `AND` / `OR` / `NOT` operators, which refer to the filter object by
@@ -30,27 +49,8 @@ function stringifyWhereObject(
   selfReference?: string,
 ) {
   const modelAnnotations = extractAnnotations(data.documentation);
-  const fields = data.fields
-    .map((field) => {
-      const annotations = extractAnnotations(field.documentation);
-      if (annotations.isHidden) return undefined;
-
-      let stringifiedType = stringifyFieldType(field, annotations, processedEnums);
-      if (stringifiedType === undefined) return undefined;
-
-      if (field.isList) {
-        stringifiedType = wrapWithArray(stringifiedType);
-      }
-
-      // Prisma matches missing values with `null`.
-      if (!field.isRequired) {
-        stringifiedType = wrapWithNullable(stringifiedType);
-      }
-
-      return `${field.name}: ${stringifiedType}`;
-    })
-    .filter((x) => x) as string[];
-
+  // Prisma matches missing values with `null`.
+  const fields = stringifyFilterFields(data.fields, processedEnums, (f) => !f.isRequired);
   const logicalOperators = selfReference ? [AND_OR_NOT(selfReference)] : [];
 
   return wrapWithPartial(
@@ -121,43 +121,17 @@ export function stringifyWhereUnique(data: DMMF.Model, processedEnums: Processed
     })
     .filter((x) => x) as string[];
 
-  const allFields = data.fields
-    .map((field) => {
-      const annotations = extractAnnotations(field.documentation);
-      if (annotations.isHidden) return undefined;
-
-      let stringifiedType = stringifyFieldType(field, annotations, processedEnums);
-      if (stringifiedType === undefined) return undefined;
-
-      if (field.isList) {
-        stringifiedType = wrapWithArray(stringifiedType);
-      }
-
-      // Prisma matches missing values with `null`, except on unique fields here.
-      if (!field.isRequired && !field.isUnique) {
-        stringifiedType = wrapWithNullable(stringifiedType);
-      }
-
-      return `${field.name}: ${stringifiedType}`;
-    })
-    .filter((x) => x) as string[];
-
-  const uniqueFields = data.fields
-    .map((field) => {
-      const annotations = extractAnnotations(field.documentation);
-      if (annotations.isHidden) return undefined;
-      if (!field.isUnique && !field.isId) return undefined;
-
-      let stringifiedType = stringifyFieldType(field, annotations, processedEnums);
-      if (stringifiedType === undefined) return undefined;
-
-      if (field.isList) {
-        stringifiedType = wrapWithArray(stringifiedType);
-      }
-
-      return `${field.name}: ${stringifiedType}`;
-    })
-    .filter((x) => x) as string[];
+  const allFields = stringifyFilterFields(
+    data.fields,
+    processedEnums,
+    // Prisma matches missing values with `null`, except on unique fields here.
+    (f) => !f.isRequired && !f.isUnique,
+  );
+  const uniqueFields = stringifyFilterFields(
+    data.fields.filter((f) => f.isUnique || f.isId),
+    processedEnums,
+    () => false,
+  );
 
   const typebox = getConfig().typeboxImportVariableName;
 
