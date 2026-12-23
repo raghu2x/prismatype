@@ -1,36 +1,22 @@
 import type { DMMF } from "@prisma/generator-helper";
 import { extractAnnotations, isTypeOverwriteVariant } from "../annotations/annotations";
-import { generateTypeboxOptions, getOwnAdditionalProperties } from "../annotations/options";
+import { generateTypeboxOptions } from "../annotations/options";
 import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
 import { isOptionalOnCreate, stringifyFieldType } from "./fieldType";
+import { processModels } from "./processModels";
 import { wrapWithArray } from "./wrappers/array";
 import { wrapWithNullable } from "./wrappers/nullable";
 import { wrapWithOptional } from "./wrappers/optional";
 
 export function processPlain(
-  models: DMMF.Model[] | Readonly<DMMF.Model[]>,
+  models: readonly DMMF.Model[],
   processedEnums: ProcessedModel[],
   compositeSchemas: Map<string, string> = new Map(),
 ): ProcessedModel[] {
-  const processedPlain: ProcessedModel[] = [];
-  for (const m of models) {
-    const o = stringifyPlain(m, processedEnums, false, false, compositeSchemas);
-    if (o) {
-      processedPlain.push(toProcessedModel(m, o));
-    }
-  }
-  return processedPlain;
-}
-
-/** Pairs a plain schema with what its composites need to know about the model. */
-export function toProcessedModel(data: DMMF.Model, stringRepresentation: string): ProcessedModel {
-  const additionalProperties = getOwnAdditionalProperties(extractAnnotations(data.documentation));
-  return {
-    name: data.name,
-    stringRepresentation,
-    ...(additionalProperties && { additionalProperties }),
-  };
+  return processModels(models, (m) =>
+    stringifyPlain(m, processedEnums, false, false, compositeSchemas),
+  );
 }
 
 export function stringifyPlain(

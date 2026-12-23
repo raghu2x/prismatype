@@ -4,6 +4,7 @@ import { generateTypeboxOptions } from "../annotations/options";
 import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
 import { getCompoundKeys } from "./compoundKey";
+import { processModels } from "./processModels";
 import { stringifyFieldType } from "./fieldType";
 import { wrapWithArray } from "./wrappers/array";
 import { makeIntersection } from "./wrappers/intersect";
@@ -12,17 +13,10 @@ import { wrapWithPartial } from "./wrappers/partial";
 import { makeUnion } from "./wrappers/union";
 
 export function processWhere(
-  models: DMMF.Model[] | Readonly<DMMF.Model[]>,
+  models: readonly DMMF.Model[],
   processedEnums: ProcessedModel[],
 ): ProcessedModel[] {
-  const processedWhere: ProcessedModel[] = [];
-  for (const m of models) {
-    const o = stringifyWhere(m, processedEnums);
-    if (o) {
-      processedWhere.push({ name: m.name, stringRepresentation: o });
-    }
-  }
-  return processedWhere;
+  return processModels(models, (m) => stringifyWhere(m, processedEnums));
 }
 
 /**
@@ -85,17 +79,10 @@ export function stringifyWhere(data: DMMF.Model, processedEnums: ProcessedModel[
 }
 
 export function processWhereUnique(
-  models: DMMF.Model[] | Readonly<DMMF.Model[]>,
+  models: readonly DMMF.Model[],
   processedEnums: ProcessedModel[],
 ): ProcessedModel[] {
-  const processedWhereUnique: ProcessedModel[] = [];
-  for (const m of models) {
-    const o = stringifyWhereUnique(m, processedEnums);
-    if (o) {
-      processedWhereUnique.push({ name: m.name, stringRepresentation: o });
-    }
-  }
-  return processedWhereUnique;
+  return processModels(models, (m) => stringifyWhereUnique(m, processedEnums));
 }
 
 export function stringifyWhereUnique(data: DMMF.Model, processedEnums: ProcessedModel[]) {
