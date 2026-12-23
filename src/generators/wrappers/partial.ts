@@ -1,4 +1,4 @@
-import type { extractAnnotations } from "../../annotations/annotations";
+import type { Annotations } from "../../annotations/annotations";
 import { getOwnAdditionalProperties } from "../../annotations/options";
 import { getConfig } from "../../config";
 
@@ -7,10 +7,7 @@ import { getConfig } from "../../config";
  * wraps, so it is always set on the partial itself. Without it, unknown keys
  * would be accepted. `annotations` are those of the wrapped object.
  */
-export function wrapWithPartial(
-  input: string,
-  annotations?: ReturnType<typeof extractAnnotations>,
-) {
+export function wrapWithPartial(input: string, annotations?: Annotations) {
   const own = annotations && getOwnAdditionalProperties(annotations);
   return `${
     getConfig().typeboxImportVariableName

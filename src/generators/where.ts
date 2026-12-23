@@ -5,10 +5,11 @@ import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
 import { getCompoundKeys } from "./compoundKey";
 import { processModels } from "./processModels";
+import { stringifyFields, wrapFieldType } from "./fields";
 import { stringifyFieldType } from "./fieldType";
 import { wrapWithArray } from "./wrappers/array";
 import { makeIntersection } from "./wrappers/intersect";
-import { wrapWithNullable } from "./wrappers/nullable";
+import { makeObject } from "./wrappers/object";
 import { wrapWithPartial } from "./wrappers/partial";
 import { makeUnion } from "./wrappers/union";
 
@@ -25,16 +26,9 @@ function stringifyFilterFields(
   processedEnums: ProcessedModel[],
   isNullable: (field: DMMF.Field) => boolean,
 ): string[] {
-  return fields.flatMap((field) => {
-    const annotations = extractAnnotations(field.documentation);
-    if (annotations.isHidden) return [];
-
-    let stringifiedType = stringifyFieldType(field, annotations, processedEnums);
-    if (stringifiedType === undefined) return [];
-
-    if (field.isList) stringifiedType = wrapWithArray(stringifiedType);
-    if (isNullable(field)) stringifiedType = wrapWithNullable(stringifiedType);
-    return [`${field.name}: ${stringifiedType}`];
+  return stringifyFields(fields, "output", (field, annotations) => {
+    const type = stringifyFieldType(field, annotations, processedEnums);
+    return type && wrapFieldType(type, field, isNullable(field));
   });
 }
 
@@ -54,12 +48,10 @@ function stringifyWhereObject(
   const logicalOperators = selfReference ? [AND_OR_NOT(selfReference)] : [];
 
   return wrapWithPartial(
-    `${getConfig().typeboxImportVariableName}.Object({${[...logicalOperators, ...fields].join(
-      ",",
-    )}},${generateTypeboxOptions({
-      emitAdditionalProperties: true,
-      input: modelAnnotations,
-    })})`,
+    makeObject(
+      [...logicalOperators, ...fields],
+      generateTypeboxOptions({ emitAdditionalProperties: true, input: modelAnnotations }),
+    ),
     modelAnnotations,
   );
 }
@@ -89,33 +81,19 @@ export function stringifyWhereUnique(data: DMMF.Model, processedEnums: Processed
   const modelAnnotations = extractAnnotations(data.documentation);
   if (modelAnnotations.isHidden) return undefined;
 
-  const uniqueCompositeFields = getCompoundKeys(data)
-    .map(({ name: compositeName, fields }) => {
-      const fieldObjects = fields.map((f) => data.fields.find((field) => field.name === f));
+  const compoundKeys = getCompoundKeys(data).flatMap(({ name, fields }) => {
+    const members = stringifyFields(
+      fields.flatMap((member) => data.fields.filter((field) => field.name === member)),
+      "output",
+      (field, annotations) => stringifyFieldType(field, annotations, processedEnums),
+    );
+    // Prisma needs every member of the key, so it is unusable once one is missing: hidden, or not
+    // described by Prisma (an `Unsupported` field, or one inside a composite type).
+    if (members.length < fields.length) return [];
 
-      const stringifiedFieldObjects = fieldObjects.map((f) => {
-        // Prisma does not pass on `Unsupported` fields, nor those inside a composite type.
-        if (!f) return undefined;
-
-        const annotations = extractAnnotations(f.documentation);
-        if (annotations.isHidden) return undefined;
-
-        const stringifiedType = stringifyFieldType(f, annotations, processedEnums);
-        return stringifiedType && `${f.name}: ${stringifiedType}`;
-      });
-
-      // Prisma needs every member of the key, so it is unusable once one is missing.
-      if (stringifiedFieldObjects.includes(undefined)) return undefined;
-
-      const compositeObject = `${
-        getConfig().typeboxImportVariableName
-      }.Object({${stringifiedFieldObjects.join(
-        ",",
-      )}}, ${generateTypeboxOptions({ emitAdditionalProperties: true })})`;
-
-      return `${compositeName}: ${compositeObject}`;
-    })
-    .filter((x) => x) as string[];
+    const options = generateTypeboxOptions({ emitAdditionalProperties: true });
+    return [`${name}: ${makeObject(members, options)}`];
+  });
 
   const allFields = stringifyFilterFields(
     data.fields,
@@ -138,18 +116,16 @@ export function stringifyWhereUnique(data: DMMF.Model, processedEnums: Processed
     makeIntersection(
       [
         wrapWithPartial(
-          `${typebox}.Object({${[...logicalOperators, ...allFields, ...uniqueCompositeFields].join(
-            ",",
-          )}},${generateTypeboxOptions({
-            emitAdditionalProperties: true,
-            input: modelAnnotations,
-          })})`,
+          makeObject(
+            [...logicalOperators, ...allFields, ...compoundKeys],
+            generateTypeboxOptions({ emitAdditionalProperties: true, input: modelAnnotations }),
+          ),
           modelAnnotations,
         ),
         // At least one unique key is required. These objects stay open for the
         // same reason: the object above already rejects unknown keys.
         makeUnion(
-          [...uniqueFields, ...uniqueCompositeFields].map((f) => `${typebox}.Object({${f}})`),
+          [...uniqueFields, ...compoundKeys].map((key) => makeObject([key], "")),
           "",
         ),
       ],

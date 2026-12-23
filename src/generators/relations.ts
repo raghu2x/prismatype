@@ -1,15 +1,16 @@
 import type { DMMF } from "@prisma/generator-helper";
-import { extractAnnotations, isHiddenIn } from "../annotations/annotations";
+import { type Annotations, extractAnnotations, isHiddenIn } from "../annotations/annotations";
 import { generateTypeboxOptions } from "../annotations/options";
 import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
-import { isCompositeTypeField } from "./compositeField";
+import { isRelationField } from "./compositeField";
 import { getCompoundKeys } from "./compoundKey";
 import { enumNameToExportedName } from "./enum";
+import { stringifyFields, wrapFieldType } from "./fields";
 import { isPrimitivePrismaFieldType, stringifyPrimitiveType } from "./primitiveField";
 import { processModels } from "./processModels";
 import { wrapWithArray } from "./wrappers/array";
-import { wrapWithNullable } from "./wrappers/nullable";
+import { makeObject } from "./wrappers/object";
 import { wrapWithOptional } from "./wrappers/optional";
 import { wrapWithPartial } from "./wrappers/partial";
 
@@ -29,39 +30,14 @@ export function stringifyRelations(
   const modelAnnotations = extractAnnotations(data.documentation);
   if (modelAnnotations.isHidden) return undefined;
 
-  const fields = data.fields
-    .map((field) => {
-      const annotations = extractAnnotations(field.documentation);
+  const fields = stringifyFields(data.fields, "output", (field) => {
+    if (!isRelationField(field, compositeTypeNames)) return undefined;
 
-      if (
-        annotations.isHidden ||
-        field.kind !== "object" ||
-        isCompositeTypeField(field, compositeTypeNames)
-      ) {
-        return undefined;
-      }
+    const relatedSchema = processedPlain.find((e) => e.name === field.type)?.stringRepresentation;
+    return relatedSchema && wrapFieldType(relatedSchema, field);
+  });
 
-      let stringifiedType = processedPlain.find((e) => e.name === field.type)?.stringRepresentation;
-
-      if (!stringifiedType) {
-        return undefined;
-      }
-
-      if (field.isList) {
-        stringifiedType = wrapWithArray(stringifiedType);
-      }
-
-      if (!field.isRequired) {
-        stringifiedType = wrapWithNullable(stringifiedType);
-      }
-
-      return `${field.name}: ${stringifiedType}`;
-    })
-    .filter((x) => x) as string[];
-
-  return `${getConfig().typeboxImportVariableName}.Object({${fields.join(
-    ",",
-  )}},${generateTypeboxOptions({ input: modelAnnotations })})\n`;
+  return makeObject(fields, generateTypeboxOptions({ input: modelAnnotations }));
 }
 
 /** The type of a field that is (part of) the unique key a record is connected by. */
@@ -91,8 +67,6 @@ function stringifyConnectUnique(
   const relatedModel = allModels.find((m) => m.name === fieldType);
   if (!relatedModel) return undefined;
 
-  const typeboxImportVariableName = getConfig().typeboxImportVariableName;
-
   // Prefer a single scalar `@id` field, then any single `@unique` field.
   const singleKeys = [
     ...relatedModel.fields.filter((f) => f.isId),
@@ -100,32 +74,21 @@ function stringifyConnectUnique(
   ];
   for (const key of singleKeys) {
     const keyType = stringifyKeyType(key, options);
-    if (keyType) {
-      return `${typeboxImportVariableName}.Object({
-				${key.name}: ${keyType},
-			}, ${options})`;
-    }
+    if (keyType) return makeObject([`${key.name}: ${keyType}`], options);
   }
 
   // Fall back to a compound key, which Prisma looks up through a nested object.
   const compoundKey = getCompoundKeys(relatedModel)[0];
   if (!compoundKey) return undefined;
 
-  const inner = compoundKey.fields.map((name) => {
-    const scalar = relatedModel.fields.find((f) => f.name === name);
-    if (!scalar) return undefined;
-    const scalarType = stringifyKeyType(scalar, options);
-    if (!scalarType) return undefined;
-    return `${scalar.name}: ${scalarType}`;
+  const members = compoundKey.fields.flatMap((name) => {
+    const field = relatedModel.fields.find((f) => f.name === name);
+    const type = field && stringifyKeyType(field, options);
+    return type ? [`${name}: ${type}`] : [];
   });
+  if (members.length < compoundKey.fields.length) return undefined;
 
-  if (inner.some((f) => f === undefined)) return undefined;
-
-  return `${typeboxImportVariableName}.Object({
-			${compoundKey.name}: ${typeboxImportVariableName}.Object({
-				${inner.join(",")}
-			}, ${options}),
-		}, ${options})`;
+  return makeObject([`${compoundKey.name}: ${makeObject(members, options)}`], options);
 }
 
 export function processRelationsInput(
@@ -146,64 +109,44 @@ export function stringifyRelationsInput(
   const modelAnnotations = extractAnnotations(data.documentation);
   if (isHiddenIn(modelAnnotations, mode)) return undefined;
 
-  const fields = data.fields
-    .map((field) => {
-      const annotations = extractAnnotations(field.documentation);
-      if (
-        isHiddenIn(annotations, mode) ||
-        field.kind !== "object" ||
-        isCompositeTypeField(field, compositeTypeNames)
-      ) {
-        return undefined;
-      }
+  const fields = stringifyFields(data.fields, mode, (field, annotations) => {
+    if (!isRelationField(field, compositeTypeNames)) return undefined;
 
-      const uniqueKey = stringifyConnectUnique(
-        field.type,
-        allModels,
-        generateTypeboxOptions({ input: annotations }),
+    const uniqueKey = stringifyConnectUnique(
+      field.type,
+      allModels,
+      generateTypeboxOptions({ input: annotations }),
+    );
+    if (!uniqueKey) {
+      throw new Error(
+        `Unsupported ID type: ${field.type} on model ${data.name} in relation ${field.name}`,
       );
-      if (!uniqueKey) {
-        throw new Error(
-          `Unsupported ID type: ${field.type} on model ${data.name} in relation ${field.name}`,
-        );
-      }
+    }
 
-      const connect = field.isList ? wrapWithArray(uniqueKey) : uniqueKey;
-      const stringifiedType =
-        mode === "create"
-          ? stringifyCreateRelation(field, connect)
-          : stringifyUpdateRelation(field, connect, annotations);
-      return `${field.name}: ${stringifiedType}`;
-    })
-    .filter((x) => x) as string[];
+    const connect = field.isList ? wrapWithArray(uniqueKey) : uniqueKey;
+    return mode === "create"
+      ? stringifyCreateRelation(field, connect)
+      : stringifyUpdateRelation(field, connect, annotations);
+  });
 
-  const object = `${getConfig().typeboxImportVariableName}.Object({${fields.join(
-    ",",
-  )}},${generateTypeboxOptions({ input: modelAnnotations })})`;
+  const object = makeObject(fields, generateTypeboxOptions({ input: modelAnnotations }));
   return mode === "create" ? object : wrapWithPartial(object, modelAnnotations);
 }
 
 function stringifyCreateRelation(field: DMMF.Field, connect: string) {
-  const object = `${getConfig().typeboxImportVariableName}.Object({ connect: ${connect} }, ${generateTypeboxOptions()})`;
+  const object = makeObject([`connect: ${connect}`], generateTypeboxOptions());
   return !field.isRequired || field.isList ? wrapWithOptional(object) : object;
 }
 
-function stringifyUpdateRelation(
-  field: DMMF.Field,
-  connect: string,
-  annotations: ReturnType<typeof extractAnnotations>,
-) {
-  const typebox = getConfig().typeboxImportVariableName;
+function stringifyUpdateRelation(field: DMMF.Field, connect: string, annotations: Annotations) {
   const options = generateTypeboxOptions({ input: annotations });
 
   // A required relation can only be replaced, not disconnected.
-  if (field.isRequired && !field.isList) {
-    return `${typebox}.Object({ connect: ${connect} }, ${options})`;
-  }
+  if (field.isRequired && !field.isList) return makeObject([`connect: ${connect}`], options);
 
-  const disconnect = field.isList ? connect : `${typebox}.Boolean()`;
+  const disconnect = field.isList ? connect : `${getConfig().typeboxImportVariableName}.Boolean()`;
   return wrapWithPartial(
-    `${typebox}.Object({ connect: ${connect}, disconnect: ${disconnect} }, ${options})`,
+    makeObject([`connect: ${connect}`, `disconnect: ${disconnect}`], options),
     annotations,
   );
 }

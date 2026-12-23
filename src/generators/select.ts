@@ -3,32 +3,24 @@ import { extractAnnotations } from "../annotations/annotations";
 import { generateTypeboxOptions } from "../annotations/options";
 import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
+import { stringifyFields } from "./fields";
 import { processModels } from "./processModels";
+import { makeObject } from "./wrappers/object";
 import { wrapWithPartial } from "./wrappers/partial";
 
 export function processSelect(models: readonly DMMF.Model[]): ProcessedModel[] {
-  return processModels(models, (m) => stringifySelect(m));
+  return processModels(models, stringifySelect);
 }
 
 export function stringifySelect(data: DMMF.Model) {
-  const modelAnnotations = extractAnnotations(data.documentation);
+  const annotations = extractAnnotations(data.documentation);
+  if (annotations.isHidden) return undefined;
 
-  if (modelAnnotations.isHidden) return undefined;
+  const boolean = `${getConfig().typeboxImportVariableName}.Boolean()`;
+  const fields = stringifyFields(data.fields, "output", () => boolean);
 
-  const fields = data.fields
-    .map((field) => {
-      const annotations = extractAnnotations(field.documentation);
-      if (annotations.isHidden) return undefined;
-
-      return `${field.name}: ${getConfig().typeboxImportVariableName}.Boolean()`;
-    })
-    .filter((x) => x) as string[];
-
-  fields.push(`_count: ${getConfig().typeboxImportVariableName}.Boolean()`);
-
-  const ret = `${getConfig().typeboxImportVariableName}.Object({${[...fields].join(
-    ",",
-  )}},${generateTypeboxOptions({ input: modelAnnotations })})\n`;
-
-  return wrapWithPartial(ret, modelAnnotations);
+  return wrapWithPartial(
+    makeObject([...fields, `_count: ${boolean}`], generateTypeboxOptions({ input: annotations })),
+    annotations,
+  );
 }

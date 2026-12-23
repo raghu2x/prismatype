@@ -1,10 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import {
-  type Annotation,
-  extractAnnotations,
-  isOptionsVariant,
-  isTypeOverwriteVariant,
-} from "../../src/annotations/annotations";
+import { extractAnnotations, getTypeOverwrite } from "../../src/annotations/annotations";
 
 describe("extractAnnotations", () => {
   test("returns empty result for undefined documentation", () => {
@@ -69,19 +64,14 @@ describe("extractAnnotations", () => {
   });
 });
 
-describe("annotation type guards", () => {
-  const guards: [Annotation["type"], (a: Annotation) => boolean][] = [
-    ["OPTIONS", isOptionsVariant],
-    ["TYPE_OVERWRITE", isTypeOverwriteVariant],
-  ];
-
-  for (const [type, guard] of guards) {
-    test(`${guard.name} matches only its own variant`, () => {
-      expect(guard({ type } as Annotation)).toBe(true);
-      const other: Annotation["type"] = type === "HIDDEN" ? "OPTIONS" : "HIDDEN";
-      expect(guard({ type: other } as Annotation)).toBe(false);
-    });
-  }
+describe("getTypeOverwrite", () => {
+  test("returns the type, or undefined without the annotation", () => {
+    const overwritten = extractAnnotations(
+      "@prismatype.options{a: 1}\n@prismatype.typeOverwrite=X",
+    );
+    expect(getTypeOverwrite(overwritten)).toBe("X");
+    expect(getTypeOverwrite(extractAnnotations("@prismatype.options{a: 1}"))).toBeUndefined();
+  });
 });
 
 describe("misplaced annotations", () => {

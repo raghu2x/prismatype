@@ -1,16 +1,10 @@
 import type { DMMF } from "@prisma/generator-helper";
-import {
-  extractAnnotations,
-  isHiddenIn,
-  isTypeOverwriteVariant,
-  type SchemaMode,
-} from "../annotations/annotations";
+import { extractAnnotations, getTypeOverwrite, type SchemaMode } from "../annotations/annotations";
 import { generateTypeboxOptions } from "../annotations/options";
-import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
+import { stringifyFields, wrapFieldType } from "./fields";
 import { isOptionalOnCreate, stringifyFieldType } from "./fieldType";
-import { wrapWithArray } from "./wrappers/array";
-import { wrapWithNullable } from "./wrappers/nullable";
+import { makeObject } from "./wrappers/object";
 import { wrapWithOptional } from "./wrappers/optional";
 
 /**
@@ -32,6 +26,14 @@ export function isCompositeTypeField(
   compositeTypeNames: ReadonlySet<string>,
 ): boolean {
   return field.kind === "object" && compositeTypeNames.has(field.type);
+}
+
+/** True when a field references another model, as opposed to a composite type. */
+export function isRelationField(
+  field: DMMF.Field,
+  compositeTypeNames: ReadonlySet<string>,
+): boolean {
+  return field.kind === "object" && !compositeTypeNames.has(field.type);
 }
 
 /**
@@ -98,38 +100,19 @@ function stringifyCompositeType(
   resolvedSchemas: Map<string, string>,
   mode: SchemaMode,
 ): string {
-  const annotations = extractAnnotations(data.documentation);
+  const fields = stringifyFields(data.fields, mode, (field, annotations) => {
+    const type = isCompositeTypeField(field, compositeTypeNames)
+      ? (getTypeOverwrite(annotations) ?? resolvedSchemas.get(field.type))
+      : stringifyFieldType(field, annotations, processedEnums, mode !== "output");
+    if (type === undefined) return undefined;
 
-  const fields = data.fields
-    .map((field) => {
-      const fieldAnnotations = extractAnnotations(field.documentation);
-      if (isHiddenIn(fieldAnnotations, mode)) return undefined;
+    const fieldType = wrapFieldType(type, field);
+    // Prisma sets a composite as a whole, so on update it needs what create needs.
+    return mode !== "output" && isOptionalOnCreate(field) ? wrapWithOptional(fieldType) : fieldType;
+  });
 
-      let stringifiedType = isCompositeTypeField(field, compositeTypeNames)
-        ? (fieldAnnotations.annotations.find(isTypeOverwriteVariant)?.value ??
-          resolvedSchemas.get(field.type))
-        : stringifyFieldType(field, fieldAnnotations, processedEnums, mode !== "output");
-
-      if (stringifiedType === undefined) return undefined;
-
-      if (field.isList) {
-        stringifiedType = wrapWithArray(stringifiedType);
-      }
-
-      if (!field.isRequired) {
-        stringifiedType = wrapWithNullable(stringifiedType);
-      }
-
-      // Prisma sets a composite as a whole, so on update it needs what create needs.
-      if (mode !== "output" && isOptionalOnCreate(field)) {
-        stringifiedType = wrapWithOptional(stringifiedType);
-      }
-
-      return `${field.name}: ${stringifiedType}`;
-    })
-    .filter((x) => x) as string[];
-
-  return `${getConfig().typeboxImportVariableName}.Object({${fields.join(
-    ",",
-  )}},${generateTypeboxOptions({ input: annotations })})`;
+  return makeObject(
+    fields,
+    generateTypeboxOptions({ input: extractAnnotations(data.documentation) }),
+  );
 }
