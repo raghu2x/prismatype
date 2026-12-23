@@ -57,6 +57,8 @@ See [Upgrading to v2](docs/guide/upgrading-to-v2.md) for how to update an existi
 - **Breaking:** a misspelled `@prismatype.` annotation, or one that is not at the start of its
   own `///` line, now stops `prisma generate` with an error. It used to become part of the
   description, so a field meant to be hidden stayed visible.
+- **Breaking:** `InputCreate` includes the `@id` field when it has no default, such as
+  `code String @id`. Prisma requires it, but the schema used to reject it.
 
 ### Fixed
 

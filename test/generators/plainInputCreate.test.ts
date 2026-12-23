@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
+import { stringifyPlain } from "../../src/generators/plain";
 import { processPlainInputCreate } from "../../src/generators/plainInputCreate";
 import type { ProcessedModel } from "../../src/model";
 import { field, model } from "../fixtures/dmmf";
@@ -66,7 +67,7 @@ describe("processPlainInputCreate", () => {
 
   test("omits the id field by default (inputModelOmit)", () => {
     const m = model("User", [
-      field({ name: "id", type: "Int", isId: true }),
+      field({ name: "id", type: "Int", isId: true, hasDefaultValue: true }),
       field({ name: "name" }),
     ]);
     const out = processPlainInputCreate([m], noEnums)[0]?.stringRepresentation ?? "";
@@ -77,11 +78,18 @@ describe("processPlainInputCreate", () => {
   test("keeps the id field when inputModelOmit leaves it out", () => {
     resetConfig({ inputModelOmit: ["createdAt", "updatedAt", "foreignKeys"] });
     const m = model("User", [
-      field({ name: "id", type: "Int", isId: true }),
+      field({ name: "id", type: "Int", isId: true, hasDefaultValue: true }),
       field({ name: "name" }),
     ]);
     const out = processPlainInputCreate([m], noEnums)[0]?.stringRepresentation ?? "";
     expect(out).toContain("id:");
+  });
+
+  test("keeps an id without a default, which Prisma needs, but only on create", () => {
+    resetConfig({ inputModel: true });
+    const country = model("Country", [field({ name: "code", type: "String", isId: true })]);
+    expect(stringifyPlain(country, [], true, false)).toContain("code: Type.String()");
+    expect(stringifyPlain(country, [], false, true)).not.toContain("code");
   });
 
   describe("inputModelOmit: foreignKeys", () => {

@@ -63,8 +63,9 @@ export function stringifyPlain(
 
       if (
         getConfig().inputModelOmit.includes("id") &&
-        (isInputModelCreate || isInputModelUpdate) &&
-        field.isId
+        field.isId &&
+        // Without a default, Prisma needs the id to create a record.
+        (isInputModelUpdate || (isInputModelCreate && field.hasDefaultValue))
       ) {
         return undefined;
       }
