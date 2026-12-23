@@ -75,6 +75,20 @@ function stringifyEnumsFile(processedEnums: ProcessedModel[]) {
     .join("\n");
 }
 
+/** An export named like the TypeBox import would generate code that does not compile. */
+function assertNoNameClash(exported: ProcessedModel[]) {
+  const { exportedTypePrefix, typeboxImportVariableName } = getConfig();
+  const clash = exported.find(
+    (e) => `${exportedTypePrefix}${e.name}` === typeboxImportVariableName,
+  );
+  if (!clash) return;
+
+  throw new Error(
+    `The generated schema of "${clash.name}" would have the same name as the TypeBox import "${typeboxImportVariableName}".\n` +
+      'Set `exportedTypePrefix`, for example to "Db", to rename the generated schemas.',
+  );
+}
+
 export function mapAllModelsForWrite(collections: Collections): AssembledFiles {
   const {
     enums: processedEnums,
@@ -90,6 +104,8 @@ export function mapAllModelsForWrite(collections: Collections): AssembledFiles {
     include: processedInclude,
     orderBy: processedOrderBy,
   } = collections;
+
+  assertNoNameClash([...processedEnums, ...processedPlain]);
 
   const modelsPerName = new Map<ProcessedModel["name"], ProcessedModel["stringRepresentation"]>();
 
