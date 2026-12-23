@@ -75,7 +75,7 @@ which version) stays your decision. Step 1 below covers that swap by hand.
 Two behaviors are worth knowing about:
 
 - If your generator block never set `output`, the codemod writes the old prismabox
-  default (`./prisma/prismabox`) in explicitly. The two generators have different
+  default (`./prismabox`) in explicitly. The two generators have different
   defaults, so pinning the old one keeps your existing import paths working. Rename
   the directory later if you'd rather not have "prismabox" in the path.
 - It **requires a clean git working tree** so you can always undo it with
@@ -155,8 +155,8 @@ don't change. The configuration keys are otherwise identical, with a few things 
 - **`typeboxImportDependencyName`** now defaults to `typebox` (it was `@sinclair/typebox`
   in prismabox). If you relied on the default, you don't need to set anything. If you
   import from a re-export like Elysia, keep pointing it there (`"elysia"`).
-- **`output`** defaults to `./prisma/prismatype` (prismabox defaulted to
-  `./prisma/prismabox`). If you didn't set `output` before and relied on the default,
+- **`output`** defaults to `./prismatype`, next to your schema (prismabox defaulted to
+  `./prismabox`). If you didn't set `output` before and relied on the default,
   either add an explicit `output` or update your import paths to the new default.
 
 - **`allowRecursion`** is now called
@@ -191,8 +191,8 @@ enough. See [Annotations](/guide/annotations) for the full reference.
 
 If you kept the same `output` path (as in the example above), your app's import paths
 don't change. Only update them if you also changed `output` during the migration, or if
-you relied on the old default, in which case the files now live under
-`./prisma/prismatype` instead of `./prisma/prismabox`.
+you relied on the old default, in which case the files now live in
+a `prismatype` folder next to your schema instead of `prismabox`.
 
 Because the output directory is **wiped and recreated on every generate**, you don't need
 to delete the old files by hand when the path stays the same. If you moved `output` to a

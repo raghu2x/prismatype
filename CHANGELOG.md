@@ -109,6 +109,9 @@ See [Upgrading to v2](docs/guide/upgrading-to-v2.md) for how to update an existi
   fields that have a default.
 - `prisma generate` no longer crashes when a compound `@@unique` contains an `Unsupported(...)` field
   or a field of a MongoDB composite type; the key is left out of `WhereUnique`.
+- `prismatype migrate` keeps the output where prismabox wrote it when the generator block has no
+  `output`. It pinned `./prisma/prismabox`, which Prisma resolves from the schema's folder, so the
+  files moved to `prisma/prisma/prismabox` and imports of the old folder were not updated.
 
 ## [1.2.1] - 2026-08-12
 

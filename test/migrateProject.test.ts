@@ -360,6 +360,18 @@ test("adds the running version of prismatype", async () => {
   expect(manifest.devDependencies).toEqual({ prismatype: `^${version}` });
 });
 
+test("keeps the default output where prismabox wrote it, next to the schema", async () => {
+  project = await createTempProject({
+    "prisma/schema.prisma": 'generator prismabox {\n  provider = "prismabox"\n}\n',
+    "src/app.ts": 'import { Post } from "../prisma/prismabox/Post";',
+  });
+
+  await migrateProject({ cwd: project.dir, force: true, dryRun: false });
+
+  expect(await project.read("prisma/schema.prisma")).toContain('"./prismabox"');
+  expect(await project.read("src/app.ts")).toContain('"../prisma/prismabox/models/Post"');
+});
+
 test("only rewrites imports that lead to the generated output", async () => {
   const app = (post: string) => `import { user } from "@/lib/schema/user";
 import { other } from "./schema/other";

@@ -6,8 +6,8 @@ import { ENUMS_FILE_NAME, MODEL_BARREL_FILE_NAME, MODELS_DIR_NAME } from "../con
  * is testable without touching the filesystem.
  */
 
-/** prismabox's default output directory, used when its generator block omits `output`. */
-export const PRISMABOX_DEFAULT_OUTPUT = "./prisma/prismabox";
+/** prismabox's default `output`. Like any output, Prisma resolves it from the schema's folder. */
+export const PRISMABOX_DEFAULT_OUTPUT = "./prismabox";
 
 /** The filename prismabox emits as its re-export barrel. */
 export const PRISMABOX_BARREL_FILE_NAME = "barrel";
@@ -126,7 +126,7 @@ export type SchemaMigration = TransformResult & {
  *
  * - renames the `generator prismabox { ... }` block and its `provider` to prismatype
  * - pins the previously-implicit `output` so import paths don't silently move
- *   (prismabox defaults to `./prisma/prismabox`, PrismaType to `./prismatype`)
+ *   (prismabox defaults to `./prismabox`, PrismaType to `./prismatype`)
  * - replaces options PrismaType has renamed
  * - rewrites `@prismabox.*` annotations
  *
@@ -162,7 +162,7 @@ export function migrateSchema(content: string): SchemaMigration {
 
     let nextBody = body.replace(/(^\s*provider\s*=\s*)"prismabox"/m, '$1"prismatype"');
 
-    // prismabox defaulted `output` to ./prisma/prismabox and PrismaType defaults
+    // prismabox defaulted `output` to ./prismabox and PrismaType defaults
     // to ./prismatype. If the block never set `output`, writing the old
     // default in keeps the generated files exactly where the app already imports
     // them from, turning a silent relocation into a no-op.
