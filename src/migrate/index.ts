@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import type { Dirent } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve } from "node:path";
+import { version } from "../../package.json";
 import { type Change, migratePackageJson, migrateSchema, migrateSourceImports } from "./transforms";
 
 /**
@@ -15,10 +16,11 @@ import { type Change, migratePackageJson, migrateSchema, migrateSourceImports } 
  */
 
 /**
- * Version range written into package.json for prismatype. TypeBox is left to
- * the user, so nothing else is added.
+ * Version range written into package.json for prismatype: the version doing the
+ * migration, since the options it writes are the ones that version knows.
+ * TypeBox is left to the user, so nothing else is added.
  */
-const ADDED_VERSIONS = { prismatype: "^1.2.1" };
+const ADDED_VERSIONS = { prismatype: `^${version}` };
 
 /** Directories never worth walking when hunting for source files. */
 const IGNORED_DIRS = new Set([
