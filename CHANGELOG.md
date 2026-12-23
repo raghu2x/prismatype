@@ -100,6 +100,8 @@ See [Upgrading to v2](docs/guide/upgrading-to-v2.md) for how to update an existi
 - `prismatype migrate` finds path aliases again when the tsconfig contains globs such as
   `src/**/*.ts`.
 - `prismatype migrate` no longer breaks a generator block that has a `}` inside an option value.
+- `prismatype migrate` leaves imports alone that only share the name of the output folder, such as
+  `@/lib/schema/user` with `output = "./generated/schema"`.
 
 ## [1.2.1] - 2026-08-12
 

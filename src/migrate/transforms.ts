@@ -300,7 +300,8 @@ export function migrateImportSpecifier(
 /**
  * Rewrites every import/export specifier in a TS/JS source file that points at
  * the generated output directory. TypeBox imports are deliberately untouched:
- * which TypeBox package to import from is the user's decision.
+ * which TypeBox package to import from is the user's decision. `isOutputImport`
+ * filters out imports that only look like it, judged by their directory name.
  *
  * Matching is done on the specifier string inside import/export/`require`/dynamic
  * -import syntax rather than by parsing, which keeps the codemod dependency-free
@@ -310,6 +311,7 @@ export function migrateSourceImports(
   content: string,
   outputAnchors: ReadonlySet<string> | string,
   enumNames: ReadonlySet<string>,
+  isOutputImport: (specifier: string) => boolean = () => true,
 ): TransformResult {
   const changes: Change[] = [];
   let result = content;
@@ -325,7 +327,9 @@ export function migrateSourceImports(
   result = result.replaceAll(
     specifierPattern,
     (whole, lead: string, quote: string, specifier: string) => {
-      const rewritten = migrateImportSpecifier(specifier, outputAnchors, enumNames);
+      const rewritten = isOutputImport(specifier)
+        ? migrateImportSpecifier(specifier, outputAnchors, enumNames)
+        : undefined;
       if (rewritten === undefined) {
         return whole;
       }

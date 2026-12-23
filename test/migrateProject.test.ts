@@ -114,7 +114,7 @@ describe("migrateProject", () => {
     // for readTsconfigAliases to recognise it.
     project = await createTempProject({
       "prisma/schema.prisma": PRISMABOX_SCHEMA.replace(
-        '"./generated/schema"',
+        '"../generated/schema"',
         '"../generated/prismabox"',
       ),
       "tsconfig.json": `{
@@ -143,7 +143,7 @@ describe("migrateProject", () => {
     project = await createTempProject({
       "prisma/schema.prisma": `generator prismabox {
   provider = "prismabox"
-  output   = "./generated/schema"
+  output   = "../generated/schema"
 }`,
       "prisma/enums.prisma": `enum Role {
   ADMIN
@@ -358,4 +358,29 @@ test("adds the running version of prismatype", async () => {
 
   const manifest = JSON.parse(await project.read("package.json"));
   expect(manifest.devDependencies).toEqual({ prismatype: `^${version}` });
+});
+
+test("only rewrites imports that lead to the generated output", async () => {
+  const app = (post: string) => `import { user } from "@/lib/schema/user";
+import { other } from "./schema/other";
+import build from "graphql/schema/build";
+import { a } from "../generated/schema/${post}";
+import { b } from "@/../generated/schema/${post}";
+import { c } from "#db/${post}";
+import { d } from "@acme/db/generated/schema/${post}";
+`;
+  project = await createTempProject({
+    "packages/web/prisma/schema.prisma": `generator prismabox {
+  provider = "prismabox"
+  output = "../generated/schema"
+}
+`,
+    "packages/web/tsconfig.json": `{
+  "compilerOptions": { "paths": { "@/*": ["./src/*"], "#db/*": ["./generated/schema/*"] } }
+}`,
+    "packages/web/src/app.ts": app("Post"),
+  });
+  await migrateProject({ cwd: project.dir, force: true, dryRun: false });
+
+  expect(await project.read("packages/web/src/app.ts")).toBe(app("models/Post"));
 });
