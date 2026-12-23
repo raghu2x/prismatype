@@ -146,7 +146,9 @@ export function migrateSchema(content: string): SchemaMigration {
   // provider. Keying off the provider (not the block name) means a block named
   // anything still migrates, and a block named `prismabox` pointing at a
   // different provider does not.
-  const generatorBlock = /generator\s+(\w+)\s*\{([^}]*)\}/g;
+  // Strings and comments are skipped as a whole, since they may contain a `}`.
+  const generatorBlock =
+    /generator\s+(\w+)\s*\{((?:"(?:\\.|[^"\\\n])*"|\/\/[^\n]*|\/(?!\/)|[^}"/])*)\}/g;
   let blockCount = 0;
   let pinnedOutput = 0;
   let replacedOptions = 0;
