@@ -1,13 +1,6 @@
 import { generatorHandler } from "@prisma/generator-helper";
-import { getConfig, setConfig } from "./config";
-import { buildCompositeSchemas } from "./generators/compositeField";
-import { processEnums } from "./generators/enum";
-import { processInclude } from "./generators/include";
-import { processOrderBy } from "./generators/orderBy";
-import { processPlain } from "./generators/plain";
-import { processRelations, processRelationsInput } from "./generators/relations";
-import { processSelect } from "./generators/select";
-import { processWhere, processWhereUnique } from "./generators/where";
+import { setConfig } from "./config";
+import { generateSchemas } from "./generate";
 import { write } from "./writer";
 
 generatorHandler({
@@ -18,44 +11,8 @@ generatorHandler({
     };
   },
   async onGenerate(options) {
-    setConfig({
-      ...options.generator.config,
-      // for some reason, the output is an object with a value key
-      output: options.generator.output?.value,
-    });
-
-    const { models, enums, types } = options.dmmf.datamodel;
-
-    const processedEnums = processEnums(enums);
-    // MongoDB composite types (`type` blocks) are inlined into the models that
-    // reference them; build their schemas (and name set) once and thread them
-    // through the generators.
-    const compositeSchemas = buildCompositeSchemas(types, processedEnums);
-    const compositeTypeNames = new Set(types.map((t) => t.name));
-
-    const processedPlain = processPlain(models, processedEnums, "output", compositeSchemas);
-    const inputModels = getConfig().inputModel ? models : [];
-    const processPlainInput = (mode: "create" | "update") =>
-      processPlain(
-        inputModels,
-        processedEnums,
-        mode,
-        buildCompositeSchemas(types, processedEnums, mode),
-      );
-
-    await write({
-      enums: processedEnums,
-      plain: processedPlain,
-      relations: processRelations(models, processedPlain, compositeTypeNames),
-      where: processWhere(models, processedEnums),
-      whereUnique: processWhereUnique(models, processedEnums),
-      plainInputCreate: processPlainInput("create"),
-      plainInputUpdate: processPlainInput("update"),
-      relationsInputCreate: processRelationsInput(inputModels, "create", compositeTypeNames),
-      relationsInputUpdate: processRelationsInput(inputModels, "update", compositeTypeNames),
-      select: processSelect(models),
-      include: processInclude(models, compositeTypeNames),
-      orderBy: processOrderBy(models),
-    });
+    // Prisma resolves `output` itself and passes it separately from the other options.
+    setConfig({ ...options.generator.config, output: options.generator.output?.value });
+    await write(generateSchemas(options.dmmf.datamodel));
   },
 });
