@@ -14,7 +14,6 @@ import {
 } from "./generators/relations";
 import { processSelect } from "./generators/select";
 import { processWhere, processWhereUnique } from "./generators/where";
-import { prepareOutput } from "./output";
 import { write } from "./writer";
 
 generatorHandler({
@@ -32,8 +31,6 @@ generatorHandler({
     });
 
     const config = getConfig();
-
-    await prepareOutput(config.output);
 
     const { models, enums, types } = options.dmmf.datamodel;
 
