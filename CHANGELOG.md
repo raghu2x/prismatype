@@ -104,6 +104,9 @@ See [Upgrading to v2](docs/guide/upgrading-to-v2.md) for how to update an existi
   `@/lib/schema/user` with `output = "./generated/schema"`.
 - An invalid option value, such as `additionalProperties = "yes"`, is reported with the name of
   the option and the values it accepts, instead of `Error: Decode`.
+- MongoDB composite types follow annotations everywhere: `@prismatype.typeOverwrite` works on
+  fields that use one, and input models honour `input.hide` on their fields and no longer require
+  fields that have a default.
 
 ## [1.2.1] - 2026-08-12
 

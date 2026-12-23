@@ -11,6 +11,11 @@ import {
   stringifyPrimitiveType,
 } from "./primitiveField";
 
+/** Whether Prisma fills in the field itself when it is left out on create. */
+export function isOptionalOnCreate(field: DMMF.Field) {
+  return !field.isRequired || field.hasDefaultValue || field.isList || field.isUpdatedAt === true;
+}
+
 /**
  * Maps a single Prisma field to its base TypeBox type string.
  *

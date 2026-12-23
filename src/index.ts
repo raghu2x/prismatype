@@ -50,10 +50,18 @@ generatorHandler({
       where: processWhere(models, processedEnums),
       whereUnique: processWhereUnique(models, processedEnums),
       plainInputCreate: config.inputModel
-        ? processPlainInputCreate(models, processedEnums, compositeSchemas)
+        ? processPlainInputCreate(
+            models,
+            processedEnums,
+            buildCompositeSchemas(types, processedEnums, "create"),
+          )
         : [],
       plainInputUpdate: config.inputModel
-        ? processPlainInputUpdate(models, processedEnums, compositeSchemas)
+        ? processPlainInputUpdate(
+            models,
+            processedEnums,
+            buildCompositeSchemas(types, processedEnums, "update"),
+          )
         : [],
       relationsInputCreate: config.inputModel
         ? processRelationsInputCreate(models, compositeTypeNames)
