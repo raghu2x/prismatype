@@ -2,10 +2,6 @@ import { describe, expect, test } from "bun:test";
 import {
   type Annotation,
   extractAnnotations,
-  isHiddenInputCreateVariant,
-  isHiddenInputUpdateVariant,
-  isHiddenInputVariant,
-  isHiddenVariant,
   isOptionsVariant,
   isTypeOverwriteVariant,
 } from "../../src/annotations/annotations";
@@ -75,10 +71,6 @@ describe("extractAnnotations", () => {
 
 describe("annotation type guards", () => {
   const guards: [Annotation["type"], (a: Annotation) => boolean][] = [
-    ["HIDDEN", isHiddenVariant],
-    ["HIDDEN_INPUT", isHiddenInputVariant],
-    ["HIDDEN_INPUT_CREATE", isHiddenInputCreateVariant],
-    ["HIDDEN_INPUT_UPDATE", isHiddenInputUpdateVariant],
     ["OPTIONS", isOptionsVariant],
     ["TYPE_OVERWRITE", isTypeOverwriteVariant],
   ];

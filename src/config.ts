@@ -51,11 +51,11 @@ const configSchema = Type.Object(
      */
     typeboxImportDependencyName: Type.String({ default: "typebox" }),
     /**
-     * Whether to allow additional properties in the generated schemes
+     * Whether to allow additional properties in the generated schemas
      */
     additionalProperties: Type.Boolean({ default: false }),
     /**
-     * Should the input schemes be generated
+     * Whether to generate the input models
      */
     inputModel: Type.Boolean({ default: false }),
     /**
@@ -73,26 +73,14 @@ const configSchema = Type.Object(
      */
     logicalOperators: Type.Boolean({ default: true }),
     /**
-		 * Additional fields to add to the generated schemes (must be valid strings in the context of usage)
-	 * @example 
-	 * ```prisma
-	 * generator prismatype {
-			provider   = "node ./dist/cli.js"
-			 inputModel = true
-			 output     = "./generated/schema"
-			 additionalFieldsPlain = ["additional: Type.Optional(Type.String())"]
-		 }
-	 ```
-		 */
+     * Fields to add to every Plain schema, as TypeScript source, e.g.
+     * `["additional: Type.Optional(Type.String())"]`
+     */
     additionalFieldsPlain: Type.Optional(Type.Array(Type.String())),
     /**
-     * When enabled, this option ensures that only primitive types are generated as JSON types.
-     * This ensures compatibility with tooling that only supports the serilization to JSON primitive types.
-     *
-     * This can be false (off), true (will result in formatted string type) or "transformer" which will use Tybepox transformers
-     * to output native JS Date types but transforms those to strings on processing
-     *
-     * E.g. Date will be of Type String when enabled.
+     * Emits only types that JSON can represent, for tooling that needs that.
+     * With `true` a DateTime becomes a formatted string; with `"transformer"` it
+     * becomes a TypeBox codec between that string and a JS Date.
      */
     useJsonTypes: Type.Union([Type.Boolean(), Type.Literal("transformer")], {
       default: false,
@@ -123,8 +111,8 @@ const configSchema = Type.Object(
   { additionalProperties: false },
 );
 
-// oxlint-disable-next-line typescript/no-explicit-any -- we want to set the default value
-let config: Static<typeof configSchema> = {} as unknown as any;
+// Filled by `setConfig`, which runs before anything reads it.
+let config = {} as Static<typeof configSchema>;
 
 /** Options of version 1, with what to do instead. */
 const REPLACED_OPTIONS: Record<string, string> = {

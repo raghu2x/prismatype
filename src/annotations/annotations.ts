@@ -8,30 +8,6 @@ export type Annotation =
   | { type: "OPTIONS"; value: string }
   | { type: "TYPE_OVERWRITE"; value: string };
 
-export function isHiddenVariant(
-  annotation: Annotation,
-): annotation is { type: "HIDDEN"; value: number } {
-  return annotation.type === "HIDDEN";
-}
-
-export function isHiddenInputVariant(
-  annotation: Annotation,
-): annotation is { type: "HIDDEN_INPUT"; value: number } {
-  return annotation.type === "HIDDEN_INPUT";
-}
-
-export function isHiddenInputCreateVariant(
-  annotation: Annotation,
-): annotation is { type: "HIDDEN_INPUT_CREATE"; value: number } {
-  return annotation.type === "HIDDEN_INPUT_CREATE";
-}
-
-export function isHiddenInputUpdateVariant(
-  annotation: Annotation,
-): annotation is { type: "HIDDEN_INPUT_UPDATE"; value: number } {
-  return annotation.type === "HIDDEN_INPUT_UPDATE";
-}
-
 export function isOptionsVariant(
   annotation: Annotation,
 ): annotation is { type: "OPTIONS"; value: string } {
@@ -148,16 +124,18 @@ export function extractAnnotations(input: DMMF.Model["fields"][number]["document
     }
   }
 
+  const has = (type: Annotation["type"]) => annotations.some((a) => a.type === type);
+
   // The description is emitted inside a template literal, so escape everything
   // that is special there: backslashes, backticks and `${`.
   description = description.trim().replaceAll(/\\|`|\$\{/g, "\\$&");
   return {
     annotations,
     description: description.length > 0 ? description : undefined,
-    isHidden: isHidden(annotations),
-    isHiddenInput: isHiddenInput(annotations),
-    isHiddenInputCreate: isHiddenInputCreate(annotations),
-    isHiddenInputUpdate: isHiddenInputUpdate(annotations),
+    isHidden: has("HIDDEN"),
+    isHiddenInput: has("HIDDEN_INPUT"),
+    isHiddenInputCreate: has("HIDDEN_INPUT_CREATE"),
+    isHiddenInputUpdate: has("HIDDEN_INPUT_UPDATE"),
   };
 }
 
@@ -175,20 +153,4 @@ export function isHiddenIn(
     (mode === "create" && annotations.isHiddenInputCreate) ||
     (mode === "update" && annotations.isHiddenInputUpdate)
   );
-}
-
-export function isHidden(annotations: Annotation[]): boolean {
-  return annotations.some((a) => a.type === "HIDDEN");
-}
-
-export function isHiddenInput(annotations: Annotation[]): boolean {
-  return annotations.some((a) => a.type === "HIDDEN_INPUT");
-}
-
-export function isHiddenInputCreate(annotations: Annotation[]): boolean {
-  return annotations.some((a) => a.type === "HIDDEN_INPUT_CREATE");
-}
-
-export function isHiddenInputUpdate(annotations: Annotation[]): boolean {
-  return annotations.some((a) => a.type === "HIDDEN_INPUT_UPDATE");
 }
