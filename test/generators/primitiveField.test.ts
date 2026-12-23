@@ -76,7 +76,7 @@ describe("stringifyPrimitiveType", () => {
   test("DateTime with useJsonTypes=true merges format into existing options", () => {
     resetConfig({ useJsonTypes: "true" });
     const out = stringifyPrimitiveType({ fieldType: "DateTime", options: "{ minLength: 1 }" });
-    expect(out).toBe("Type.String({ format: 'date-time',  minLength: 1 })");
+    expect(out).toBe("Type.String({ format: 'date-time', minLength: 1 })");
   });
 
   test("Bytes threads through provided options", () => {

@@ -1,6 +1,6 @@
 import type { DMMF } from "@prisma/generator-helper";
 import { extractAnnotations } from "../annotations/annotations";
-import { generateTypeboxOptions } from "../annotations/options";
+import { generateTypeboxOptions, getOwnAdditionalProperties } from "../annotations/options";
 import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
 import { stringifyFieldType } from "./fieldType";
@@ -17,10 +17,20 @@ export function processPlain(
   for (const m of models) {
     const o = stringifyPlain(m, processedEnums, false, false, compositeSchemas);
     if (o) {
-      processedPlain.push({ name: m.name, stringRepresentation: o });
+      processedPlain.push(toProcessedModel(m, o));
     }
   }
   return processedPlain;
+}
+
+/** Pairs a plain schema with what its composites need to know about the model. */
+export function toProcessedModel(data: DMMF.Model, stringRepresentation: string): ProcessedModel {
+  const additionalProperties = getOwnAdditionalProperties(extractAnnotations(data.documentation));
+  return {
+    name: data.name,
+    stringRepresentation,
+    ...(additionalProperties && { additionalProperties }),
+  };
 }
 
 /** Whether Prisma fills in the field itself when it is left out on create. */

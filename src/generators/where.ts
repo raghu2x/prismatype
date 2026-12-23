@@ -35,6 +35,7 @@ function stringifyWhereObject(
   processedEnums: ProcessedModel[],
   selfReference?: string,
 ) {
+  const modelAnnotations = extractAnnotations(data.documentation);
   const fields = data.fields
     .map((field) => {
       const annotations = extractAnnotations(field.documentation);
@@ -63,8 +64,9 @@ function stringifyWhereObject(
       ",",
     )}},${generateTypeboxOptions({
       excludeAdditionalProperties: true,
-      input: extractAnnotations(data.documentation),
+      input: modelAnnotations,
     })})`,
+    modelAnnotations,
   );
 }
 
@@ -185,6 +187,7 @@ export function stringifyWhereUnique(data: DMMF.Model, processedEnums: Processed
             excludeAdditionalProperties: true,
             input: modelAnnotations,
           })})`,
+          modelAnnotations,
         ),
         // At least one unique key is required. These objects stay open for the
         // same reason: the object above already rejects unknown keys.

@@ -36,5 +36,5 @@ export function stringifySelect(data: DMMF.Model) {
     ",",
   )}},${generateTypeboxOptions({ input: modelAnnotations })})\n`;
 
-  return wrapWithPartial(ret);
+  return wrapWithPartial(ret, modelAnnotations);
 }

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { extractAnnotations } from "../../src/annotations/annotations";
-import { generateTypeboxOptions } from "../../src/annotations/options";
+import { generateTypeboxOptions, withDefaultOptions } from "../../src/annotations/options";
 import { resetConfig } from "../helpers";
 
 describe("generateTypeboxOptions", () => {
@@ -43,5 +43,33 @@ describe("generateTypeboxOptions", () => {
     resetConfig({ additionalProperties: true });
     // When additionalProperties is true, exclusion defaults to false -> nothing emitted.
     expect(generateTypeboxOptions()).toBe("");
+  });
+});
+
+describe("options the user sets too", () => {
+  beforeEach(() => resetConfig());
+
+  test("are emitted once, with the user's value", () => {
+    const input = extractAnnotations(
+      '@prismatype.options{"additionalProperties": true, description: "mine"}\na comment',
+    );
+    expect(generateTypeboxOptions({ input })).toBe(
+      '{"additionalProperties": true, description: "mine"}',
+    );
+  });
+
+  test("do not count inside nested objects or strings", () => {
+    const input = extractAnnotations(
+      "@prismatype.options{ default: { maxLength: 1 }, title: 'a, maxLength: 2' }",
+    );
+    const out = generateTypeboxOptions({ input, derivedOptions: { maxLength: "9" } });
+    expect(out).toStartWith("{maxLength: 9,");
+  });
+
+  test("withDefaultOptions only adds missing keys", () => {
+    expect(withDefaultOptions("", { format: "'date-time'" })).toBe("{ format: 'date-time' }");
+    expect(withDefaultOptions("{format: 'date'}", { format: "'date-time'" })).toBe(
+      "{ format: 'date' }",
+    );
   });
 });

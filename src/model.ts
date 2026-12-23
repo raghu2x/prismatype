@@ -7,6 +7,8 @@ import { nullableImport, nullableType } from "./generators/wrappers/nullable";
 export type ProcessedModel = {
   name: string;
   stringRepresentation: string;
+  /** Set when the model overrides `additionalProperties` through an annotation. */
+  additionalProperties?: string;
 };
 
 /**
@@ -123,7 +125,7 @@ export function mapAllModelsForWrite(collections: Collections): AssembledFiles {
     const relations = processedRelations.find((e) => e.name === key);
     let composite: string;
     if (plain && relations) {
-      composite = makeComposite([`${key}Plain`, `${key}Relations`]);
+      composite = makeComposite([`${key}Plain`, `${key}Relations`], plain.additionalProperties);
     } else if (plain) {
       composite = `${key}Plain`;
     } else if (relations) {
@@ -145,7 +147,10 @@ export function mapAllModelsForWrite(collections: Collections): AssembledFiles {
     const create = processedRelationsInputCreate.find((e) => e.name === key);
 
     if (create) {
-      const composite = makeComposite([`${key}PlainInputCreate`, `${key}RelationsInputCreate`]);
+      const composite = makeComposite(
+        [`${key}PlainInputCreate`, `${key}RelationsInputCreate`],
+        processedPlainInputCreate.find((e) => e.name === key)?.additionalProperties,
+      );
       modelsPerName.set(
         key,
         `${value}\n${convertModelToStandalone({
@@ -160,7 +165,10 @@ export function mapAllModelsForWrite(collections: Collections): AssembledFiles {
     const update = processedRelationsInputUpdate.find((e) => e.name === key);
 
     if (update) {
-      const composite = makeComposite([`${key}PlainInputUpdate`, `${key}RelationsInputUpdate`]);
+      const composite = makeComposite(
+        [`${key}PlainInputUpdate`, `${key}RelationsInputUpdate`],
+        processedPlainInputUpdate.find((e) => e.name === key)?.additionalProperties,
+      );
       modelsPerName.set(
         key,
         `${value}\n${convertModelToStandalone({

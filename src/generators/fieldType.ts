@@ -1,14 +1,10 @@
 import type { DMMF } from "@prisma/generator-helper";
-import {
-  type extractAnnotations,
-  isOptionsVariant,
-  isTypeOverwriteVariant,
-} from "../annotations/annotations";
+import { type extractAnnotations, isTypeOverwriteVariant } from "../annotations/annotations";
 import { generateTypeboxOptions } from "../annotations/options";
 import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
 import { enumNameToExportedName } from "./enum";
-import { deriveNativeTypeOptions } from "./nativeType";
+import { deriveNativeMaxLength } from "./nativeType";
 import {
   isPrimitivePrismaFieldType,
   type PrimitivePrismaFieldType,
@@ -47,24 +43,15 @@ export function stringifyFieldType(
   if (isPrimitivePrismaFieldType(field.type)) {
     // Derive DB-native constraints only for input models, only when enabled,
     // and never for overwritten types (handled by the early return above).
-    const derivedOptions: string[] = [];
-    if (isInput && getConfig().deriveDbStringConstraints) {
-      const nativeOption = deriveNativeTypeOptions(field);
-      // A key set by the user wins. Emitting both is a TypeScript error.
-      const isOverridden = annotations.annotations.some(
-        (a) => isOptionsVariant(a) && /\bmaxLength\b/.test(a.value),
-      );
-      if (nativeOption && !isOverridden) {
-        derivedOptions.push(nativeOption);
-      }
-    }
+    const maxLength =
+      isInput && getConfig().deriveDbStringConstraints ? deriveNativeMaxLength(field) : undefined;
 
     return stringifyPrimitiveType({
       fieldType: field.type as PrimitivePrismaFieldType,
       options: generateTypeboxOptions({
         excludeAdditionalProperties: false,
         input: annotations,
-        derivedOptions,
+        derivedOptions: maxLength === undefined ? {} : { maxLength: `${maxLength}` },
       }),
     });
   }
