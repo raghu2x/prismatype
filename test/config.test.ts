@@ -1,4 +1,4 @@
-import { describe, expect, spyOn, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import { getConfig, setConfig } from "../src/config";
 
 describe("config", () => {
@@ -51,19 +51,12 @@ describe("config", () => {
     );
   });
 
-  test("inputModelOmit defaults to every kind and rejects unknown ones", () => {
+  test("inputModelOmit defaults to every kind", () => {
     setConfig({ output: "./out" });
     expect(getConfig().inputModelOmit).toEqual(["id", "createdAt", "updatedAt", "foreignKeys"]);
 
     setConfig({ output: "./out", inputModelOmit: [] });
     expect(getConfig().inputModelOmit).toEqual([]);
-
-    const error = spyOn(console, "error").mockImplementation(() => {});
-    try {
-      expect(() => setConfig({ output: "./out", inputModelOmit: ["ids"] })).toThrow();
-    } finally {
-      error.mockRestore();
-    }
   });
 
   test("freezes the config singleton", () => {
@@ -71,15 +64,16 @@ describe("config", () => {
     expect(Object.isFrozen(getConfig())).toBe(true);
   });
 
-  test("logs and rethrows when the input cannot be decoded", () => {
-    const original = console.error;
-    console.error = () => {};
-    try {
-      // useJsonTypes is a Boolean | "transformer" union; an arbitrary string
-      // cannot be converted/decoded to it, so setConfig throws.
-      expect(() => setConfig({ output: "./out", useJsonTypes: "definitely-not-valid" })).toThrow();
-    } finally {
-      console.error = original;
+  test("names the option with an invalid value and what it accepts", () => {
+    const cases: [Record<string, unknown>, string, string][] = [
+      [{ additionalProperties: "yes" }, '"additionalProperties": "yes"', "true or false"],
+      [{ useJsonTypes: "json" }, '"useJsonTypes": "json"', 'true, false or "transformer"'],
+      [{ inputModelOmit: ["ids"] }, '"inputModelOmit": ["ids"]', 'a list of "id"'],
+    ];
+    for (const [options, value, expected] of cases) {
+      const run = () => setConfig({ output: "./out", ...options });
+      expect(run).toThrow(`Invalid value for prismatype option ${value}`);
+      expect(run).toThrow(`Expected ${expected}`);
     }
   });
 });

@@ -102,6 +102,8 @@ See [Upgrading to v2](docs/guide/upgrading-to-v2.md) for how to update an existi
 - `prismatype migrate` no longer breaks a generator block that has a `}` inside an option value.
 - `prismatype migrate` leaves imports alone that only share the name of the output folder, such as
   `@/lib/schema/user` with `output = "./generated/schema"`.
+- An invalid option value, such as `additionalProperties = "yes"`, is reported with the name of
+  the option and the values it accepts, instead of `Error: Decode`.
 
 ## [1.2.1] - 2026-08-12
 
