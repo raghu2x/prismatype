@@ -14,12 +14,6 @@ export function isOptionsVariant(
   return annotation.type === "OPTIONS";
 }
 
-export function isTypeOverwriteVariant(
-  annotation: Annotation,
-): annotation is { type: "TYPE_OVERWRITE"; value: string } {
-  return annotation.type === "TYPE_OVERWRITE";
-}
-
 const annotationKeys: { type: Annotation["type"]; keys: string[] }[] = [
   {
     type: "HIDDEN_INPUT_CREATE",
@@ -72,14 +66,18 @@ function assertNoStrayAnnotation(line: string, type: Annotation["type"] | undefi
   );
 }
 
-export function extractAnnotations(input: DMMF.Model["fields"][number]["documentation"]): {
+/** What the `///` comment of a model, field or enum says. */
+export type Annotations = {
   annotations: Annotation[];
+  /** The lines that are not annotations, escaped for use in a template literal. */
   description: string | undefined;
   isHidden: boolean;
   isHiddenInput: boolean;
   isHiddenInputCreate: boolean;
   isHiddenInputUpdate: boolean;
-} {
+};
+
+export function extractAnnotations(input: DMMF.Field["documentation"]): Annotations {
   const annotations: Annotation[] = [];
   let description = "";
 
@@ -139,14 +137,16 @@ export function extractAnnotations(input: DMMF.Model["fields"][number]["document
   };
 }
 
+/** The type set with `@prismatype.typeOverwrite`, if any. */
+export function getTypeOverwrite({ annotations }: Annotations): string | undefined {
+  return annotations.find((annotation) => annotation.type === "TYPE_OVERWRITE")?.value;
+}
+
 /** Which schema a field is generated for: the plain model or one of its input models. */
 export type SchemaMode = "output" | "create" | "update";
 
 /** Whether an annotation hides the model or field from the schema of `mode`. */
-export function isHiddenIn(
-  annotations: ReturnType<typeof extractAnnotations>,
-  mode: SchemaMode,
-): boolean {
+export function isHiddenIn(annotations: Annotations, mode: SchemaMode): boolean {
   return (
     annotations.isHidden ||
     (mode !== "output" && annotations.isHiddenInput) ||

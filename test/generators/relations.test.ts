@@ -155,7 +155,7 @@ describe("stringifyRelationsInputCreate", () => {
         post,
       ]);
 
-    expect(connect({ type: "Kind", kind: "enum" })).toContain("key: Kind,");
+    expect(connect({ type: "Kind", kind: "enum" })).toContain("{key: Kind}");
     expect(connect({ type: "DateTime" })).toContain("Type.Unsafe<Date>");
     expect(connect({ type: "Decimal" })).toContain("key: Type.Union([Type.Number()");
   });

@@ -24,8 +24,6 @@ generatorHandler({
       output: options.generator.output?.value,
     });
 
-    const config = getConfig();
-
     const { models, enums, types } = options.dmmf.datamodel;
 
     const processedEnums = processEnums(enums);
@@ -36,6 +34,14 @@ generatorHandler({
     const compositeTypeNames = new Set(types.map((t) => t.name));
 
     const processedPlain = processPlain(models, processedEnums, "output", compositeSchemas);
+    const inputModels = getConfig().inputModel ? models : [];
+    const processPlainInput = (mode: "create" | "update") =>
+      processPlain(
+        inputModels,
+        processedEnums,
+        mode,
+        buildCompositeSchemas(types, processedEnums, mode),
+      );
 
     await write({
       enums: processedEnums,
@@ -43,28 +49,10 @@ generatorHandler({
       relations: processRelations(models, processedPlain, compositeTypeNames),
       where: processWhere(models, processedEnums),
       whereUnique: processWhereUnique(models, processedEnums),
-      plainInputCreate: config.inputModel
-        ? processPlain(
-            models,
-            processedEnums,
-            "create",
-            buildCompositeSchemas(types, processedEnums, "create"),
-          )
-        : [],
-      plainInputUpdate: config.inputModel
-        ? processPlain(
-            models,
-            processedEnums,
-            "update",
-            buildCompositeSchemas(types, processedEnums, "update"),
-          )
-        : [],
-      relationsInputCreate: config.inputModel
-        ? processRelationsInput(models, "create", compositeTypeNames)
-        : [],
-      relationsInputUpdate: config.inputModel
-        ? processRelationsInput(models, "update", compositeTypeNames)
-        : [],
+      plainInputCreate: processPlainInput("create"),
+      plainInputUpdate: processPlainInput("update"),
+      relationsInputCreate: processRelationsInput(inputModels, "create", compositeTypeNames),
+      relationsInputUpdate: processRelationsInput(inputModels, "update", compositeTypeNames),
       select: processSelect(models),
       include: processInclude(models, compositeTypeNames),
       orderBy: processOrderBy(models),

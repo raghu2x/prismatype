@@ -725,9 +725,7 @@ export const AccountRelationsInputCreate = Type.Object(
         {
           connect: Type.Array(
             Type.Object(
-              {
-                id: Type.Integer({ additionalProperties: false }),
-              },
+              { id: Type.Integer({ additionalProperties: false }) },
               { additionalProperties: false },
             ),
             { additionalProperties: false },
@@ -748,18 +746,14 @@ export const AccountRelationsInputUpdate = Type.Partial(
           {
             connect: Type.Array(
               Type.Object(
-                {
-                  id: Type.Integer({ additionalProperties: false }),
-                },
+                { id: Type.Integer({ additionalProperties: false }) },
                 { additionalProperties: false },
               ),
               { additionalProperties: false },
             ),
             disconnect: Type.Array(
               Type.Object(
-                {
-                  id: Type.Integer({ additionalProperties: false }),
-                },
+                { id: Type.Integer({ additionalProperties: false }) },
                 { additionalProperties: false },
               ),
               { additionalProperties: false },
@@ -1113,9 +1107,7 @@ export const ProfileRelationsInputCreate = Type.Object(
     account: Type.Object(
       {
         connect: Type.Object(
-          {
-            id: Type.Integer({ additionalProperties: false }),
-          },
+          { id: Type.Integer({ additionalProperties: false }) },
           { additionalProperties: false },
         ),
       },
@@ -1125,9 +1117,7 @@ export const ProfileRelationsInputCreate = Type.Object(
       Type.Object(
         {
           connect: Type.Object(
-            {
-              id: Type.Integer({ additionalProperties: false }),
-            },
+            { id: Type.Integer({ additionalProperties: false }) },
             { additionalProperties: false },
           ),
         },
@@ -1139,9 +1129,7 @@ export const ProfileRelationsInputCreate = Type.Object(
         {
           connect: Type.Array(
             Type.Object(
-              {
-                id: Type.Integer({ additionalProperties: false }),
-              },
+              { id: Type.Integer({ additionalProperties: false }) },
               { additionalProperties: false },
             ),
             { additionalProperties: false },
@@ -1160,9 +1148,7 @@ export const ProfileRelationsInputUpdate = Type.Partial(
       account: Type.Object(
         {
           connect: Type.Object(
-            {
-              id: Type.Integer({ additionalProperties: false }),
-            },
+            { id: Type.Integer({ additionalProperties: false }) },
             { additionalProperties: false },
           ),
         },
@@ -1172,9 +1158,7 @@ export const ProfileRelationsInputUpdate = Type.Partial(
         Type.Object(
           {
             connect: Type.Object(
-              {
-                id: Type.Integer({ additionalProperties: false }),
-              },
+              { id: Type.Integer({ additionalProperties: false }) },
               { additionalProperties: false },
             ),
             disconnect: Type.Boolean(),
@@ -1188,18 +1172,14 @@ export const ProfileRelationsInputUpdate = Type.Partial(
           {
             connect: Type.Array(
               Type.Object(
-                {
-                  id: Type.Integer({ additionalProperties: false }),
-                },
+                { id: Type.Integer({ additionalProperties: false }) },
                 { additionalProperties: false },
               ),
               { additionalProperties: false },
             ),
             disconnect: Type.Array(
               Type.Object(
-                {
-                  id: Type.Integer({ additionalProperties: false }),
-                },
+                { id: Type.Integer({ additionalProperties: false }) },
                 { additionalProperties: false },
               ),
               { additionalProperties: false },
@@ -3041,9 +3021,7 @@ export const AccountRelationsInputCreate = Type.Object(
         {
           connect: Type.Array(
             Type.Object(
-              {
-                id: Type.Integer({ additionalProperties: false }),
-              },
+              { id: Type.Integer({ additionalProperties: false }) },
               { additionalProperties: false },
             ),
             { additionalProperties: false },
@@ -3064,18 +3042,14 @@ export const AccountRelationsInputUpdate = Type.Partial(
           {
             connect: Type.Array(
               Type.Object(
-                {
-                  id: Type.Integer({ additionalProperties: false }),
-                },
+                { id: Type.Integer({ additionalProperties: false }) },
                 { additionalProperties: false },
               ),
               { additionalProperties: false },
             ),
             disconnect: Type.Array(
               Type.Object(
-                {
-                  id: Type.Integer({ additionalProperties: false }),
-                },
+                { id: Type.Integer({ additionalProperties: false }) },
                 { additionalProperties: false },
               ),
               { additionalProperties: false },
@@ -3429,9 +3403,7 @@ export const ProfileRelationsInputCreate = Type.Object(
     account: Type.Object(
       {
         connect: Type.Object(
-          {
-            id: Type.Integer({ additionalProperties: false }),
-          },
+          { id: Type.Integer({ additionalProperties: false }) },
           { additionalProperties: false },
         ),
       },
@@ -3441,9 +3413,7 @@ export const ProfileRelationsInputCreate = Type.Object(
       Type.Object(
         {
           connect: Type.Object(
-            {
-              id: Type.Integer({ additionalProperties: false }),
-            },
+            { id: Type.Integer({ additionalProperties: false }) },
             { additionalProperties: false },
           ),
         },
@@ -3455,9 +3425,7 @@ export const ProfileRelationsInputCreate = Type.Object(
         {
           connect: Type.Array(
             Type.Object(
-              {
-                id: Type.Integer({ additionalProperties: false }),
-              },
+              { id: Type.Integer({ additionalProperties: false }) },
               { additionalProperties: false },
             ),
             { additionalProperties: false },
@@ -3476,9 +3444,7 @@ export const ProfileRelationsInputUpdate = Type.Partial(
       account: Type.Object(
         {
           connect: Type.Object(
-            {
-              id: Type.Integer({ additionalProperties: false }),
-            },
+            { id: Type.Integer({ additionalProperties: false }) },
             { additionalProperties: false },
           ),
         },
@@ -3488,9 +3454,7 @@ export const ProfileRelationsInputUpdate = Type.Partial(
         Type.Object(
           {
             connect: Type.Object(
-              {
-                id: Type.Integer({ additionalProperties: false }),
-              },
+              { id: Type.Integer({ additionalProperties: false }) },
               { additionalProperties: false },
             ),
             disconnect: Type.Boolean(),
@@ -3504,18 +3468,14 @@ export const ProfileRelationsInputUpdate = Type.Partial(
           {
             connect: Type.Array(
               Type.Object(
-                {
-                  id: Type.Integer({ additionalProperties: false }),
-                },
+                { id: Type.Integer({ additionalProperties: false }) },
                 { additionalProperties: false },
               ),
               { additionalProperties: false },
             ),
             disconnect: Type.Array(
               Type.Object(
-                {
-                  id: Type.Integer({ additionalProperties: false }),
-                },
+                { id: Type.Integer({ additionalProperties: false }) },
                 { additionalProperties: false },
               ),
               { additionalProperties: false },

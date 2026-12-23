@@ -1,15 +1,11 @@
 import type { DMMF } from "@prisma/generator-helper";
-import { type extractAnnotations, isTypeOverwriteVariant } from "../annotations/annotations";
+import { type Annotations, getTypeOverwrite } from "../annotations/annotations";
 import { generateTypeboxOptions } from "../annotations/options";
 import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
 import { enumNameToExportedName } from "./enum";
 import { deriveNativeMaxLength } from "./nativeType";
-import {
-  isPrimitivePrismaFieldType,
-  type PrimitivePrismaFieldType,
-  stringifyPrimitiveType,
-} from "./primitiveField";
+import { isPrimitivePrismaFieldType, stringifyPrimitiveType } from "./primitiveField";
 
 /** Whether Prisma fills in the field itself when it is left out on create. */
 export function isOptionalOnCreate(field: DMMF.Field) {
@@ -35,14 +31,14 @@ export function isOptionalOnCreate(field: DMMF.Field) {
  */
 export function stringifyFieldType(
   field: DMMF.Field,
-  annotations: ReturnType<typeof extractAnnotations>,
+  annotations: Annotations,
   processedEnums: ProcessedModel[],
   isInput = false,
 ): string | undefined {
   const isEnum = processedEnums.some((e) => e.name === field.type);
   if (!isEnum && !isPrimitivePrismaFieldType(field.type)) return undefined;
 
-  const overwrittenType = annotations.annotations.find(isTypeOverwriteVariant)?.value;
+  const overwrittenType = getTypeOverwrite(annotations);
   if (overwrittenType) return overwrittenType;
 
   if (isPrimitivePrismaFieldType(field.type)) {
@@ -52,7 +48,7 @@ export function stringifyFieldType(
       isInput && getConfig().deriveDbStringConstraints ? deriveNativeMaxLength(field) : undefined;
 
     return stringifyPrimitiveType({
-      fieldType: field.type as PrimitivePrismaFieldType,
+      fieldType: field.type,
       options: generateTypeboxOptions({
         emitAdditionalProperties: false,
         input: annotations,

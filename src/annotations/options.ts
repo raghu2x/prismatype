@@ -1,7 +1,5 @@
 import { getConfig } from "../config";
-import { type extractAnnotations, isOptionsVariant } from "./annotations";
-
-type Annotations = ReturnType<typeof extractAnnotations>;
+import { type Annotations, isOptionsVariant } from "./annotations";
 
 /** Drops string values and everything nested, and unquotes the top-level keys. */
 function topLevelOf(options: string): string {

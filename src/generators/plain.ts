@@ -1,17 +1,17 @@
 import type { DMMF } from "@prisma/generator-helper";
 import {
   extractAnnotations,
+  getTypeOverwrite,
   isHiddenIn,
-  isTypeOverwriteVariant,
   type SchemaMode,
 } from "../annotations/annotations";
 import { generateTypeboxOptions } from "../annotations/options";
 import { getConfig } from "../config";
 import type { ProcessedModel } from "../model";
+import { stringifyFields, wrapFieldType } from "./fields";
 import { isOptionalOnCreate, stringifyFieldType } from "./fieldType";
 import { processModels } from "./processModels";
-import { wrapWithArray } from "./wrappers/array";
-import { wrapWithNullable } from "./wrappers/nullable";
+import { makeObject } from "./wrappers/object";
 import { wrapWithOptional } from "./wrappers/optional";
 
 export function processPlain(
@@ -47,46 +47,24 @@ export function stringifyPlain(
   const modelAnnotations = extractAnnotations(data.documentation);
   if (isHiddenIn(modelAnnotations, mode)) return undefined;
 
-  const fields = data.fields
-    .map((field) => {
-      const annotations = extractAnnotations(field.documentation);
-      if (isHiddenIn(annotations, mode)) return undefined;
-      if (mode !== "output" && isOmittedFromInput(field, data, mode)) return undefined;
+  const fields = stringifyFields(data.fields, mode, (field, annotations) => {
+    if (mode !== "output" && isOmittedFromInput(field, data, mode)) return undefined;
 
-      const compositeSchema =
-        field.kind === "object" ? compositeSchemas.get(field.type) : undefined;
-      const compositeType =
-        compositeSchema &&
-        (annotations.annotations.find(isTypeOverwriteVariant)?.value ?? compositeSchema);
+    const compositeSchema = field.kind === "object" ? compositeSchemas.get(field.type) : undefined;
+    const type = compositeSchema
+      ? (getTypeOverwrite(annotations) ?? compositeSchema)
+      : stringifyFieldType(field, annotations, processedEnums, mode !== "output");
+    if (type === undefined) return undefined;
 
-      // A MongoDB composite-type field inlines the composite's object; anything
-      // else resolves to a scalar/enum. Both then flow through the same list /
-      // nullability / optionality wrapping below.
-      let stringifiedType =
-        compositeType ?? stringifyFieldType(field, annotations, processedEnums, mode !== "output");
+    const fieldType = wrapFieldType(type, field);
+    return mode === "update" || (mode === "create" && isOptionalOnCreate(field))
+      ? wrapWithOptional(fieldType)
+      : fieldType;
+  });
 
-      if (stringifiedType === undefined) {
-        return undefined;
-      }
-
-      if (field.isList) {
-        stringifiedType = wrapWithArray(stringifiedType);
-      }
-
-      if (!field.isRequired) {
-        stringifiedType = wrapWithNullable(stringifiedType);
-      }
-
-      if (mode === "update" || (mode === "create" && isOptionalOnCreate(field))) {
-        stringifiedType = wrapWithOptional(stringifiedType);
-      }
-
-      return `${field.name}: ${stringifiedType}`;
-    })
-    .filter((x) => x) as string[];
-
-  return `${getConfig().typeboxImportVariableName}.Object({${[
-    ...fields,
-    ...(mode === "output" ? (getConfig().additionalFieldsPlain ?? []) : []),
-  ].join(",")}},${generateTypeboxOptions({ input: modelAnnotations })})\n`;
+  const additionalFields = mode === "output" ? (getConfig().additionalFieldsPlain ?? []) : [];
+  return makeObject(
+    [...fields, ...additionalFields],
+    generateTypeboxOptions({ input: modelAnnotations }),
+  );
 }
