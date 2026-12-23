@@ -43,11 +43,11 @@ generator prismatype {
 
 ## `Date` values are rejected / serialize oddly
 
-TypeBox 1.x has no `Type.Date`. PrismaType emits a refined `Unsafe` schema for `DateTime`
-by default. If you need JSON-serializable output, or want to accept native `Date` objects
-and transform them to strings, use
-[`useJsonTypes`](/guide/configuration#usejsontypes) (`true` for formatted strings,
-`"transformer"` for a codec). See [TypeBox & Nullability](/guide/typebox).
+By default a `DateTime` field only accepts a `Date` object, which is what Prisma returns. JSON,
+such as a request body, has strings instead. Set
+[`useJsonTypes`](/guide/configuration#usejsontypes) to `true` to validate date strings, or to
+`"transformer"` to also convert them with `Value.Decode` and `Value.Encode`. With either,
+`Value.Check` expects a string and rejects `Date` objects.
 
 ## There's no separate schema for my MongoDB composite type
 

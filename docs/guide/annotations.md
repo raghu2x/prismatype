@@ -10,7 +10,7 @@ output of individual models and fields.
 | `@prismatype.input.hide`        | (none)                                      | Hides the field or model from the output only in the input model.                                       |
 | `@prismatype.create.input.hide` | (none)                                      | Hides the field or model only in the input **create** model.                                            |
 | `@prismatype.update.input.hide` | (none)                                      | Hides the field or model only in the input **update** model.                                            |
-| `@prismatype.options`           | `@prismatype.options{ min: 10, max: 20 }`   | Applies the provided options to the field or model in the generated schema. Must be valid JS/TS syntax. |
+| `@prismatype.options`           | `@prismatype.options{minimum: 10}`          | Applies the provided options to the field or model in the generated schema. Must be valid JS/TS syntax. |
 | `@prismatype.typeOverwrite`     | `@prismatype.typeOverwrite=Type.CustomName` | Overwrites the type PrismaType outputs for a field with a custom string.                                |
 
 Each `hide` directive also has a `hidden` alias (e.g. `@prismatype.input.hidden`).
@@ -25,6 +25,9 @@ with an error.
 `hide` directives apply to fields and models only. On an enum, `@prismatype.hide` is ignored
 and `prisma generate` prints a warning; hide the fields that use the enum instead.
 :::
+
+Options are passed to TypeBox as they are, so use its names: `minimum` and `maximum` for
+numbers, `minLength` and `maxLength` for strings. TypeBox ignores names it doesn't know.
 
 Options you set yourself replace the ones PrismaType would add. For example,
 `@prismatype.options{additionalProperties: true}` on a model lets all schemas of that model
@@ -41,7 +44,7 @@ model Post {
   title     String   @unique
 
   User   User? @relation(fields: [userId], references: [id])
-  /// @prismatype.options{max: 10}
+  /// @prismatype.options{minimum: 1}
   /// this is the user id
   userId Int?
 }
@@ -50,7 +53,7 @@ model Post {
 In this example:
 
 - `createdAt` is removed from every generated schema for `Post`.
-- `userId` gets a `max: 10` option, and the trailing comment becomes the field's
+- `userId` gets a `minimum: 1` option, and the trailing comment becomes the field's
   `description`.
 
 ## Descriptions
@@ -61,4 +64,6 @@ Any line in a `///` comment that isn't an annotation becomes the schema's
 ## Type overwrites
 
 `@prismatype.typeOverwrite=...` replaces the type PrismaType would emit for a field with a
-literal string. This is useful when you want a custom TypeBox type for a specific field.
+literal string. This is useful when you want a custom TypeBox type for a specific field. It works
+on scalar, enum and composite type fields, not on relations. Lists and nullable fields are still
+wrapped, so give the type of a single value.

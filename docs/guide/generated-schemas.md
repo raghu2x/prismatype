@@ -74,8 +74,7 @@ export const UserPlain = Type.Object({
 
 To simplify validating input data, PrismaType can generate schemas specifically for
 create and update payloads. These are called **input models** and must be explicitly
-enabled with [`inputModel = true`](/guide/configuration#inputmodel), because they rely on
-some field-naming conventions to work properly.
+enabled with [`inputModel = true`](/guide/configuration#inputmodel).
 
 When enabled, each model gains additional schemas that can be used for creating and
 updating entities. An input model only allows editing fields of the entity itself. For
@@ -90,7 +89,7 @@ For a `Post` model, enabling `inputModel` adds these exports (mirroring the `Pla
 | Export                     | Contents                                                                  |
 | -------------------------- | ------------------------------------------------------------------------- |
 | `PostPlainInputCreate`     | The model's own editable fields for a create payload.                     |
-| `PostRelationsInputCreate` | The relation `connect` / `disconnect` shapes for a create payload.        |
+| `PostRelationsInputCreate` | The relation `connect` shapes for a create payload.                       |
 | `PostInputCreate`          | Composite of the two above; the schema you validate create requests with. |
 | `PostPlainInputUpdate`     | The model's own editable fields for an update payload (all optional).     |
 | `PostRelationsInputUpdate` | The relation `connect` / `disconnect` shapes for an update payload.       |
@@ -101,20 +100,21 @@ In practice you import the composites, `PostInputCreate` and `PostInputUpdate`. 
 
 ### Conventions
 
-For input models to behave correctly, PrismaType expects these conventions:
+By default, these fields are left out of the input models:
 
-1. **Foreign keys** are the fields listed in `@relation(fields: [...])`; their name does
-   not matter.
-2. **`createdAt`** is detected and ignored if it follows exactly this pattern:
+1. **The `@id` field.** `InputCreate` keeps it when it has no `@default(...)`, because Prisma
+   then needs a value for it.
+2. **`createdAt`**, if it has that exact name and a default, as in
    `createdAt DateTime @default(now())`.
-3. **`updatedAt`** is detected and ignored if it follows exactly this pattern:
-   `updatedAt DateTime @updatedAt`.
-4. **Input hide annotations** (`@prismatype.input.hide` and its variants) are respected.
-   See [Annotations](/guide/annotations).
+3. **Fields marked `@updatedAt`**, whatever their name.
+4. **Foreign keys**, the fields listed in `@relation(fields: [...])`, whatever their name.
 
-Whether the ID, `createdAt`, `updatedAt`, and foreign-key fields are omitted from input
-models is controlled by the [`inputModelOmit`](/guide/configuration#inputmodelomit)
-option, which lists all four by default.
+Choose which of the four to leave out with
+[`inputModelOmit`](/guide/configuration#inputmodelomit). To leave out any other field, put
+[`@prismatype.input.hide`](/guide/annotations) on it.
+
+In `InputCreate`, a field is optional when Prisma can do without it: nullable fields, lists, and
+fields with `@default(...)` or `@updatedAt`. In `InputUpdate` every field is optional.
 
 ### Connecting related records
 
@@ -126,9 +126,7 @@ one:
 
 ```ts
 // composite key of userId + teamId
-{
-  userId_teamId: {
-    (userId, teamId);
-  }
-}
+const membership = {
+  connect: { userId_teamId: { userId: 1, teamId: 2 } },
+};
 ```

@@ -167,7 +167,8 @@ don't change. The configuration keys are otherwise identical, with a few things 
 - **`ignore*OnInputModel`** became one list, [`inputModelOmit`](/guide/configuration#inputmodelomit).
   It omits the same fields by default; leave a value out where you had `false`.
 
-Every other option prismabox supported is still supported and behaves the same way. See the
+Every other option prismabox supported is still supported. An option PrismaType doesn't know
+stops `prisma generate` with an error. See the
 [Configuration](/guide/configuration) page for the full list.
 
 ### 3. Rename annotations
@@ -194,9 +195,8 @@ don't change. Only update them if you also changed `output` during the migration
 you relied on the old default, in which case the files now live in
 a `prismatype` folder next to your schema instead of `prismabox`.
 
-Because the output directory is **wiped and recreated on every generate**, you don't need
-to delete the old files by hand when the path stays the same. If you moved `output` to a
-new directory, remove the stale prismabox directory that PrismaType no longer manages.
+If you moved `output` to a new directory, also delete the old prismabox one, which nothing
+updates any more.
 
 ### 5. Regenerate
 
@@ -204,7 +204,7 @@ new directory, remove the stale prismabox directory that PrismaType no longer ma
 npx prisma generate
 ```
 
-Your app-facing imports stay the same: the exported schema names (`PostPlain`,
+The exported schema names (`PostPlain`,
 `PostRelations`, `Post`, `PostWhere`, `PostInputCreate`, etc.) are identical to prismabox.
 Only the underlying TypeBox calls change (see below).
 
@@ -222,8 +222,7 @@ these are the notable changes:
 | Recursive `Where` schemas | `Type.Recursive` with a self callback | `Type.Cyclic` keyed by model name, referenced via `Type.Ref`                                          |
 | Composite `Model` schema  | `Type.Composite([...])`               | `Type.Evaluate(Type.Intersect([...]))`                                                                |
 
-The runtime semantics are equivalent; these are just the 1.x-native ways of expressing the
-same shapes. For more on nullability and the `__nullable__` helper (which carries over
+These are the 1.x-native ways of expressing the same shapes. For more on nullability and the `__nullable__` helper (which carries over
 from prismabox unchanged), see [TypeBox & Nullability](/guide/typebox).
 
 ## Enums
@@ -300,16 +299,19 @@ import { Post, PostInputCreate } from "./generated/schema/barrel";
 import { Post, PostInputCreate } from "./generated/schema/model";
 ```
 
-## Behavior that carries over unchanged
+## What the schemas accept
 
-To reassure you nothing subtle shifted, these behave exactly as they did in prismabox:
+Some schemas are stricter than those of prismabox, or accept values that it rejected by mistake.
+[Upgrading to v2](/guide/upgrading-to-v2#_4-review-what-your-schemas-accept) describes
+them.
+
+These carry over unchanged:
 
 - The set of generated exports per model (`Plain`, `Relations`, the composite `Model`,
   `Where`, `WhereUnique`, `Select`, `Include`, `OrderBy`, and the input models).
-- Input-model conventions: the `createdAt DateTime @default(now())`
-  and `updatedAt DateTime @updatedAt` detection, and `input.hide` annotations.
-- The fields omitted from input models by default.
-- The `__nullable__` wrapper for fields that allow `null` in addition to `undefined`.
+- The `createdAt DateTime @default(now())` and `updatedAt DateTime @updatedAt` fields being left
+  out of the input models, and the `input.hide` annotations.
+- The `__nullable__` wrapper for fields that allow `null`.
 
 ## Getting help
 
