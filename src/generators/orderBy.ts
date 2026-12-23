@@ -42,5 +42,5 @@ export function stringifyOrderBy(data: DMMF.Model) {
     ",",
   )}},${generateTypeboxOptions({ input: modelAnnotations })})\n`;
 
-  return wrapWithPartial(ret);
+  return wrapWithPartial(ret, modelAnnotations);
 }

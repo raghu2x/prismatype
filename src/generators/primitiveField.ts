@@ -1,3 +1,4 @@
+import { withDefaultOptions } from "../annotations/options";
 import { getConfig, TRANSFORM_DATE_NAME } from "../config";
 import { makeUnion } from "./wrappers/union";
 
@@ -70,13 +71,8 @@ export function stringifyPrimitiveType({
     }
 
     if (config.useJsonTypes) {
-      let opts = options;
-      if (opts.includes("{") && opts.includes("}")) {
-        opts = opts.replace("{", "{ format: 'date-time', ");
-      } else {
-        opts = `{ format: 'date-time' }`;
-      }
-      return `${config.typeboxImportVariableName}.String(${opts})`;
+      const dateOptions = withDefaultOptions(options, { format: "'date-time'" });
+      return `${config.typeboxImportVariableName}.String(${dateOptions})`;
     }
 
     // typebox >= 1.0 has no Type.Date, validate the JS Date instance via Refine
@@ -94,8 +90,10 @@ export function stringifyPrimitiveType({
   if (fieldType === "Bytes") {
     const config = getConfig();
     if (config.useJsonTypes) {
-      const base64 = `contentEncoding: 'base64', pattern: '^[A-Za-z0-9+/]*={0,2}$'`;
-      const base64Options = options ? `{ ${base64}, ${options.slice(1)}` : `{ ${base64} }`;
+      const base64Options = withDefaultOptions(options, {
+        contentEncoding: "'base64'",
+        pattern: "'^[A-Za-z0-9+/]*={0,2}$'",
+      });
       const base64String = `${config.typeboxImportVariableName}.String(${base64Options})`;
       if (config.useJsonTypes !== "transformer") return base64String;
 

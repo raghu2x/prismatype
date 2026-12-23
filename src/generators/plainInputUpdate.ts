@@ -1,6 +1,6 @@
 import type { DMMF } from "@prisma/generator-helper";
 import type { ProcessedModel } from "../model";
-import { stringifyPlain } from "./plain";
+import { stringifyPlain, toProcessedModel } from "./plain";
 
 export function processPlainInputUpdate(
   models: DMMF.Model[] | Readonly<DMMF.Model[]>,
@@ -11,7 +11,7 @@ export function processPlainInputUpdate(
   for (const m of models) {
     const o = stringifyPlain(m, processedEnums, false, true, compositeSchemas);
     if (o) {
-      processedPlainInputUpdate.push({ name: m.name, stringRepresentation: o });
+      processedPlainInputUpdate.push(toProcessedModel(m, o));
     }
   }
   return processedPlainInputUpdate;

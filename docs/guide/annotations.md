@@ -26,6 +26,10 @@ with an error.
 and `prisma generate` prints a warning; hide the fields that use the enum instead.
 :::
 
+Options you set yourself replace the ones PrismaType would add. For example,
+`@prismatype.options{additionalProperties: true}` on a model lets all schemas of that model
+accept unknown keys.
+
 ## Example
 
 ```prisma

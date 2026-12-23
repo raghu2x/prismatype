@@ -91,6 +91,9 @@ See [Upgrading to v2](docs/guide/upgrading-to-v2.md) for how to update an existi
   Prisma fills them in.
 - `prismatype migrate` adds the version of PrismaType that runs it to `package.json`, instead of
   always 1.2.1, which does not know the options it writes.
+- `@prismatype.options` can now set keys PrismaType sets itself, such as `additionalProperties`
+  on a model, or `format` on a `DateTime` with `useJsonTypes`. This generated code that does not
+  compile.
 
 ## [1.2.1] - 2026-08-12
 

@@ -271,19 +271,25 @@ export function stringifyRelationsInputUpdate(
       let stringifiedType: string;
 
       if (field.isList) {
-        stringifiedType = wrapWithPartial(`${getConfig().typeboxImportVariableName}.Object({
+        stringifiedType = wrapWithPartial(
+          `${getConfig().typeboxImportVariableName}.Object({
 						connect: ${wrapWithArray(connectUnique)},
 						disconnect: ${wrapWithArray(connectUnique)}
-					}, ${generateTypeboxOptions({ input: annotations })})`);
+					}, ${generateTypeboxOptions({ input: annotations })})`,
+          annotations,
+        );
       } else if (field.isRequired) {
         stringifiedType = `${getConfig().typeboxImportVariableName}.Object({
 						connect: ${connectUnique}
 					}, ${generateTypeboxOptions({ input: annotations })})`;
       } else {
-        stringifiedType = wrapWithPartial(`${getConfig().typeboxImportVariableName}.Object({
+        stringifiedType = wrapWithPartial(
+          `${getConfig().typeboxImportVariableName}.Object({
 						connect: ${connectUnique},
 						disconnect: ${getConfig().typeboxImportVariableName}.Boolean()
-					}, ${generateTypeboxOptions({ input: annotations })})`);
+					}, ${generateTypeboxOptions({ input: annotations })})`,
+          annotations,
+        );
       }
 
       return `${field.name}: ${stringifiedType}`;
@@ -294,5 +300,6 @@ export function stringifyRelationsInputUpdate(
     `${getConfig().typeboxImportVariableName}.Object({${fields.join(
       ",",
     )}},${generateTypeboxOptions({ input: modelAnnotations })})`,
+    modelAnnotations,
   );
 }

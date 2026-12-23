@@ -47,5 +47,5 @@ export function stringifyInclude(
     ",",
   )}},${generateTypeboxOptions({ input: modelAnnotations })})\n`;
 
-  return wrapWithPartial(ret);
+  return wrapWithPartial(ret, modelAnnotations);
 }
